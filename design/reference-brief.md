@@ -1,73 +1,44 @@
 # Brief de Referência — Demo do Horror Template
 
-> **Papel:** este documento não é o GDD de um jogo. Ele define o que a demo do
-> template precisa **demonstrar** e qual experiência ela serve de exemplo.
-> Times que derivarem um projeto devem substituir o conteúdo, não copiar o tom
-> como se fosse uma decisão de produto.
+> **Não é GDD.** Define o que a demo do template demonstra e o tom de referência.
+> Conteúdo (nomes, textos, arte, áudio, setores e desfechos) é **substituível** por quem derivar o projeto.
 
-## 1. Fantasia central
+## O que a demo demonstra
+- **Loop (uma linha):** Explorar → Interagir/coletar → Desbloquear lore → Abrir passagem → Cumprir condição → Ending (ou morte ambiental).
+- **Percurso mínimo:** 2 setores em graybox conectados por `SectorGate`, 2 itens, 2 entradas de lore e 2 endings (automático por condição completa e `EndingTrigger` explícito).
+- **Ameaça sem combate:** `DeathTrigger` prova game over narrativo/ambiental, sem HP, dano ou respawn (ADR-0004).
+- **Fluxo de produto:** menu, HUD, leitor de lore, pausa, game over e ending com retomada/reinício (ADR-0007).
+- **Base pronta para derivação:** acessibilidade (texto 100–150%, legendas, redução de movimento, remapeamento teclado/gamepad) e localização em runtime (`pt_BR`/`en`/`es`, ADR-0009) como prova do template.
 
-Você é um visitante preso em um lugar que não quer que você saia. Não há armas,
-inimigos ou combate: a ameaça é o ambiente, a ausência de saída e o que os
-objetos dizem sobre quem esteve ali antes.
+## Tom
+Horror atmosférico em primeira pessoa: isolamento, ambiguidade e desconforto contido. O espaço sugere perigo e história sem explicação excessiva. Sem ironia, sem espetáculo de ação, sem sensação de poder.
 
-## 2. Pilares
+## Pilares (3)
+1. **Tensão pelo ambiente.** Luz, som, silêncio e layout carregam a ameaça; o jogador avança lendo o espaço, não por confronto. *Teste:* se uma ideia exige inimigo, arma ou stats, não entra.
+2. **Descoberta narrativa integrada.** Itens e lore revelam o passado em fragmentos e alteram a progressão no próprio mundo (gates/condições). *Teste:* se a história depende de cutscene ou texto solto fora do contexto, simplificar.
+3. **Consequência narrativa clara.** Morte e ending são gatilhos legíveis do ambiente ou da condição cumprida, com encerramento e retorno/reinício sem punição de combate. *Teste:* se o jogador não entende por que morreu/encerrou, a sinalização falhou.
 
-1. **Exploração tensa** — o jogador anda, observa, escolhe caminhos e sente que o
-   espaço está observando de volta. A luz e o som carregam a tensão, não inimigos.
-2. **Descoberta narrativa** — itens e lore revelam o lugar em pedaços. O jogador
-   monta a história ao coletar, não ao assistir cutscenes.
-3. **Ameaça ambiental** — morte e ending vêm de gatilhos do cenário e de
-   condições de progressão. O jogador aprende as regras do lugar, não as vence
-   em combate.
+## Anti-pilares (3)
+- **Combate ou power fantasy:** sem armas, HP, dano, inimigos, perseguição de combate ou escalada de poder.
+- **Loot/inventário/crafting como progressão:** itens são evidências narrativas e chaves de condição, não recurso de economia.
+- **Jumpscare barato ou susto sem construção:** o medo vem de antecipação, contexto e coerência; nenhum susto isolado substitui atmosfera.
 
-## 3. Anti-pilares
+## Momento assinatura
+Ao coletar o segundo item, o ambiente responde: a ambiência muda, a luz do corredor falha e a passagem se abre com um som distante. O jogador percebe que sua exploração alterou o lugar, sem popup de objetivo.
 
-- **Combate, HP, dano e respawn:** fora de escopo por design (ADR-0004).
-- **Loot, inventário e crafting:** itens existem para narrativa e progressão.
-- **Jumpscare barato:** o medo vem da antecipação e da coerência do espaço.
-- **Humor ou power fantasy:** quebraria o tom de isolamento.
-- **Save/load e sessão persistente:** a demo é uma sessão única e curta.
+## Contrato para quem deriva
+**Manter (contrato do template):**
+- Sistemas e contratos: `SectorData`, `ItemDefinition`, `LoreEntry`, `GameManager`, `ItemManager`, `LevelManager`, `SettingsManager`.
+- Decisões e fluxo: ADRs, morte/ending sem combate, UI/pausa, gate headless, pipeline de export.
+- Qualidade base: conteúdo data-driven, acessibilidade, localização e orçamento/perf (60 FPS @1080p).
 
-## 4. Loop demonstrado
+**Substituir (identidade do jogo):**
+- Arte, iluminação, áudio, textos, nomes, itens, lore, setores, endings e duração.
+- Marca/nome/ícone/splash, tema, regras de progressão e qualquer leitura narrativa específica.
 
-```
-Explorar → Interagir/coletar → Desbloquear lore → Abrir gate
-        → Completar condição → Ending (ou morte ambiental)
-```
-
-- Duração alvo: **5–10 minutos**.
-- Dois setores em graybox conectados por `SectorGate`.
-- Dois itens, duas entradas de lore e duas saídas: ending automático ao
-  completar a condição e `EndingTrigger` explícito.
-- `DeathTrigger` demonstrando game over narrativo sem combate.
-
-## 5. Momento assinatura
-
-Ao coletar o segundo item, a ambiência muda, a luz do corredor pisca e o gate se
-abre com um som distante. O jogador entende, sem texto explicativo, que o lugar
-**respondeu** à sua exploração. Esse é o momento que a demo precisa provar:
-progressão narrativa integrada ao espaço, não uma tela de “missão completa”.
-
-## 6. O que o derivador deve manter
-
-- O contrato dos sistemas: `SectorData`, `ItemDefinition`, `LoreEntry`,
-  `GameManager`, `ItemManager`, `LevelManager` e `SettingsManager`.
-- O fluxo de UI e pausa (ADR-0007) e a acessibilidade base.
-- O gate headless e o pipeline de export.
-- O orçamento de performance e a disciplina de conteúdo data-driven.
-
-## 7. O que o derivador deve substituir
-
-- Arte, iluminação, áudio, textos, nomes de itens/lore, endings e duração.
-- Identidade visual (`icon.svg`, splash, nome, descrição e versão).
-- Número e tema dos setores.
-- Qualquer regra de progressão específica da demo.
-
-## 8. Critérios de sucesso da demo
-
-- Um jogador novo entende o objetivo sem ler o README.
-- O loop completo roda em 5–10 minutos, sem travar ou perder progressão.
-- Morte e ending são claros e permitem reinício ou retorno ao menu.
-- A experiência continua legível com texto a 150%, legendas e gamepad.
-- O jogo mantém 60 FPS @1080p no hardware de referência.
+## Critérios de sucesso da demo
+- Jogador novo entende o objetivo e completa o loop em **5–10 minutos** sem ler o README.
+- Os 2 setores, 2 itens, 2 lore e 2 endings (automático + explícito) funcionam sem travar ou perder progressão.
+- Morte e ending são claros e oferecem reinício ou retorno ao menu.
+- Experiência legível com **texto a 150%**, legendas ativas e controle/gamepad.
+- Mantém **60 FPS a 1080p** no hardware de referência.
