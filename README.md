@@ -103,8 +103,10 @@ o staging e inspecionar o conteúdo, use `KEEP_STAGING=1`.
 ## Repositório e CI
 
 O projeto está versionado em git com branch `main` e baseline
-`v1.0.0-rc.1`. O `.gitignore` exclui `.godot/`, `build/`, logs, temporários e as
-ferramentas de desenvolvimento (`addons/godot_ai/` e `_mcp_game_helper*`).
+`v1.0.0-rc.1`. O `.gitignore` exclui `.godot/`, `build/`, logs e temporários. O
+addon `addons/godot_ai/` é versionado para que o clone de desenvolvimento
+funcione, mas `tools/export_release.sh` o remove do staging — ele nunca entra no
+binário publicado.
 
 O workflow [`.github/workflows/ci.yml`](.github/workflows/ci.yml) roda em push,
 pull request e execução manual:

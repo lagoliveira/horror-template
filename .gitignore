@@ -4,9 +4,8 @@ build/
 *.log
 *.tmp
 
-# Ferramentas de desenvolvimento (não fazem parte do template)
-addons/godot_ai/
-_mcp_game_helper*
+# O addon godot_ai é versionado para que o clone de desenvolvimento funcione,
+# mas é removido do staging de export por tools/export_release.sh.
 
 # Sistema
 .DS_Store
