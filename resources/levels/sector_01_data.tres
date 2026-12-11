@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="SectorData" format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/levels/sector_01.tscn" id="1_dbyh6"]
+[ext_resource type="Script" path="res://resources/levels/sector_data.gd" id="2_m46pr"]
+
+[resource]
+script = ExtResource("2_m46pr")
+id = &"sector_01"
+scene = ExtResource("1_dbyh6")
+display_name = "Setor 01 — Arquivo"
+spawn_points = {
+&"default": Vector3(0, 0.1, 8),
+&"from_sector_02": Vector3(0, 0.1, -10)
+}
+next_sectors = Array[StringName]([&"sector_02"])

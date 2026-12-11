@@ -1,0 +1,202 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/options_menu.gd" id="1_options"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
+bg_color = Color(0.05, 0.05, 0.06, 0.98)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.22, 0.22, 0.25, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[node name="OptionsMenu" type="Control"]
+process_mode = 3
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_options")
+
+[node name="Dim" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.72)
+
+[node name="Center" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panel" type="PanelContainer" parent="Center"]
+custom_minimum_size = Vector2(760, 0)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+
+[node name="Margin" type="MarginContainer" parent="Center/Panel"]
+layout_mode = 2
+theme_override_constants/margin_left = 32
+theme_override_constants/margin_top = 24
+theme_override_constants/margin_right = 32
+theme_override_constants/margin_bottom = 24
+
+[node name="VBox" type="VBoxContainer" parent="Center/Panel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Title" type="Label" parent="Center/Panel/Margin/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.86, 0.82, 0.72, 1)
+theme_override_font_sizes/font_size = 30
+text = "OPÇÕES"
+horizontal_alignment = 1
+
+[node name="Hint" type="Label" parent="Center/Panel/Margin/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.6, 0.6, 0.62, 1)
+theme_override_font_sizes/font_size = 13
+text = "Ajustes salvos automaticamente."
+horizontal_alignment = 1
+
+[node name="Tabs" type="TabContainer" parent="Center/Panel/Margin/VBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(696, 420)
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+
+[node name="Audio" type="VBoxContainer" parent="Center/Panel/Margin/VBox/Tabs"]
+layout_mode = 2
+
+[node name="AudioScroll" type="ScrollContainer" parent="Center/Panel/Margin/VBox/Tabs/Audio"]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+follow_focus = true
+
+[node name="AudioContent" type="VBoxContainer" parent="Center/Panel/Margin/VBox/Tabs/Audio/AudioScroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 10
+
+[node name="AudioHint" type="Label" parent="Center/Panel/Margin/VBox/Tabs/Audio/AudioScroll/AudioContent"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.6, 0.6, 0.62, 1)
+theme_override_font_sizes/font_size = 13
+text = "0% silencia o canal; os volumes são multiplicadores do mix do projeto."
+autowrap_mode = 3
+
+[node name="AudioRows" type="VBoxContainer" parent="Center/Panel/Margin/VBox/Tabs/Audio/AudioScroll/AudioContent"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Controles" type="VBoxContainer" parent="Center/Panel/Margin/VBox/Tabs"]
+layout_mode = 2
+
+[node name="ControlsScroll" type="ScrollContainer" parent="Center/Panel/Margin/VBox/Tabs/Controles"]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+follow_focus = true
+
+[node name="ControlsContent" type="VBoxContainer" parent="Center/Panel/Margin/VBox/Tabs/Controles/ControlsScroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 10
+
+[node name="ControlsHint" type="Label" parent="Center/Panel/Margin/VBox/Tabs/Controles/ControlsScroll/ControlsContent"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.6, 0.6, 0.62, 1)
+theme_override_font_sizes/font_size = 13
+text = "Clique em Teclado ou Gamepad e pressione a nova entrada. Esc cancela; analógicos e mouse ficam fixos."
+autowrap_mode = 3
+
+[node name="ControlsHeader" type="HBoxContainer" parent="Center/Panel/Margin/VBox/Tabs/Controles/ControlsScroll/ControlsContent"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="ActionHeader" type="Label" parent="Center/Panel/Margin/VBox/Tabs/Controles/ControlsScroll/ControlsContent/ControlsHeader"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.6, 0.6, 0.62, 1)
+theme_override_font_sizes/font_size = 13
+text = "Ação"
+
+[node name="KeyHeader" type="Label" parent="Center/Panel/Margin/VBox/Tabs/Controles/ControlsScroll/ControlsContent/ControlsHeader"]
+custom_minimum_size = Vector2(140, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.6, 0.6, 0.62, 1)
+theme_override_font_sizes/font_size = 13
+text = "Teclado"
+horizontal_alignment = 1
+
+[node name="PadHeader" type="Label" parent="Center/Panel/Margin/VBox/Tabs/Controles/ControlsScroll/ControlsContent/ControlsHeader"]
+custom_minimum_size = Vector2(170, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.6, 0.6, 0.62, 1)
+theme_override_font_sizes/font_size = 13
+text = "Gamepad"
+horizontal_alignment = 1
+
+[node name="ControlsRows" type="VBoxContainer" parent="Center/Panel/Margin/VBox/Tabs/Controles/ControlsScroll/ControlsContent"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Acessibilidade" type="VBoxContainer" parent="Center/Panel/Margin/VBox/Tabs"]
+layout_mode = 2
+
+[node name="AccessibilityScroll" type="ScrollContainer" parent="Center/Panel/Margin/VBox/Tabs/Acessibilidade"]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+follow_focus = true
+
+[node name="AccessibilityContent" type="VBoxContainer" parent="Center/Panel/Margin/VBox/Tabs/Acessibilidade/AccessibilityScroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 10
+
+[node name="AccessibilityHint" type="Label" parent="Center/Panel/Margin/VBox/Tabs/Acessibilidade/AccessibilityScroll/AccessibilityContent"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.6, 0.6, 0.62, 1)
+theme_override_font_sizes/font_size = 13
+text = "Ajustes de leitura e conforto; não alteram a dificuldade."
+autowrap_mode = 3
+
+[node name="AccessibilityRows" type="VBoxContainer" parent="Center/Panel/Margin/VBox/Tabs/Acessibilidade/AccessibilityScroll/AccessibilityContent"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="ResetButton" type="Button" parent="Center/Panel/Margin/VBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(260, 42)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 18
+text = "Restaurar padrões"
+
+[node name="BackButton" type="Button" parent="Center/Panel/Margin/VBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(260, 42)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 18
+text = "Voltar"

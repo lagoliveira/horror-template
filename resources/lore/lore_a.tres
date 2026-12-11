@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="LoreEntry" format=3]
+
+[ext_resource type="Script" path="res://scripts/lore/lore_entry.gd" id="1_b0ujf"]
+
+[resource]
+script = ExtResource("1_b0ujf")
+id = &"lore_a"
+subject_id = &"arquivo"
+title = "Registro I — A Chegada"
+body = "A equipe chegou antes do anoitecer. O prédio estava vazio, mas as luzes do corredor continuavam acesas. Ninguém explicou de onde vinha a energia.
+
+No quadro de avisos, uma única instrução manuscrita: não desça depois das dezoito horas."

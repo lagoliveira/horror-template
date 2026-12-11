@@ -1,0 +1,133 @@
+# Testes headless
+
+O projeto usa testes `SceneTree` executados pelo próprio Godot, sem framework
+externo. O gate principal é `tools/validate.sh`; os smoke tests continuam
+disponíveis para depuração focada.
+
+## Requisitos
+
+- Godot 4.7.2 com suporte a `--headless`.
+- Binário padrão:
+  `/mnt/Xray256/Godot_v4.7.2-stable_linux.x86_64/Godot_v4.7.2-stable_linux.x86_64`
+- Para usar outro binário:
+
+```bash
+GODOT_BIN=/caminho/para/godot tools/validate.sh
+```
+
+## Gate de validação
+
+```bash
+tools/validate.sh
+```
+
+O script roda, nesta ordem:
+
+1. `--headless --editor --quit` — importa e compila o projeto.
+2. `--headless --quit-after 3` — inicia a cena principal por alguns frames.
+3. `tests/runner.gd` — casos unitários e de integração.
+4. `tests/audio_smoke.gd` — streams, loops, buses e roteamento de áudio.
+5. `tests/settings_smoke.gd` — preferências persistentes e painel de opções.
+6. `tests/accessibility_smoke.gd` — escala de texto, remapeamento e legendas.
+7. `tests/ui_smoke.gd` — fluxo de UI focado.
+8. `tests/content_smoke.gd` — conteúdo, setores e gatilhos focado.
+
+O gate falha se qualquer etapa retornar exit code diferente de zero **ou** se o
+log contiver `ERROR` ou `WARNING`. Por isso, testes não devem exercitar caminhos
+que emitam erro/warning esperado; use APIs de teste que não logam (por exemplo,
+`LevelManager.try_register_sector()`).
+
+## Runner principal
+
+```bash
+godot --headless --path . --script res://tests/runner.gd
+```
+
+O runner imprime `PASS`/`FAIL` por verificação e um resumo final. Sai com `0`
+quando tudo passa e `1` se qualquer verificação falhar. Cobertura atual:
+
+| Caso | Cobertura |
+|---|---|
+| Unitário — `ItemManager` | Registro de itens/lore, coleta idempotente, sinais emitidos uma vez, conclusão de lore, prontidão de ending, reset de sessão. |
+| Unitário — `LevelManager` | Registro de setor válido, recusa de setor nulo/inválido e de duplicata sem sobrescrever. |
+| Integração — menu | Boot em `MENU`, `interact` espelhado em `ui_accept`, início de jogo com E física. |
+| Integração — conteúdo | Carga de `game.tscn`/`sector_01`, HUD, fila de lore com dois unlocks no mesmo frame, ending automático e restart. |
+| Integração — pausa/morte | `pause_requested`, resume por gamepad, `trigger_game_over`, telas visíveis e volta ao menu. |
+| Integração — setores/triggers | `SectorGate` para `sector_02`, reposicionamento no spawn, `EndingTrigger` e `DeathTrigger`. |
+
+## Smoke tests focados
+
+Úteis quando uma área falha e você quer um log menor:
+
+```bash
+godot --headless --path . --script res://tests/ui_smoke.gd
+godot --headless --path . --script res://tests/content_smoke.gd
+godot --headless --path . --script res://tests/audio_smoke.gd
+godot --headless --path . --script res://tests/settings_smoke.gd
+godot --headless --path . --script res://tests/accessibility_smoke.gd
+```
+
+## Preferências e opções
+
+`SettingsManager` (autoload) guarda volume linear por bus (`Master`, `Music`,
+`SFX`, `UI`, `Ambience`), sensibilidade do look, inversão do eixo Y, FOV, escala
+de texto, redução de movimento, legendas, teclas e botões de gamepad em
+`user://settings.cfg`. Os volumes são multiplicadores sobre o volume definido em
+`default_bus_layout.tres`; 0% silencia o bus de fato. A câmera consulta
+sensibilidade, inversão, FOV e redução de movimento do manager.
+
+`scenes/ui/options_menu.tscn` é reutilizado no menu principal e na pausa. Ele
+constrói os controles em runtime, grava ao fechar/sair e restaura padrões. O
+`settings_smoke.gd` salva e restaura os valores originais para não contaminar
+sessões reais.
+
+## Acessibilidade
+
+`tests/accessibility_smoke.gd` cobre a base de acessibilidade do S1-10:
+
+- limites da escala de texto (100%–150%) e aplicação sem acúmulo de override;
+- persistência de escala, redução de movimento, legendas e teclas;
+- remapeamento de teclado e gamepad no `InputMap`, com troca em conflito,
+  restauração e preservação dos eixos analógicos (inclui o botão A, índice zero);
+- leitor de lore com narração: transcrição visível com legendas ligadas, oculta
+  para entradas com áudio quando desligadas e sempre visível para lore só-texto;
+- captura no menu de opções: a coluna Gamepad grava o botão e atualiza o rótulo.
+
+O teste usa uma `LoreEntry` sintética com `ui_confirm.wav`, salva e restaura o
+snapshot do jogador e espera o servidor de áudio liberar o playback antes de
+encerrar (evita `WARNING`/`ERROR` de teardown no gate).
+
+## Como adicionar um caso
+
+1. Prefira recursos reais do projeto (`item_a.tres`, `sector_01_data.tres`) para
+   testar o contrato que o jogo usa.
+2. Use `_check(condição, mensagem)` para registrar uma verificação; falhas usam
+   `push_error` e derrubam o exit code.
+3. Em modo `--script`, o arquivo é compilado antes dos autoloads. Por isso:
+   - acesse autoloads via `root.get_node("GameManager")` e `call()`;
+   - não referencie estaticamente scripts que usam autoloads (ex.:
+     `LevelManager`) — carregue com `load("res://...")` em runtime;
+   - nomes de classe puramente de dados (`ItemDefinition`, `LoreEntry`,
+     `SectorData`) podem ser usados normalmente.
+4. Evite chamar funções que emitem `push_error`/`push_warning` esperado. Se
+   precisar testar rejeição, exponha um caminho sem log, como
+   `try_register_sector()`.
+5. Rode `tools/validate.sh` antes de concluir a mudança.
+
+## Áudio em headless
+
+O driver de áudio headless é Dummy. O `SoundManager` mantém o roteamento e os
+streams atribuídos, mas não inicia playback para não deixar playbacks vivos no
+teardown. O `audio_smoke.gd` valida streams, loops, volumes e roteamento; o
+balanço subjetivo do mix exige escuta manual em execução com janela.
+
+## Validação do binário exportado
+
+O modo `--release-smoke` é embutido no jogo e só age quando o binário é iniciado
+com `-- --release-smoke`: o menu imprime `RELEASE_SMOKE_MENU`, inicia um novo
+jogo e, ao carregar `sector_01`, imprime `RELEASE_SMOKE_OK` e encerra. O
+`tools/export_release.sh` usa esse modo depois do export e falha se o binário
+não bootar, não chegar ao setor ou se o log referenciar `godot_ai` /
+`_mcp_game_helper`. Em execuções normais o argumento não existe e o fluxo do
+jogo não muda.
+

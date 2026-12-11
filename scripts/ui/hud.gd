@@ -1,0 +1,174 @@
+extends Control
+## HUD mínimo do template.
+##
+## Exibe crosshair, prompt de interação, toast de item e painel de status.
+## Apenas lê ItemManager/LevelManager e escuta o EventBus; não altera estado
+## global, não lê input diretamente e não intercepta cliques do gameplay.
+
+
+@onready var crosshair: ColorRect = get_node_or_null("%Crosshair") as ColorRect
+@onready var interaction_prompt: Label = get_node_or_null("%InteractionPrompt") as Label
+@onready var toast_panel: PanelContainer = get_node_or_null("%ToastPanel") as PanelContainer
+@onready var toast_label: Label = get_node_or_null("%ToastLabel") as Label
+@onready var toast_timer: Timer = get_node_or_null("%ToastTimer") as Timer
+@onready var status_panel: PanelContainer = get_node_or_null("%StatusPanel") as PanelContainer
+@onready var items_label: Label = get_node_or_null("%ItemsLabel") as Label
+@onready var lore_label: Label = get_node_or_null("%LoreLabel") as Label
+@onready var sector_label: Label = get_node_or_null("%SectorLabel") as Label
+@onready var controls_hint: Label = get_node_or_null("%ControlsHint") as Label
+
+
+## Liga sinais, configura o filtro de mouse e sincroniza com o estado atual.
+func _ready() -> void:
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	EventBus.interaction_focus_changed.connect(_on_interaction_focus_changed)
+	EventBus.item_collected.connect(_on_item_collected)
+	EventBus.status_requested.connect(_on_status_requested)
+	EventBus.game_state_changed.connect(_on_game_state_changed)
+
+	toast_timer.timeout.connect(_on_toast_timeout)
+	_on_game_state_changed(&"", GameManager.get_state())
+
+
+## Desconecta os sinais ao sair da árvore para não deixar conexões penduradas.
+func _exit_tree() -> void:
+	if EventBus.interaction_focus_changed.is_connected(_on_interaction_focus_changed):
+		EventBus.interaction_focus_changed.disconnect(_on_interaction_focus_changed)
+
+	if EventBus.item_collected.is_connected(_on_item_collected):
+		EventBus.item_collected.disconnect(_on_item_collected)
+
+	if EventBus.status_requested.is_connected(_on_status_requested):
+		EventBus.status_requested.disconnect(_on_status_requested)
+
+	if EventBus.game_state_changed.is_connected(_on_game_state_changed):
+		EventBus.game_state_changed.disconnect(_on_game_state_changed)
+
+
+## Mostra o HUD apenas em RUNNING e limpa sobreposições ao sair do gameplay.
+func _on_game_state_changed(_previous: StringName, current: StringName) -> void:
+	var running: bool = current == &"RUNNING"
+
+	visible = running
+
+	if not running:
+		return
+
+	crosshair.visible = true
+	controls_hint.visible = true
+	interaction_prompt.visible = false
+	status_panel.visible = false
+	toast_panel.visible = false
+
+
+## Atualiza o prompt contextual quando o alvo de interação muda.
+func _on_interaction_focus_changed(target: Node) -> void:
+	if not visible:
+		return
+
+	if target == null:
+		interaction_prompt.visible = false
+		return
+
+	var text: String = _resolve_prompt(target)
+
+	if text.is_empty():
+		interaction_prompt.visible = false
+		return
+
+	interaction_prompt.text = text
+	interaction_prompt.visible = true
+
+
+## Exibe um toast curto com o nome do item coletado.
+func _on_item_collected(item_id: StringName) -> void:
+	if not visible:
+		return
+
+	var definition: ItemDefinition = ItemManager.get_item(item_id)
+	var display_name: String = String(item_id)
+
+	if definition != null and not definition.display_name.is_empty():
+		display_name = definition.display_name
+
+	toast_label.text = tr("Item coletado: %s") % display_name
+	toast_panel.visible = true
+	toast_timer.start()
+
+
+## Alterna o painel de status, atualizando os contadores ao abrir.
+func _on_status_requested() -> void:
+	if not visible:
+		return
+
+	if status_panel.visible:
+		status_panel.visible = false
+		return
+
+	_refresh_status()
+	status_panel.visible = true
+
+
+## Preenche contadores de itens/lore e o setor atual.
+func _refresh_status() -> void:
+	items_label.text = tr("Itens: %d/%d") % [
+		ItemManager.get_collected_item_count(),
+		ItemManager.get_registered_item_count(),
+	]
+	lore_label.text = tr("Lore: %d/%d") % [
+		ItemManager.get_unlocked_lore_count(),
+		ItemManager.get_registered_lore_count(),
+	]
+	sector_label.text = tr("Setor: %s") % _get_sector_label()
+
+
+## Retorna o ID do setor atual ou um travessão quando indisponível.
+func _get_sector_label() -> String:
+	var level_manager: LevelManager = (
+		get_tree().get_first_node_in_group(&"level_manager") as LevelManager
+	)
+
+	if level_manager == null:
+		return "—"
+
+	var sector_id: StringName = level_manager.get_current_sector_id()
+
+	if sector_id.is_empty():
+		return "—"
+
+	return String(sector_id)
+
+
+## Monta o texto do prompt a partir do alvo. Portas automáticas não mostram
+## prompt; alvos com interact_hold pedem "Segure". O verbo vem da propriedade
+## opcional interaction_prompt, com fallback genérico.
+func _resolve_prompt(target: Node) -> String:
+	var requires_value: Variant = target.get(&"requires_interaction")
+
+	if requires_value is bool:
+		var requires_interaction: bool = requires_value as bool
+
+		if not requires_interaction:
+			return ""
+
+	var prompt: String = ""
+	var prompt_value: Variant = target.get(&"interaction_prompt")
+
+	if prompt_value is String:
+		prompt = prompt_value as String
+	elif prompt_value is StringName:
+		prompt = String(prompt_value)
+
+	if prompt.is_empty():
+		prompt = tr("Interagir")
+
+	if target.has_method(&"interact_hold"):
+		return tr("Segure E / X — %s") % prompt
+
+	return tr("E / X — %s") % prompt
+
+
+## Oculta o toast quando o timer expira.
+func _on_toast_timeout() -> void:
+	toast_panel.visible = false

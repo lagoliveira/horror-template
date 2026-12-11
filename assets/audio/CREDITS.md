@@ -1,0 +1,98 @@
+# Créditos e licenças de áudio
+
+Todos os arquivos em `assets/audio/` são **placeholders CC0** sintetizados
+localmente pelo script `tools/generate_audio_placeholders.py`. Não há samples,
+gravações ou trechos de terceiros.
+
+- **Licença:** CC0 1.0 Universal (domínio público). Use, modifique e redistribua
+  livremente, inclusive em projetos comerciais, sem exigência de atribuição.
+- **Texto da licença:** https://creativecommons.org/publicdomain/zero/1.0/
+- **Gerado em:** 2026-12-08
+- **Formato:** WAV PCM mono, 22.050 Hz, 16 bits.
+- **Loops:** música e ambiência usam `edit/loop_mode=2` (Forward) no `.wav.import`
+  e são sintetizadas com ciclos inteiros no período para emendar sem clique.
+  Ambiência fica sem compressão (`compress/mode=0`); one-shots usam QOA
+  (`compress/mode=2`).
+
+## Música
+
+| Arquivo | Papel | Duração | Loop | Observação |
+|---|---|---|---|---|
+| `music/menu_loop.wav` | Trilha de menu | 8,00 s | Sim | Pad grave sintetizado; loop fechado em ciclo inteiro. |
+| `music/gameplay_loop.wav` | Trilha de gameplay | 10,00 s | Sim | Pad mais denso para exploração. |
+| `music/game_over.wav` | Música de game over | 3,00 s | Não | Tom descendente com decaimento. |
+| `music/ending.wav` | Música de ending | 4,00 s | Não | Acorde sustentado com ataque e release. |
+
+## UI
+
+| Arquivo | Papel | Duração | Loop | Observação |
+|---|---|---|---|---|
+| `ui/ui_confirm.wav` | Confirmação de UI | 0,13 s | Não | Dois tons curtos ascendentes. |
+| `ui/ui_cancel.wav` | Cancelar/voltar | 0,16 s | Não | Tom curto descendente. |
+| `ui/ui_pause.wav` | Pausa de menu | 0,20 s | Não | Sweep descendente; disparado em RUNNING→PAUSED (motivo `menu`). |
+| `ui/ui_resume.wav` | Retomada | 0,20 s | Não | Sweep ascendente; disparado em PAUSED→RUNNING. |
+
+## SFX
+
+| Arquivo | Papel | Duração | Loop | Observação |
+|---|---|---|---|---|
+| `sfx/footstep.wav` | Passo base (andando) | 0,14 s | Não | Ruído filtrado + thump grave; primeira variante do round-robin. |
+| `sfx/footstep_walk_02.wav` | Passo andando, variação 2 | 0,14 s | Não | Seed e altura diferentes da base. |
+| `sfx/footstep_walk_03.wav` | Passo andando, variação 3 | 0,14 s | Não | Mais ruído, thump mais grave. |
+| `sfx/footstep_run_01.wav` | Passo correndo, variação 1 | 0,11 s | Não | Mais curto, thump mais alto; usado acima de 4 u/s. |
+| `sfx/footstep_run_02.wav` | Passo correndo, variação 2 | 0,11 s | Não | Seed alternativa para corrida. |
+| `sfx/interaction_focus.wav` | Foco de interação | 0,07 s | Não | Tick curto; SoundManager aplica debounce de 120 ms. |
+| `sfx/item_pickup.wav` | Coleta de item | 0,60 s | Não | Chime de duas notas com brilho de ruído. |
+| `sfx/gate_transition.wav` | Transição de porta/setor | 1,25 s | Não | Deslize metálico + baque de fechamento; disparado em `sector_changed` (após a primeira carga). |
+| `sfx/death_stinger.wav` | Game over | 1,80 s | Não | Queda grave, cluster dissonante e sopro de ruído. |
+| `sfx/ending_stinger.wav` | Ending | 2,40 s | Não | Acorde ascendente com brilho e release longo. |
+
+## Ambiência
+
+| Arquivo | Papel | Duração | Loop | Observação |
+|---|---|---|---|---|
+| `ambience/menu_ambience.wav` | Ambiente do menu | 8,00 s | Sim | Drone grave + ruído filtrado; crossfade de 0,8 s. |
+| `ambience/sector_01_ambience.wav` | Ambiente do setor 01 | 12,00 s | Sim | Camada tonal + banda de ruído média. |
+| `ambience/sector_02_ambience.wav` | Ambiente do setor 02 | 12,00 s | Sim | Mais grave e escuro que o setor 01. |
+
+## Mix
+
+Definido em `default_bus_layout.tres`:
+
+| Bus | Volume | Destino | Uso |
+|---|---|---|---|
+| `Master` | 0 dB | saída | Soma final + `AudioEffectHardLimiter` (teto -0,3 dB). |
+| `Music` | -12 dB | `Master` | Trilhas de menu, gameplay, game over e ending. |
+| `SFX` | -4 dB | `Master` | Passos 3D, foco, coleta, porta e stingers. |
+| `UI` | -8 dB | `Master` | Confirmação, cancelamento, pausa e retomada. |
+| `Ambience` | -18 dB | `Master` | Loops não posicionais por setor/menu. |
+
+O limitador no Master protege contra a soma de stinger + porta + coleta, que
+pode passar de 0 dBFS com os placeholders normalizados. O balanço é provisório
+e deve ser confirmado pelo audio-director ao substituir os placeholders.
+
+## Variações de passo
+
+O `AudioComponent` do Player carrega as variantes CC0 por padrão (arrays
+exportados podem sobrescrevê-las), alterna em round-robin e aplica jitter de
+pitch de ±4%. Acima de `run_speed_threshold` (4 u/s) usa as variantes de
+corrida; abaixo, as de caminhada. O player continua sendo um
+`AudioStreamPlayer3D` no bus `SFX`.
+
+## Como substituir
+
+1. Troque os WAVs mantendo os nomes e caminhos, ou registre outros streams em
+   `SoundManager.ui_sounds`, `music_tracks`, `sfx_sounds` e `ambience_tracks`
+   (ou nos arrays do `AudioComponent`).
+2. Se o loop mudar, ajuste `edit/loop_mode` no `.wav.import` correspondente
+   (`2` = Forward) e reimporte.
+3. Atualize esta tabela com a nova origem, licença e autoria.
+4. Rode `godot --headless --path . --script res://tests/audio_smoke.gd` para
+   validar streams, loops, buses e roteamento.
+
+## Como regenerar os placeholders
+
+```bash
+python3 tools/generate_audio_placeholders.py
+godot --headless --path . --import
+```

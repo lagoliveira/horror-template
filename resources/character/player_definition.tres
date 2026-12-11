@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="CharacterDefinition" format=3 uid="uid://cm8ddunvd7csl"]
+
+[ext_resource type="Script" uid="uid://dhnx8m22v7mws" path="res://resources/character/character_definition.gd" id="1_definition"]
+[ext_resource type="Script" uid="uid://c8ww7crtc5xqm" path="res://resources/character/movement_data.gd" id="2_movement"]
+
+[sub_resource type="Resource" id="MovementData_player"]
+script = ExtResource("2_movement")
+
+[resource]
+script = ExtResource("1_definition")
+character_id = &"player"
+display_name = "Protagonista"
+description = "Personagem jogável configurável do template."
+movement = SubResource("MovementData_player")

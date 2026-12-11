@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="LoreEntry" format=3]
+
+[ext_resource type="Script" path="res://scripts/lore/lore_entry.gd" id="1_bkocv"]
+
+[resource]
+script = ExtResource("1_bkocv")
+id = &"lore_b"
+subject_id = &"arquivo"
+title = "Registro II — O Que Restou"
+body = "O cartão de acesso abriu a porta do arquivo sem resistência. As pastas estão fora de ordem, como se alguém tivesse procurado algo às pressas.
+
+Os registros param no mesmo dia. A última entrada é uma frase repetida à mão: \"ele ainda está aqui\".
+
+O corredor atrás de mim ficou escuro."
+required_lore_ids = Array[StringName]([&"lore_a"])
+ending_id = &"ending_truth"

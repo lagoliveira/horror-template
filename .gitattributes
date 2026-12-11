@@ -1,0 +1,16 @@
+# Normaliza texto para LF e marca binários para não sofrer diff/merge.
+* text=auto eol=lf
+
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.wav binary
+*.ogg binary
+*.mp3 binary
+*.so binary
+*.dll binary
+*.dylib binary
+*.wasm binary
+*.tpz binary
+*.zip binary
