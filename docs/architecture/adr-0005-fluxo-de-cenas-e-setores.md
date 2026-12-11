@@ -3,6 +3,10 @@
 ## Status
 Aceito
 
+> **Emenda 2026-12-11:** a cena inicial passou a ser
+> `scenes/ui/main_menu.tscn`; a composição de `game.tscn` e o fluxo de setores
+> descritos abaixo permanecem. Ver ADR-0007.
+
 ## Date
 2026-11-26
 

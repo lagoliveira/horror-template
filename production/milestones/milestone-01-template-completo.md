@@ -3,7 +3,7 @@
 **Status:** Concluído
 **Início:** 2026-12-07
 **Alvo:** 2026-12-18
-**Baseline:** `v1.0.0-rc.1` (2026-12-11)
+**Baseline:** `v1.0.0` (2026-12-11)
 **Sprint atual:** [Sprint 01](../sprints/sprint-01.md)
 **Sign-off técnico:** [polish-01-signoff.md](../reports/polish-01-signoff.md)
 

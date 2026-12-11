@@ -1,7 +1,7 @@
 # Análise de Estágio do Projeto — Horror Template
 
 > **Data:** 2026-12-11
-> **Estágio:** Release Candidate (`v1.0.0-rc.1`) — Polish concluído, baseline em formalização
+> **Estágio:** Release `v1.0.0` — template completo e usável
 > **Marco de referência:** [Marco 01 — Template de Horror Completo](milestones/milestone-01-template-completo.md)
 > **Pareceres:** Creative Director, Technical Director e Producer
 
@@ -9,15 +9,17 @@
 
 ## 1. Veredito
 
-O projeto **não está mais em Production**. O loop de demonstração, a arquitetura, a suíte
-headless, o orçamento de performance e o export Linux estão concluídos e validados. O
-marco 01 foi marcado como concluído e o primeiro passe de polimento recebeu sign-off.
+O projeto **saiu de Production e de Polish**. O loop de demonstração, a
+arquitetura, a suíte headless, o orçamento de performance e o export Linux estão
+concluídos e validados. O marco 01 foi marcado como concluído e o primeiro passe
+de polimento recebeu sign-off.
 
-O que separa o projeto de um **v1.0 distribuível** não é código de gameplay: é a camada
-de **produtização do template** — versionamento, contrato documentado, identidade,
-materiais de adoção e portabilidade.
+O baseline **`v1.0.0`** fecha a camada de produtização mínima: versionamento, CI,
+contrato documentado, identidade, brief de referência e guia de derivação.
 
-**Completude estimada como template reutilizável: 80–85%.**
+**Completude como template reutilizável: ~90%.** O que resta (localização,
+presets Windows/macOS e ferramentas de dev) é evolução pós-v1.0, não bloqueio de
+adoção.
 
 ---
 
@@ -25,12 +27,12 @@ materiais de adoção e portabilidade.
 
 | Área | Completude | Evidências | Lacunas |
 |---|---:|---|---|
-| Código e arquitetura | ~90% | 84 scripts GDScript (~9.100 linhas), 12 cenas, 5 autoloads, HSM LimboAI, recursos de dados, 8 ADRs | Falta ADR-0007 (fluxo de UI/menus) |
+| Código e arquitetura | ~95% | 84 scripts GDScript (~9.100 linhas), 12 cenas, 5 autoloads, HSM LimboAI, recursos de dados, 8 ADRs | — |
 | Loop jogável de demonstração | ~85% | Menu → 2 setores → 2 itens/lore → gate → morte/ending; HUD, pausa e restart | Graybox, 2 setores; save/load fora de escopo por design |
-| Testes e qualidade | ~85% | 266+ checks funcionais, gate `tools/validate.sh` verde, 37 checks de performance | Sem CI remoto; sem métrica formal de cobertura |
-| Documentação | ~75% | README arquitetural, 3 guias passo a passo, release checklist, relatórios | Sem `design/`, sem guia “como derivar um projeto”, sem ADR-0007 |
-| Reutilização como template | ~65% | Export isolado, licença MIT, áudio CC0, acessibilidade base | Sem i18n, branding, ferramentas de dev, presets Windows/macOS |
-| Gestão de produção | ~80% | Sprint 01, marco, registro de riscos, relatórios de polish | Risk register desatualizado (2026-12-05); sem git/tag |
+| Testes e qualidade | ~85% | 266+ checks funcionais, gate `tools/validate.sh` verde, 37 checks de performance | CI remoto ainda não executado; sem métrica formal de cobertura |
+| Documentação | ~90% | README, 4 guias, release checklist, ADR-0007, brief de referência e relatórios | — |
+| Reutilização como template | ~80% | Export isolado, licença MIT, áudio CC0, acessibilidade, branding, guia de derivação | Sem i18n, ferramentas de dev e presets Windows/macOS |
+| Gestão de produção | ~90% | Sprint 01, marco, riscos atualizados, git e tag `v1.0.0` | Remote e branch protection pendentes |
 
 ### Evidências objetivas
 
@@ -39,6 +41,7 @@ materiais de adoção e portabilidade.
 - Performance: 60 FPS @1080p, draw calls, triângulos, RAM/VRAM e carga dentro do orçamento aprovado.
 - Export: `build/linux/HorrorTemplate.x86_64`, validado com `--release-smoke`.
 - Clone limpo da tag `v1.0.0-rc.1`: `tools/validate.sh` e `tools/export_release.sh` verdes.
+- Release `v1.0.0`: gate e export reexecutados com branding e ADR-0007.
 - `production/reports/polish-01-signoff.md`: **APROVADO**.
 
 ---
@@ -46,14 +49,14 @@ materiais de adoção e portabilidade.
 ## 3. Lacunas identificadas
 
 ### L-01 — Reprodutibilidade e versionamento (crítica)
-Não há repositório git, tag de baseline nem CI. A regressão depende de execução local
-manual, e um clone limpo não é validado automaticamente.
+O projeto não tinha repositório git, tag de baseline nem CI. A regressão dependia
+de execução local manual, e um clone limpo não era validado automaticamente.
 
 **Pergunta:** o v1.0 será publicado em repositório remoto (GitHub/GitLab) ou continuará
 apenas local? Se remoto, qual plataforma?
 
-**Resolução:** S1-18 concluída — `git init` em `main`, workflow de CI e tag
-`v1.0.0-rc.1`. Falta apenas configurar o remote e a proteção de branch.
+**Resolução:** S1-18 concluída — `git init` em `main`, workflow de CI e tags
+`v1.0.0-rc.1` e `v1.0.0`. Falta apenas configurar o remote e a proteção de branch.
 
 ### L-02 — Localização não scaffoldeada
 Há 14 chamadas `tr()` em scripts, mas textos de `.tscn` (`ending_screen`,
@@ -71,7 +74,8 @@ adoção do template.
 
 **Pergunta:** qual identidade e nome o template deve ter? Há restrição de licença/marca?
 
-**Resolução:** S1-16 + guia de derivação.
+**Resolução:** S1-16 concluída — ícone e splash próprios, `config/name`,
+`description` e `version` atualizados; guia em `docs/guides/derivar-projeto.md`.
 
 ### L-04 — Portabilidade
 Apenas o preset Linux/X11 existe e é validado. Não há presets nem smoke tests de
@@ -89,7 +93,8 @@ pilares, anti-pilares e o “momento assinatura” que a demo pretende demonstra
 **Pergunta:** o brief de referência deve descrever a demo como “exemplo de horror de
 exploração sem combate” ou apenas listar os sistemas?
 
-**Resolução:** S1-19 + brief de referência.
+**Resolução:** S1-19 concluída — ADR-0007 aceito, ADR-0005 emendado e
+`design/reference-brief.md` publicado.
 
 ### L-06 — Ferramentas de desenvolvimento
 Não há overlay F3, teleporte, desbloqueio de lore ou recarga de setor (S1-12). Isso não
@@ -126,16 +131,16 @@ S1-17 demonstra escala e variação, mas não é requisito do v1.0.
 
 ---
 
-## 5. Plano para promover a v1.0
+## 5. Fechamento do v1.0
 
-### Antes da tag `v1.0.0` (~1 dia)
+### Entregas antes da tag `v1.0.0` (~1 dia, concluídas)
 
 | Ordem | Tarefa | Esforço | Critério de saída |
 |---|---|---:|---|
 | 1 | **S1-18** — git, CI e tag de baseline | 4–6 h | **Concluída:** commit inicial, tag `v1.0.0-rc.1` e workflow de gate + export |
-| 2 | **S1-19** — ADR-0007 + notas/limites do v1.0 | 1–2 h | Decisão de UI registrada; escopo do template explícito |
-| 3 | **S1-16** — branding + guia de derivação | 2–3 h | Nome/ícone próprios; passo a passo copiável |
-| 4 | **Brief de referência** | ~1 h | 1 página com pilares, anti-pilares e momento assinatura |
+| 2 | **S1-19** — ADR-0007 + notas/limites do v1.0 | 1–2 h | **Concluída:** ADR-0007 aceito, ADR-0005 emendado e brief de referência |
+| 3 | **S1-16** — branding + guia de derivação | 2–3 h | **Concluída:** ícone/splash próprios e `docs/guides/derivar-projeto.md` |
+| 4 | **Brief de referência** | ~1 h | **Concluída:** `design/reference-brief.md` com pilares e momento assinatura |
 
 ### Pós-v1.0
 
@@ -150,18 +155,20 @@ S1-17 demonstra escala e variação, mas não é requisito do v1.0.
 
 ## 6. Definição de pronto do v1.0
 
-- [ ] Repositório git com commit inicial e tag `v1.0.0`.
+- [x] Repositório git com commit inicial e tag `v1.0.0`.
 - [x] Baseline `v1.0.0-rc.1` com CI de validação e export.
-- [ ] CI remoto verde em ambiente limpo.
-- [ ] ADR-0007 aceito e limitações do template documentadas.
-- [ ] Guia de derivação e identidade mínima publicados.
-- [ ] Risk register atualizado com status reais.
-- [ ] `tools/validate.sh` e `tools/export_release.sh` verdes na tag.
+- [ ] CI remoto verde em ambiente limpo (workflow pronto; falta o remote).
+- [x] ADR-0007 aceito e limitações do template documentadas.
+- [x] Guia de derivação e identidade mínima publicados.
+- [x] Risk register atualizado com status reais.
+- [x] `tools/validate.sh` e `tools/export_release.sh` verdes na tag.
 
 ---
 
 ## 7. Próxima ação recomendada
 
-Fechar o baseline com **S1-18** (git + CI + tag `v1.0.0-rc.1`) — **concluído** —
-e seguir para **S1-19**, **S1-16** e o brief de referência. Ao final, reexecutar o
-gate e criar a tag `v1.0.0`.
+O v1.0 está fechado com **S1-18**, **S1-19**, **S1-16** e o brief de referência.
+Para publicar, falta apenas configurar o remote e a branch protection.
+
+Evolução pós-v1.0: **S1-11** (localização), **S1-12** (ferramentas de dev) e
+presets Windows/macOS. **S1-17** (terceiro setor) segue opcional.

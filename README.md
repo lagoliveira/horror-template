@@ -14,6 +14,9 @@ Template de projeto para games de **horror atmosférico em primeira pessoa**, co
 
 ## Como Usar
 
+> Para o caminho completo de cópia, renomeação e limpeza da demo, siga
+> [`docs/guides/derivar-projeto.md`](docs/guides/derivar-projeto.md).
+
 1. Copie a pasta do projeto e ajuste `config/name` em `project.godot`.
 2. Substitua `resources/character/player_definition.tres` pelo protagonista do seu jogo.
 3. Crie setores a partir de `scenes/levels/sector_01.tscn` e registre-os no `LevelManager` via `SectorData`.
@@ -22,12 +25,16 @@ Template de projeto para games de **horror atmosférico em primeira pessoa**, co
 
 ### Guias passo a passo
 
+- [`docs/guides/derivar-projeto.md`](docs/guides/derivar-projeto.md) — copiar,
+  renomear, remover a demo, validar e exportar.
 - [`docs/guides/como-criar-setor.md`](docs/guides/como-criar-setor.md) — cena,
   `SectorData`, registro no `LevelManager`, spawns e portas.
 - [`docs/guides/itens-lore-endings.md`](docs/guides/itens-lore-endings.md) —
   itens coletáveis, cadeia de lore, morte narrativa e endings.
 - [`docs/guides/release-checklist.md`](docs/guides/release-checklist.md) —
   gate, performance, export, licenças e sign-off de release.
+- [`design/reference-brief.md`](design/reference-brief.md) — pilares,
+  anti-pilares e o que a demo precisa demonstrar.
 
 ## Licenciamento
 
@@ -184,6 +191,7 @@ Cada ADR registra uma decisão estrutural, as alternativas consideradas e as con
 | [0004](docs/architecture/adr-0004-morte-e-ending-sem-combate.md) | Morte e ending sem combate | Aceito | 2026-11-26 |
 | [0005](docs/architecture/adr-0005-fluxo-de-cenas-e-setores.md) | Fluxo de cenas, setores e estado de sessão | Aceito | 2026-11-26 |
 | [0006](docs/architecture/adr-0006-itens-e-lore.md) | Itens e lore | Aceito | 2026-11-26 |
+| [0007](docs/architecture/adr-0007-fluxo-de-ui-e-pausa.md) | Fluxo de UI, menus e pausa | Aceito | 2026-12-11 |
 | [0008](docs/architecture/adr-0008-preferencias-e-opcoes.md) | Preferências do jogador, painel de opções e acessibilidade base | Aceito | 2026-12-09 |
 
 ### Resumo das decisões
@@ -194,6 +202,7 @@ Cada ADR registra uma decisão estrutural, as alternativas consideradas e as con
 4. **Morte/ending** — sem HP, dano, respawn ou retry; gatilhos narrativos/ambientais chamam `GameManager`, que orquestra estado e UI.
 5. **Cenas/setores** — `main_menu.tscn` é a cena inicial; `game.tscn` é o composition root do gameplay, com `LevelManager` carregando setores e mantendo o player; cada dado de sessão tem um único dono.
 6. **Itens e lore** — dados em `ItemDefinition`/`LoreEntry`; `ItemManager` faz registro/coleta/lookup e calcula lore completo; `GameManager` avalia a condição de ending.
+7. **UI e pausa** — `game.tscn` concentra as telas em uma `UILayer`; `GameManager` diferencia pausa de `menu` e de `lore`; opções são uma cena reutilizada; ending avaliado sob pausa fica pendente até a retomada.
 
 ### Pontos que exigem sign-off
 
@@ -203,6 +212,7 @@ Cada ADR registra uma decisão estrutural, as alternativas consideradas e as con
 - **ADR-0004**: aceitar que a morte é sempre narrativa e não há retry.
 - **ADR-0005**: aceitar `LevelManager` como dono de `visited_sectors`/`current_sector_id`.
 - **ADR-0006**: aceitar que `GameManager` consulta `ItemManager` em runtime para avaliar lore completo e endings.
+- **ADR-0007**: aceitar `GameManager` como dono da máquina de UI/pausa, com o motivo de pausa como `StringName` (`menu`/`lore`) e as telas em uma única `UILayer`.
 
 ### Convenções dos ADRs
 
@@ -215,14 +225,20 @@ Cada ADR registra uma decisão estrutural, as alternativas consideradas e as con
 
 | Item | Escopo |
 |---|---|
-| Setores | 3–4 conectados |
-| Duração | 20–30 min |
+| Setores | 2 conectados na demo; o jogo derivado pode adicionar mais |
+| Duração | 5–10 min na demo |
 | Protagonista | 1 |
 | Combate | Nenhum |
 | Inimigos | Nenhum; a ameaça é o ambiente e o vazio |
 | Morte | Inevitável, sem respawn e sem retry |
 
-> O escopo acima é uma sugestão de demo; o template não impõe duração, quantidade de setores nem narrativa. Persistência: nenhuma (sessão única). Plataforma-alvo e idioma/localização ficam a critério do jogo derivado — ver “Pendente”. A base de acessibilidade (texto, controles, movimento e legendas) está implementada; ajustes finos de contraste e leitor de tela continuam sob responsabilidade do jogo derivado.
+> O escopo acima descreve a demo do template; pilares e anti-pilares estão em
+> [`design/reference-brief.md`](design/reference-brief.md). O template não impõe
+> duração, quantidade de setores nem narrativa ao jogo derivado. Persistência:
+> nenhuma (sessão única). Plataforma-alvo e idioma/localização ficam a critério
+> do jogo derivado — ver “Pendente”. A base de acessibilidade (texto, controles,
+> movimento e legendas) está implementada; ajustes finos de contraste e leitor de
+> tela continuam sob responsabilidade do jogo derivado.
 
 ---
 
@@ -257,7 +273,8 @@ O percurso é coberto por `tests/content_smoke.gd`; a duração de 5–10 min de
 ├── project.godot
 ├── export_presets.cfg            # Preset Linux/X11 (staging limpo via tools/export_release.sh)
 ├── .gitignore                    # .godot/, build/, *.log, *.tmp
-├── icon.svg
+├── .github/workflows/ci.yml      # Gate headless + export Linux
+├── icon.svg                      # Ícone próprio do template
 │
 ├── build/                        # Gerado: binário de release, logs e staging temporário
 │
@@ -267,14 +284,18 @@ O percurso é coberto por `tests/content_smoke.gd`; a duração de 5–10 min de
 │
 ├── assets/
 │   ├── audio/                    # Ambiente, itens e UI (não há IA/inimigos)
+│   ├── branding/                 # Splash e marca do template
 │   ├── fonts/
 │   ├── models/
 │   ├── textures/
 │   └── ui/
 │
+├── design/
+│   └── reference-brief.md        # Pilares, anti-pilares e escopo da demo
+│
 ├── docs/
 │   ├── architecture/             # ADRs e decisões arquiteturais
-│   └── guides/                   # Guias: setor, itens/lore/endings e release
+│   └── guides/                   # Derivação, setor, itens/lore/endings e release
 │
 ├── resources/                    # Dados (.tres) e scripts de Resource
 │   ├── character/
@@ -735,8 +756,8 @@ Os arquivos `.tres` de dados ficam no mesmo diretório dos scripts de `Resource`
 
 **Em aberto:**
 
-- [x] ADRs 0001–0006 aceitos; revisar as decisões ao derivar um jogo.
-- [ ] Definir estratégia de testes e CI (gate local pronto; falta pipeline remoto).
+- [x] ADRs 0001–0008 aceitos; revisar as decisões ao derivar um jogo.
+- [ ] Executar o pipeline de CI no repositório remoto (workflow pronto; falta configurar o remote).
 - [ ] Definir plataformas-alvo e idioma/localização (Linux/X11 é a única plataforma configurada; acessibilidade base concluída no S1-10, localização segue no S1-11).
 - [x] Definir orçamento de performance — aprovado no polish 01 e coberto por `tools/perf_check.sh`.
 - [x] `project.godot`: `run/main_scene`, autoloads, `[input]` e `default_bus_layout.tres` configurados.
