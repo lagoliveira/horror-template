@@ -100,10 +100,25 @@ pelo próprio jogo e inerte em execuções normais.
 Para outro binário do Godot, use `GODOT_BIN=/caminho/para/godot`. Para preservar
 o staging e inspecionar o conteúdo, use `KEEP_STAGING=1`.
 
-O projeto ainda não tem repositório git inicializado. O `.gitignore` já cobre
-`.godot/`, `build/`, `*.log` e `*.tmp` para quando o `git init` for feito; até
-lá, o staging do export é a garantia de que ferramentas de dev não entram no
-pacote.
+## Repositório e CI
+
+O projeto está versionado em git com branch `main` e baseline
+`v1.0.0-rc.1`. O `.gitignore` exclui `.godot/`, `build/`, logs, temporários e as
+ferramentas de desenvolvimento (`addons/godot_ai/` e `_mcp_game_helper*`).
+
+O workflow [`.github/workflows/ci.yml`](.github/workflows/ci.yml) roda em push,
+pull request e execução manual:
+
+1. **Gate headless:** baixa o Godot 4.7.2 pinado e executa `tools/validate.sh`.
+2. **Export Linux:** baixa os templates oficiais, roda `tools/export_release.sh`
+   e publica o binário como artefato.
+
+Para validar um clone limpo localmente, basta rodar o gate com o binário do
+Godot disponível:
+
+```bash
+GODOT_BIN=/caminho/para/godot tools/validate.sh
+```
 
 ## Acessibilidade e Preferências
 

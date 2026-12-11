@@ -42,6 +42,8 @@ Critérios de aprovação:
 - [ ] Acessibilidade manual: texto a 150% em 720p sem cortes, abas roláveis,
       remapeamento de teclado e gamepad com troca em conflito, legendas on/off e
       redução de movimento.
+- [ ] Workflow `.github/workflows/ci.yml` verde no commit da release (jobs
+      `Gate headless` e `Export Linux`).
 
 ## 4. Performance
 
@@ -154,5 +156,5 @@ Data da release: `____-__-__`
 Versão: `______`
 Hash do commit/artefato: `________________`
 
-> Enquanto o projeto não tiver repositório git, registre a versão e o checksum
-> do zip; eles são o identificador do artefato publicado.
+> Registre a tag git (`vX.Y.Z`), o hash do commit e, quando houver, o checksum
+> do zip publicado. Eles são o identificador do artefato.

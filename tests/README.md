@@ -37,6 +37,19 @@ log contiver `ERROR` ou `WARNING`. Por isso, testes não devem exercitar caminho
 que emitam erro/warning esperado; use APIs de teste que não logam (por exemplo,
 `LevelManager.try_register_sector()`).
 
+## Integração contínua
+
+O workflow [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) roda em
+push para `main`, pull request e execução manual:
+
+- **Gate headless:** instala as dependências, baixa o Godot 4.7.2 pinado e roda
+  `tools/validate.sh`.
+- **Export Linux:** baixa os templates oficiais, roda `tools/export_release.sh`
+  e publica `build/linux/` como artefato.
+
+O binário do Godot não é versionado; o CI o obtém da release oficial. Localmente,
+use `GODOT_BIN=/caminho/para/godot tools/validate.sh`.
+
 ## Runner principal
 
 ```bash

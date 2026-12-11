@@ -51,7 +51,8 @@ manual, e um clone limpo não é validado automaticamente.
 **Pergunta:** o v1.0 será publicado em repositório remoto (GitHub/GitLab) ou continuará
 apenas local? Se remoto, qual plataforma?
 
-**Resolução:** S1-18 — `git init`, workflow de CI e tag `v1.0.0-rc.1`.
+**Resolução:** S1-18 concluída — `git init` em `main`, workflow de CI e tag
+`v1.0.0-rc.1`. Falta apenas configurar o remote e a proteção de branch.
 
 ### L-02 — Localização não scaffoldeada
 Há 14 chamadas `tr()` em scripts, mas textos de `.tscn` (`ending_screen`,
@@ -130,7 +131,7 @@ S1-17 demonstra escala e variação, mas não é requisito do v1.0.
 
 | Ordem | Tarefa | Esforço | Critério de saída |
 |---|---|---:|---|
-| 1 | **S1-18** — git, CI e tag de baseline | 4–6 h | Workflow roda `tools/validate.sh` + export; tag criada |
+| 1 | **S1-18** — git, CI e tag de baseline | 4–6 h | **Concluída:** commit inicial, tag `v1.0.0-rc.1` e workflow de gate + export |
 | 2 | **S1-19** — ADR-0007 + notas/limites do v1.0 | 1–2 h | Decisão de UI registrada; escopo do template explícito |
 | 3 | **S1-16** — branding + guia de derivação | 2–3 h | Nome/ícone próprios; passo a passo copiável |
 | 4 | **Brief de referência** | ~1 h | 1 página com pilares, anti-pilares e momento assinatura |

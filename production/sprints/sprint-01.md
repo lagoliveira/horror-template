@@ -31,6 +31,7 @@ Fechar o loop jogável de horror e a base de qualidade do template: menu → exp
 | S1-09 — Guias de uso e checklist de release | Concluída | `docs/guides/como-criar-setor.md`, `docs/guides/itens-lore-endings.md` e `docs/guides/release-checklist.md` com exemplos copiáveis; README linka os guias; `LICENSE` MIT e créditos de assets (áudio CC0) documentados. Relatório: `production/reports/feature-02-guides.md`. |
 | S1-14 — Recursos órfãos e campos reservados | Concluída | Removidos `CharacterStats`, `StaminaData`, `CharacterDefinition.stats/stamina/input_profile/camera_mode` e `ItemDefinition.effects`; ADRs 0002/0004/0006 anotados; README e guia atualizados; runner ganhou teste de contrato dos recursos. |
 | S1-10 — Acessibilidade base | Concluída | `options_menu.tscn` com abas Áudio/Controles/Acessibilidade; escala de texto 100%–150% via `UIScale` sem acúmulo; remapeamento de teclado e gamepad das 8 ações com troca em conflito; reduzir movimento desliga bob/shake; legendas de lore com narração no bus `UI`; `SettingsManager` persiste tudo; `tests/accessibility_smoke.gd` com 48 verificações; layout validado em 1080p e 720p (100% e 150%). Relatório: `production/reports/feature-04-accessibility.md`. |
+| S1-18 — CI remoto e versionamento | Concluída (baseline RC) | Repositório git inicializado em `main`, commit inicial e tag anotada `v1.0.0-rc.1`; `.gitignore` exclui `addons/godot_ai/` e `_mcp_game_helper*`; workflow `.github/workflows/ci.yml` roda `tools/validate.sh` no job `gate` e `tools/export_release.sh` no job `export`, publicando o binário como artefato. Falta apenas configurar o remote e a proteção de branch no GitHub. |
 
 Validação: `tools/validate.sh` termina com exit `0` e sem `ERROR`/`WARNING`; cobre `--editor --quit`, `--quit-after 3`, `tests/runner.gd`, `tests/audio_smoke.gd`, `tests/settings_smoke.gd`, `tests/accessibility_smoke.gd`, `tests/ui_smoke.gd` e `tests/content_smoke.gd`. `tools/export_release.sh` gera `build/linux/HorrorTemplate.x86_64` (+ `liblimboai...so`), valida boot no menu, novo jogo e carga de `sector_01` sem referências a `godot_ai`/`_mcp_game_helper` no binário ou nos logs. O primeiro polimento também roda `tools/perf_check.sh --headless/--windowed` (job separado do gate) e está documentado em `production/reports/polish-01-*.md`.
 
@@ -132,7 +133,7 @@ O projeto já tem a arquitetura de componentes, HSM, autoloads, recursos de dado
 |---|---|---|---|
 | R-01 — UI de fluxo ausente trava o jogo após morte/ending | Alta | Alto | S1-01 é a primeira tarefa; teste headless cobre boot, pausa, morte, ending e restart. |
 | R-02 — Export inclui `_mcp_game_helper`/`godot_ai` e quebra o build | Média | Alto | Staging limpo em `tools/export_release.sh`; validar o binário exportado antes de fechar o sprint. |
-| R-03 — Sem git/CI, regressões passam despercebidas | Alta | Médio | `tools/validate.sh` local em S1-06; CI remoto em S1-18 mediante decisão do usuário. |
+| R-03 — Sem git/CI, regressões passam despercebidas | Alta | Médio | Repositório git com tag `v1.0.0-rc.1` e workflow de CI rodando gate + export em push/PR; falta configurar remote e branch protection. |
 | R-04 — Warnings tratados como erro quebram testes | Média | Médio | Rodar `--headless --editor --quit` e a suíte antes de cada entrega; evitar `:=` a partir de `Variant`. |
 | R-05 — Escopo virar jogo completo | Média | Alto | Demo de 2 setores em graybox; arte final e narrativa longa fora de escopo. |
 | R-06 — Licença de assets de áudio incerta | Baixa | Médio | Usar apenas CC0 e registrar créditos. |
@@ -145,7 +146,7 @@ O projeto já tem a arquitetura de componentes, HSM, autoloads, recursos de dado
 - LimboAI 1.8.1 e plugin Godot AI 4.4.2 já instalados em `addons/`.
 - Assets de áudio CC0 obtidos de fonte com licença verificável (ou gerados localmente).
 - Ambiente headless do Godot (`--headless`) disponível para testes e export.
-- Não há repositório git inicializado; o CI remoto (S1-18) depende de decisão do usuário sobre criar repositório e remote.
+- Repositório git local inicializado em `main`, com tag `v1.0.0-rc.1`; o CI remoto depende de configurar o remote no GitHub.
 - Sign-off do usuário para eventuais desvios dos ADRs 0001–0006.
 
 ## Definição de Pronto (DoD) do Sprint
