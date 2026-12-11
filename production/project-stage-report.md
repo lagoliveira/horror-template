@@ -38,6 +38,7 @@ materiais de adoção e portabilidade.
 - Suíte: runner 99 + áudio 89 + UI 35 + conteúdo 43 + settings/acessibilidade = **266+ checks**.
 - Performance: 60 FPS @1080p, draw calls, triângulos, RAM/VRAM e carga dentro do orçamento aprovado.
 - Export: `build/linux/HorrorTemplate.x86_64`, validado com `--release-smoke`.
+- Clone limpo da tag `v1.0.0-rc.1`: `tools/validate.sh` e `tools/export_release.sh` verdes.
 - `production/reports/polish-01-signoff.md`: **APROVADO**.
 
 ---
@@ -161,6 +162,6 @@ S1-17 demonstra escala e variação, mas não é requisito do v1.0.
 
 ## 7. Próxima ação recomendada
 
-Fechar o baseline com **S1-18** (git + CI + tag `v1.0.0-rc.1`), depois executar
-**S1-19**, **S1-16** e o brief de referência. Ao final, reexecutar o gate e criar a tag
-`v1.0.0`.
+Fechar o baseline com **S1-18** (git + CI + tag `v1.0.0-rc.1`) — **concluído** —
+e seguir para **S1-19**, **S1-16** e o brief de referência. Ao final, reexecutar o
+gate e criar a tag `v1.0.0`.
