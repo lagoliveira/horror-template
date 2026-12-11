@@ -223,7 +223,7 @@ mesh = SubResource("BoxMesh_door")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.2, -11.8)
 billboard = 1
 modulate = Color(0.92, 1.0, 0.86, 1)
-text = "SAÍDA"
+text = "SIGN_EXIT"
 font_size = 56
 outline_size = 14
 no_depth_test = false
@@ -237,7 +237,7 @@ mesh = SubResource("BoxMesh_void")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 2.1, -5.4)
 billboard = 1
 modulate = Color(0.95, 0.28, 0.22, 1)
-text = "NÃO PISE"
+text = "SIGN_DO_NOT_STEP"
 font_size = 56
 outline_size = 14
 
@@ -253,20 +253,20 @@ shape = SubResource("BoxShape3D_void_trigger")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 1, 0)
 definition = ExtResource("4_item_a")
 item_id = &"item_a"
-interaction_prompt = "Pegar cartão"
+interaction_prompt = "PROMPT_PICKUP_CARD"
 
 [node name="ItemB" parent="." unique_id=1290364263 instance=ExtResource("3_pickup")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 1, 4)
 definition = ExtResource("5_item_b")
 item_id = &"item_b"
-interaction_prompt = "Pegar fita"
+interaction_prompt = "PROMPT_PICKUP_TAPE"
 
 [node name="GateToSector02" type="Area3D" parent="." unique_id=1445086697]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, -11.85)
 script = ExtResource("1_gate")
 metadata/highlight_mesh = NodePath("../DoorPanel")
 target_sector_id = &"sector_02"
-interaction_prompt = "Abrir a porta"
+interaction_prompt = "PROMPT_OPEN_DOOR"
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="GateToSector02" unique_id=902884512]
 shape = SubResource("BoxShape3D_gate")

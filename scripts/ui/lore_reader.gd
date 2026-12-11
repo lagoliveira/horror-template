@@ -129,8 +129,8 @@ func _show_entry(lore_entry: LoreEntry) -> void:
 	var was_visible: bool = visible
 
 	_current_lore = lore_entry
-	title_label.text = lore_entry.title
-	body_label.text = lore_entry.body
+	title_label.text = tr(lore_entry.title)
+	body_label.text = tr(lore_entry.body)
 	_refresh_caption_visibility()
 	_update_hint()
 	_start_narration(lore_entry)
@@ -184,6 +184,8 @@ func _on_settings_changed() -> void:
 	if not visible or _current_lore == null:
 		return
 
+	title_label.text = tr(_current_lore.title)
+	body_label.text = tr(_current_lore.body)
 	_refresh_caption_visibility()
 	_update_hint()
 
@@ -191,13 +193,13 @@ func _on_settings_changed() -> void:
 ## Atualiza o texto de fechamento, incluindo quantos lore ainda restam na fila
 ## e um aviso quando a narração está sem legenda.
 func _update_hint() -> void:
-	var hint: String = tr("E / Esc / X / B para fechar")
+	var hint: String = tr("LORE_CLOSE_HINT")
 
 	if _current_lore != null and _current_lore.audio != null and not body_label.visible:
-		hint = tr("Narração em áudio — ") + hint
+		hint = tr("LORE_NARRATION_PREFIX") + " " + hint
 
 	if not _queue.is_empty():
-		hint += " — " + (tr("%d restante(s)") % _queue.size())
+		hint += " — " + (tr("LORE_REMAINING") % _queue.size())
 
 	hint_label.text = hint
 

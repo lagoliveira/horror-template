@@ -13,7 +13,7 @@ extends Area3D
 ## Se true, exige interact(); se false, dispara ao entrar no volume.
 @export var requires_interaction: bool = true
 ## Texto curto exibido pelo HUD quando a porta está em foco.
-@export var interaction_prompt: String = "Atravessar"
+@export var interaction_prompt: String = "PROMPT_CROSS"
 
 
 ## Configura as camadas canônicas e, no modo automático, conecta a entrada do

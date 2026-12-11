@@ -28,6 +28,9 @@ var _ending_screen: Node
 
 
 func _initialize() -> void:
+	# Textos de cena guardam a chave crua; a tradução acontece na saída. Fixar
+	# pt_BR mantém as asserções independentes do locale da máquina.
+	TranslationServer.set_locale("pt_BR")
 	_game_manager = root.get_node_or_null("GameManager")
 	_event_bus = root.get_node_or_null("EventBus")
 	_item_manager = root.get_node_or_null("ItemManager")
@@ -143,7 +146,7 @@ func _check_hud() -> void:
 		return
 
 	var hint: Node = hud.get_node_or_null("ControlsHint")
-	var hint_text: String = String(hint.get("text")) if hint != null else ""
+	var hint_text: String = _visible_text(hint)
 	_check(
 		hint_text.contains("B") and hint_text.contains("Start") and not hint_text.contains("L3"),
 		"dica de controles mostra B e Start no gamepad"
@@ -180,7 +183,7 @@ func _check_status_visible() -> void:
 	_check(status != null and bool(status.get("visible")), "painel de status visível")
 
 	var hint: Node = hud.get_node_or_null("StatusPanel/Margin/VBox/Hint")
-	var hint_text: String = String(hint.get("text")) if hint != null else ""
+	var hint_text: String = _visible_text(hint)
 	_check(hint_text.contains("B"), "painel de status mostra o botão B do gamepad")
 
 
@@ -215,6 +218,14 @@ func _setup_lore() -> void:
 
 	_item_manager.call("register_item", item)
 	_item_manager.call("collect", &"smoke_item")
+
+
+## Resolve o texto exibido de um nó de cena (que mantém a chave crua em text).
+func _visible_text(node: Node) -> String:
+	if node == null:
+		return ""
+
+	return node.atr(String(node.get("text")))
 
 
 ## Lê o estado global via chamada dinâmica para não depender do identificador

@@ -73,6 +73,9 @@ run_step "audio_smoke" \
 run_step "settings_smoke" \
 	--headless --path "$ROOT" --script res://tests/settings_smoke.gd
 
+run_step "localization_smoke" \
+	--headless --path "$ROOT" --script res://tests/localization_smoke.gd
+
 run_step "accessibility_smoke" \
 	--headless --path "$ROOT" --script res://tests/accessibility_smoke.gd
 

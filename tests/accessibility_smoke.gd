@@ -49,6 +49,8 @@ func _run() -> void:
 	await process_frame
 
 	var snapshot := _snapshot()
+	# Os rótulos de captura são traduzidos; fixa pt_BR durante as asserções.
+	_settings.call("set_language", "pt_BR")
 	_test_text_scale_limits(snapshot)
 	await _test_text_scale_application()
 	_test_key_binding()
@@ -83,6 +85,7 @@ func _snapshot() -> Dictionary:
 		"text_scale": float(_settings.get("ui_text_scale")),
 		"reduce_motion": bool(_settings.get("reduce_motion")),
 		"subtitles": bool(_settings.get("subtitles_enabled")),
+		"language": String(_settings.get("language")),
 		"bindings": key_bindings,
 		"joypad_bindings": joypad_bindings,
 	}
@@ -93,6 +96,7 @@ func _restore(snapshot: Dictionary) -> void:
 	_settings.call("set_text_scale", snapshot["text_scale"])
 	_settings.call("set_reduce_motion", snapshot["reduce_motion"])
 	_settings.call("set_subtitles_enabled", snapshot["subtitles"])
+	_settings.call("set_language", snapshot["language"])
 	_apply_bindings(snapshot["bindings"])
 	_apply_joypad_bindings(snapshot["joypad_bindings"])
 	_settings.call("save_settings")

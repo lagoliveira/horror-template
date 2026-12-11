@@ -7,6 +7,6 @@
 [resource]
 script = ExtResource("3_qaok1")
 id = &"item_a"
-display_name = "Cartão de Acesso"
-description = "Um cartão magnético gasto. O nome do setor impresso nele já não é legível."
+display_name = "ITEM_ACCESS_CARD"
+description = "ITEM_ACCESS_CARD_DESC"
 lore_entries = Array[ExtResource("1_ml8kj")]([ExtResource("2_djwoe")])

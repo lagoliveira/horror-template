@@ -64,14 +64,14 @@ alignment = 1
 layout_mode = 2
 theme_override_colors/font_color = Color(0.86, 0.82, 0.72, 1)
 theme_override_font_sizes/font_size = 36
-text = "PAUSADO"
+text = "PAUSE_TITLE"
 horizontal_alignment = 1
 
 [node name="Hint" type="Label" parent="Center/Panel/Margin/VBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.6, 0.6, 0.62, 1)
 theme_override_font_sizes/font_size = 14
-text = "O jogo está pausado."
+text = "PAUSE_SUBTITLE"
 horizontal_alignment = 1
 
 [node name="Spacer" type="Control" parent="Center/Panel/Margin/VBox"]
@@ -83,34 +83,34 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(280, 48)
 layout_mode = 2
 theme_override_font_sizes/font_size = 20
-text = "Retomar"
+text = "PAUSE_RESUME"
 
 [node name="RestartButton" type="Button" parent="Center/Panel/Margin/VBox"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(280, 48)
 layout_mode = 2
 theme_override_font_sizes/font_size = 20
-text = "Reiniciar"
+text = "PAUSE_RESTART"
 
 [node name="OptionsButton" type="Button" parent="Center/Panel/Margin/VBox"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(280, 48)
 layout_mode = 2
 theme_override_font_sizes/font_size = 20
-text = "Opções"
+text = "MENU_OPTIONS"
 
 [node name="MenuButton" type="Button" parent="Center/Panel/Margin/VBox"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(280, 48)
 layout_mode = 2
 theme_override_font_sizes/font_size = 20
-text = "Menu Principal"
+text = "COMMON_MAIN_MENU"
 
 [node name="Footer" type="Label" parent="Center/Panel/Margin/VBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.45, 0.45, 0.47, 1)
 theme_override_font_sizes/font_size = 12
-text = "Esc / Start para retomar"
+text = "PAUSE_HINT"
 horizontal_alignment = 1
 
 [node name="OptionsMenu" parent="." instance=ExtResource("2_options")]

@@ -63,7 +63,7 @@ alignment = 1
 layout_mode = 2
 theme_override_colors/font_color = Color(0.62, 0.16, 0.14, 1)
 theme_override_font_sizes/font_size = 40
-text = "VOCÊ MORREU"
+text = "GAMEOVER_TITLE"
 horizontal_alignment = 1
 
 [node name="CauseLabel" type="Label" parent="Center/Panel/Margin/VBox"]
@@ -71,7 +71,7 @@ unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.65, 0.65, 0.67, 1)
 theme_override_font_sizes/font_size = 15
-text = "Causa: environment"
+text = "GAMEOVER_CAUSE_ENVIRONMENT"
 horizontal_alignment = 1
 autowrap_mode = 3
 
@@ -84,11 +84,11 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(280, 48)
 layout_mode = 2
 theme_override_font_sizes/font_size = 20
-text = "Tentar de Novo"
+text = "GAMEOVER_RETRY"
 
 [node name="MenuButton" type="Button" parent="Center/Panel/Margin/VBox"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(280, 48)
 layout_mode = 2
 theme_override_font_sizes/font_size = 20
-text = "Menu Principal"
+text = "COMMON_MAIN_MENU"

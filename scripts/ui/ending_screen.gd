@@ -5,6 +5,11 @@ extends Control
 ## recomeçar ou voltar ao menu. Não altera o estado global.
 
 
+## Endings conhecidos com título próprio; demais mostram o ID bruto.
+const ENDING_KEYS := {
+	&"ending_truth": "ENDING_TRUTH_TITLE",
+}
+
 @onready var ending_label: Label = get_node_or_null("%EndingLabel") as Label
 @onready var restart_button: Button = get_node_or_null("%RestartButton") as Button
 @onready var menu_button: Button = get_node_or_null("%MenuButton") as Button
@@ -34,9 +39,11 @@ func _exit_tree() -> void:
 ## Exibe a tela com o ending recebido e foca em Recomeçar.
 func _on_ending_requested(ending_id: StringName) -> void:
 	if ending_id.is_empty():
-		ending_label.text = tr("Fim da jornada.")
+		ending_label.text = tr("ENDING_FALLBACK")
+	elif ENDING_KEYS.has(ending_id):
+		ending_label.text = tr(ENDING_KEYS[ending_id])
 	else:
-		ending_label.text = tr("Ending: %s") % String(ending_id)
+		ending_label.text = tr("ENDING_GENERIC") % String(ending_id)
 
 	visible = true
 	restart_button.grab_focus()

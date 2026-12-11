@@ -142,6 +142,11 @@ zoom={
 ]
 }
 
+[internationalization]
+
+locale/translations=PackedStringArray("res://translations/strings.pt_BR.translation", "res://translations/strings.en.translation", "res://translations/strings.es.translation")
+locale/fallback="pt_BR"
+
 [physics]
 
 3d/physics_engine="Jolt Physics"

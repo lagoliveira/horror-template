@@ -38,14 +38,14 @@ alignment = 1
 layout_mode = 2
 theme_override_colors/font_color = Color(0.86, 0.82, 0.72, 1)
 theme_override_font_sizes/font_size = 52
-text = "HORROR TEMPLATE"
+text = "MENU_TITLE"
 horizontal_alignment = 1
 
 [node name="Subtitle" type="Label" parent="Center/VBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.6, 0.6, 0.62, 1)
 theme_override_font_sizes/font_size = 16
-text = "Template de horror atmosférico em primeira pessoa"
+text = "MENU_TAGLINE"
 horizontal_alignment = 1
 
 [node name="Spacer" type="Control" parent="Center/VBox"]
@@ -62,27 +62,27 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(320, 48)
 layout_mode = 2
 theme_override_font_sizes/font_size = 20
-text = "Novo Jogo"
+text = "MENU_NEW_GAME"
 
 [node name="OptionsButton" type="Button" parent="Center/VBox/Buttons"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(320, 48)
 layout_mode = 2
 theme_override_font_sizes/font_size = 20
-text = "Opções"
+text = "MENU_OPTIONS"
 
 [node name="QuitButton" type="Button" parent="Center/VBox/Buttons"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(320, 48)
 layout_mode = 2
 theme_override_font_sizes/font_size = 20
-text = "Sair"
+text = "MENU_QUIT"
 
 [node name="Footer" type="Label" parent="Center/VBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.4, 0.4, 0.42, 1)
 theme_override_font_sizes/font_size = 12
-text = "Godot 4.7 • Arquitetura baseada em componentes"
+text = "MENU_FOOTER"
 horizontal_alignment = 1
 
 [node name="OptionsMenu" parent="." instance=ExtResource("2_options")]

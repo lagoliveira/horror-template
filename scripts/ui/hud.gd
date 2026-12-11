@@ -17,6 +17,9 @@ extends Control
 @onready var sector_label: Label = get_node_or_null("%SectorLabel") as Label
 @onready var controls_hint: Label = get_node_or_null("%ControlsHint") as Label
 
+## Último alvo em foco; permite reconstruir o prompt quando o idioma muda.
+var _last_target: Node
+
 
 ## Liga sinais, configura o filtro de mouse e sincroniza com o estado atual.
 func _ready() -> void:
@@ -26,6 +29,7 @@ func _ready() -> void:
 	EventBus.item_collected.connect(_on_item_collected)
 	EventBus.status_requested.connect(_on_status_requested)
 	EventBus.game_state_changed.connect(_on_game_state_changed)
+	SettingsManager.changed.connect(_on_settings_changed)
 
 	toast_timer.timeout.connect(_on_toast_timeout)
 	_on_game_state_changed(&"", GameManager.get_state())
@@ -44,6 +48,9 @@ func _exit_tree() -> void:
 
 	if EventBus.game_state_changed.is_connected(_on_game_state_changed):
 		EventBus.game_state_changed.disconnect(_on_game_state_changed)
+
+	if SettingsManager.changed.is_connected(_on_settings_changed):
+		SettingsManager.changed.disconnect(_on_settings_changed)
 
 
 ## Mostra o HUD apenas em RUNNING e limpa sobreposições ao sair do gameplay.
@@ -66,6 +73,8 @@ func _on_game_state_changed(_previous: StringName, current: StringName) -> void:
 func _on_interaction_focus_changed(target: Node) -> void:
 	if not visible:
 		return
+
+	_last_target = target
 
 	if target == null:
 		interaction_prompt.visible = false
@@ -90,9 +99,9 @@ func _on_item_collected(item_id: StringName) -> void:
 	var display_name: String = String(item_id)
 
 	if definition != null and not definition.display_name.is_empty():
-		display_name = definition.display_name
+		display_name = tr(definition.display_name)
 
-	toast_label.text = tr("Item coletado: %s") % display_name
+	toast_label.text = tr("HUD_ITEM_COLLECTED") % display_name
 	toast_panel.visible = true
 	toast_timer.start()
 
@@ -112,18 +121,18 @@ func _on_status_requested() -> void:
 
 ## Preenche contadores de itens/lore e o setor atual.
 func _refresh_status() -> void:
-	items_label.text = tr("Itens: %d/%d") % [
+	items_label.text = tr("HUD_ITEMS") % [
 		ItemManager.get_collected_item_count(),
 		ItemManager.get_registered_item_count(),
 	]
-	lore_label.text = tr("Lore: %d/%d") % [
+	lore_label.text = tr("HUD_LORE") % [
 		ItemManager.get_unlocked_lore_count(),
 		ItemManager.get_registered_lore_count(),
 	]
-	sector_label.text = tr("Setor: %s") % _get_sector_label()
+	sector_label.text = tr("HUD_SECTOR") % _get_sector_label()
 
 
-## Retorna o ID do setor atual ou um travessão quando indisponível.
+## Retorna o nome exibível do setor atual ou um travessão quando indisponível.
 func _get_sector_label() -> String:
 	var level_manager: LevelManager = (
 		get_tree().get_first_node_in_group(&"level_manager") as LevelManager
@@ -136,6 +145,11 @@ func _get_sector_label() -> String:
 
 	if sector_id.is_empty():
 		return "—"
+
+	var display_name: String = level_manager.get_current_sector_display_name()
+
+	if not display_name.is_empty():
+		return tr(display_name)
 
 	return String(sector_id)
 
@@ -161,12 +175,25 @@ func _resolve_prompt(target: Node) -> String:
 		prompt = String(prompt_value)
 
 	if prompt.is_empty():
-		prompt = tr("Interagir")
+		prompt = tr("HUD_PROMPT_INTERACT")
+	else:
+		prompt = tr(prompt)
 
 	if target.has_method(&"interact_hold"):
-		return tr("Segure E / X — %s") % prompt
+		return tr("HUD_PROMPT_HOLD") % prompt
 
-	return tr("E / X — %s") % prompt
+	return tr("HUD_PROMPT_ACTION") % prompt
+
+
+## Reaplica textos montados em código quando preferências ou idioma mudam.
+func _on_settings_changed() -> void:
+	if status_panel.visible:
+		_refresh_status()
+
+	if interaction_prompt.visible and is_instance_valid(_last_target):
+		var text: String = _resolve_prompt(_last_target)
+		interaction_prompt.text = text
+		interaction_prompt.visible = not text.is_empty()
 
 
 ## Oculta o toast quando o timer expira.

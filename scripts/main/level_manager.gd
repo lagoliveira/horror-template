@@ -119,6 +119,16 @@ func get_current_sector_id() -> StringName:
 	return _current_sector_id
 
 
+## Retorna o nome exibível do setor atual (vazio antes do primeiro load).
+func get_current_sector_display_name() -> String:
+	var data := _sectors.get(_current_sector_id) as SectorData
+
+	if data == null:
+		return ""
+
+	return data.display_name
+
+
 ## Retorna o ID do spawn usado na última troca.
 func get_current_spawn_id() -> StringName:
 	return _current_spawn_id

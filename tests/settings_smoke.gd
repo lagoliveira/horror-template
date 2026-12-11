@@ -39,6 +39,7 @@ func _run() -> void:
 	var snapshot := _snapshot()
 	_test_limits(snapshot)
 	_test_bus_apply(snapshot)
+	_test_language()
 	await _test_persistence(snapshot)
 	await _test_options_scene()
 	_restore(snapshot)
@@ -61,6 +62,7 @@ func _snapshot() -> Dictionary:
 		"field_of_view": float(_settings.get("field_of_view")),
 		"master": float(_settings.call("get_bus_volume", &"Master")),
 		"music": float(_settings.call("get_bus_volume", MUSIC_BUS)),
+		"language": String(_settings.get("language")),
 	}
 
 
@@ -71,6 +73,7 @@ func _restore(snapshot: Dictionary) -> void:
 	_settings.call("set_field_of_view", snapshot["field_of_view"])
 	_settings.call("set_bus_volume", &"Master", snapshot["master"])
 	_settings.call("set_bus_volume", MUSIC_BUS, snapshot["music"])
+	_settings.call("set_language", snapshot["language"])
 	_settings.call("save_settings")
 
 
@@ -130,18 +133,39 @@ func _test_bus_apply(snapshot: Dictionary) -> void:
 	_check(not AudioServer.is_bus_mute(index), "restaurar volume reativa o bus")
 
 
+## Confere a troca de idioma, a lista suportada e a recusa de códigos inválidos.
+func _test_language() -> void:
+	_check(
+		_settings.call("get_supported_languages").size() == 3,
+		"três idiomas suportados"
+	)
+	_check(bool(_settings.call("set_language", "en")), "set_language aceita en")
+	_check(TranslationServer.get_locale() == "en", "locale en é aplicado")
+	_check(
+		not bool(_settings.call("set_language", "xx")),
+		"set_language recusa locale não suportado"
+	)
+	_check(
+		String(_settings.get("language")) == "en",
+		"locale inválido não altera o idioma atual"
+	)
+	_settings.call("set_language", "pt_BR")
+
+
 ## Grava valores, altera a memória e recarrega do arquivo para provar persistência.
 func _test_persistence(snapshot: Dictionary) -> void:
 	_settings.call("set_look_sensitivity", 1.5)
 	_settings.call("set_invert_y", true)
 	_settings.call("set_field_of_view", 82.0)
 	_settings.call("set_bus_volume", MUSIC_BUS, 0.42)
+	_settings.call("set_language", "es")
 	_settings.call("save_settings")
 
 	_settings.call("set_look_sensitivity", 1.0)
 	_settings.call("set_invert_y", false)
 	_settings.call("set_field_of_view", 75.0)
 	_settings.call("set_bus_volume", MUSIC_BUS, 1.0)
+	_settings.call("set_language", "pt_BR")
 
 	_settings.call("load_settings")
 
@@ -158,6 +182,11 @@ func _test_persistence(snapshot: Dictionary) -> void:
 		is_equal_approx(float(_settings.call("get_bus_volume", MUSIC_BUS)), 0.42),
 		"persistência restaura o volume do bus"
 	)
+	_check(
+		String(_settings.get("language")) == "es",
+		"persistência restaura o idioma"
+	)
+	_check(TranslationServer.get_locale() == "es", "load_settings aplica o idioma")
 
 	_settings.call("reset_defaults")
 	_check(
@@ -169,6 +198,10 @@ func _test_persistence(snapshot: Dictionary) -> void:
 	_check(
 		is_equal_approx(float(_settings.call("get_bus_volume", MUSIC_BUS)), 1.0),
 		"reset restaura o volume padrão"
+	)
+	_check(
+		String(_settings.get("language")) == "pt_BR",
+		"reset restaura o idioma padrão"
 	)
 
 	_restore(snapshot)
@@ -211,6 +244,21 @@ func _test_options_scene() -> void:
 		accessibility_rows != null and accessibility_rows.get_child_count() == 3,
 		"3 controles de acessibilidade"
 	)
+
+	var language_option := options.get_node_or_null("%LanguageOption") as OptionButton
+	_check(language_option != null, "seletor de idioma existe")
+	_check(
+		language_option != null and language_option.item_count == 4,
+		"seletor de idioma tem automático + 3 idiomas"
+	)
+
+	options.call("_on_language_selected", 2)
+	_check(
+		String(_settings.get("language")) == "en",
+		"seletor troca o idioma para en"
+	)
+	_check(TranslationServer.get_locale() == "en", "seletor aplica o locale en")
+	options.call("_on_language_selected", 1)
 
 	var closed := [false]
 	options.closed.connect(func() -> void: closed[0] = true)

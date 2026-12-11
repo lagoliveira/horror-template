@@ -226,7 +226,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.2, -7.8)
 billboard = 1
 modulate = Color(0.92, 1.0, 0.86, 1)
 outline_modulate = Color(0, 0, 0, 1)
-text = "SAÍDA"
+text = "SIGN_EXIT"
 font_size = 56
 outline_size = 14
 
@@ -257,7 +257,7 @@ metadata/highlight_mesh = NodePath("../ReturnPanel")
 target_sector_id = &"sector_01"
 target_spawn_id = &"from_sector_02"
 requires_interaction = true
-interaction_prompt = "Voltar"
+interaction_prompt = "PROMPT_GO_BACK"
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="ReturnGate"]
 shape = SubResource("BoxShape3D_gate")

@@ -62,14 +62,14 @@ theme_override_constants/separation = 12
 layout_mode = 2
 theme_override_colors/font_color = Color(0.86, 0.82, 0.72, 1)
 theme_override_font_sizes/font_size = 30
-text = "OPÇÕES"
+text = "OPTIONS_TITLE"
 horizontal_alignment = 1
 
 [node name="Hint" type="Label" parent="Center/Panel/Margin/VBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.6, 0.6, 0.62, 1)
 theme_override_font_sizes/font_size = 13
-text = "Ajustes salvos automaticamente."
+text = "OPTIONS_AUTOSAVE"
 horizontal_alignment = 1
 
 [node name="Tabs" type="TabContainer" parent="Center/Panel/Margin/VBox"]
@@ -96,7 +96,7 @@ theme_override_constants/separation = 10
 layout_mode = 2
 theme_override_colors/font_color = Color(0.6, 0.6, 0.62, 1)
 theme_override_font_sizes/font_size = 13
-text = "0% silencia o canal; os volumes são multiplicadores do mix do projeto."
+text = "OPTIONS_AUDIO_HINT"
 autowrap_mode = 3
 
 [node name="AudioRows" type="VBoxContainer" parent="Center/Panel/Margin/VBox/Tabs/Audio/AudioScroll/AudioContent"]
@@ -123,7 +123,7 @@ unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.6, 0.6, 0.62, 1)
 theme_override_font_sizes/font_size = 13
-text = "Clique em Teclado ou Gamepad e pressione a nova entrada. Esc cancela; analógicos e mouse ficam fixos."
+text = "OPTIONS_CONTROLS_HINT"
 autowrap_mode = 3
 
 [node name="ControlsHeader" type="HBoxContainer" parent="Center/Panel/Margin/VBox/Tabs/Controles/ControlsScroll/ControlsContent"]
@@ -136,14 +136,14 @@ layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.6, 0.6, 0.62, 1)
 theme_override_font_sizes/font_size = 13
-text = "Ação"
+text = "OPTIONS_ACTION"
 
 [node name="KeyHeader" type="Label" parent="Center/Panel/Margin/VBox/Tabs/Controles/ControlsScroll/ControlsContent/ControlsHeader"]
 custom_minimum_size = Vector2(140, 0)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.6, 0.6, 0.62, 1)
 theme_override_font_sizes/font_size = 13
-text = "Teclado"
+text = "OPTIONS_KEYBOARD"
 horizontal_alignment = 1
 
 [node name="PadHeader" type="Label" parent="Center/Panel/Margin/VBox/Tabs/Controles/ControlsScroll/ControlsContent/ControlsHeader"]
@@ -151,7 +151,7 @@ custom_minimum_size = Vector2(170, 0)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.6, 0.6, 0.62, 1)
 theme_override_font_sizes/font_size = 13
-text = "Gamepad"
+text = "OPTIONS_GAMEPAD"
 horizontal_alignment = 1
 
 [node name="ControlsRows" type="VBoxContainer" parent="Center/Panel/Margin/VBox/Tabs/Controles/ControlsScroll/ControlsContent"]
@@ -173,11 +173,29 @@ layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 10
 
+[node name="LanguageRow" type="HBoxContainer" parent="Center/Panel/Margin/VBox/Tabs/Acessibilidade/AccessibilityScroll/AccessibilityContent"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="LanguageLabel" type="Label" parent="Center/Panel/Margin/VBox/Tabs/Acessibilidade/AccessibilityScroll/AccessibilityContent/LanguageRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.6, 0.6, 0.62, 1)
+theme_override_font_sizes/font_size = 16
+text = "OPTION_LANGUAGE"
+vertical_alignment = 1
+
+[node name="LanguageOption" type="OptionButton" parent="Center/Panel/Margin/VBox/Tabs/Acessibilidade/AccessibilityScroll/AccessibilityContent/LanguageRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(240, 36)
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+size_flags_horizontal = 3
+
 [node name="AccessibilityHint" type="Label" parent="Center/Panel/Margin/VBox/Tabs/Acessibilidade/AccessibilityScroll/AccessibilityContent"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.6, 0.6, 0.62, 1)
 theme_override_font_sizes/font_size = 13
-text = "Ajustes de leitura e conforto; não alteram a dificuldade."
+text = "OPTIONS_ACCESSIBILITY_HINT"
 autowrap_mode = 3
 
 [node name="AccessibilityRows" type="VBoxContainer" parent="Center/Panel/Margin/VBox/Tabs/Acessibilidade/AccessibilityScroll/AccessibilityContent"]
@@ -191,7 +209,7 @@ custom_minimum_size = Vector2(260, 42)
 layout_mode = 2
 size_flags_horizontal = 4
 theme_override_font_sizes/font_size = 18
-text = "Restaurar padrões"
+text = "OPTIONS_RESET"
 
 [node name="BackButton" type="Button" parent="Center/Panel/Margin/VBox"]
 unique_name_in_owner = true
@@ -199,4 +217,4 @@ custom_minimum_size = Vector2(260, 42)
 layout_mode = 2
 size_flags_horizontal = 4
 theme_override_font_sizes/font_size = 18
-text = "Voltar"
+text = "COMMON_BACK"

@@ -6,11 +6,7 @@
 script = ExtResource("1_bkocv")
 id = &"lore_b"
 subject_id = &"arquivo"
-title = "Registro II — O Que Restou"
-body = "O cartão de acesso abriu a porta do arquivo sem resistência. As pastas estão fora de ordem, como se alguém tivesse procurado algo às pressas.
-
-Os registros param no mesmo dia. A última entrada é uma frase repetida à mão: \"ele ainda está aqui\".
-
-O corredor atrás de mim ficou escuro."
+title = "LORE_B_TITLE"
+body = "LORE_B_BODY"
 required_lore_ids = Array[StringName]([&"lore_a"])
 ending_id = &"ending_truth"

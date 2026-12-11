@@ -15,7 +15,7 @@ extends Area3D
 ## Se true, pede ao ItemComponent do personagem que equipe o item coletado.
 @export var equip_on_pickup: bool = false
 ## Texto curto exibido pelo HUD quando o item está em foco.
-@export var interaction_prompt: String = "Pegar"
+@export var interaction_prompt: String = "PROMPT_PICK_UP"
 
 
 ## Configura as camadas canônicas (item detecta player) e registra a definição

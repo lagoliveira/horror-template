@@ -5,6 +5,12 @@ extends Control
 ## voltar ao menu. Não altera o estado global; apenas publica intenções.
 
 
+## Causas narrativas com texto próprio; demais usam o formato genérico.
+const CAUSE_KEYS := {
+	&"environment": "GAMEOVER_CAUSE_ENVIRONMENT",
+	&"void": "GAMEOVER_CAUSE_VOID",
+}
+
 @onready var cause_label: Label = get_node_or_null("%CauseLabel") as Label
 @onready var restart_button: Button = get_node_or_null("%RestartButton") as Button
 @onready var menu_button: Button = get_node_or_null("%MenuButton") as Button
@@ -34,9 +40,11 @@ func _exit_tree() -> void:
 ## Exibe a tela com a causa recebida e foca em Tentar de Novo.
 func _on_player_died(cause: StringName) -> void:
 	if cause.is_empty():
-		cause_label.text = tr("O ambiente venceu.")
+		cause_label.text = tr("GAMEOVER_CAUSE_ENVIRONMENT")
+	elif CAUSE_KEYS.has(cause):
+		cause_label.text = tr(CAUSE_KEYS[cause])
 	else:
-		cause_label.text = tr("Causa: %s") % String(cause)
+		cause_label.text = tr("GAMEOVER_CAUSE_GENERIC") % String(cause)
 
 	visible = true
 	restart_button.grab_focus()

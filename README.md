@@ -31,6 +31,8 @@ Template de projeto para games de **horror atmosférico em primeira pessoa**, co
   `SectorData`, registro no `LevelManager`, spawns e portas.
 - [`docs/guides/itens-lore-endings.md`](docs/guides/itens-lore-endings.md) —
   itens coletáveis, cadeia de lore, morte narrativa e endings.
+- [`docs/guides/localizacao.md`](docs/guides/localizacao.md) — CSV de strings,
+  adicionar idioma, reimportar binários e validar traduções.
 - [`docs/guides/release-checklist.md`](docs/guides/release-checklist.md) —
   gate, performance, export, licenças e sign-off de release.
 - [`design/reference-brief.md`](design/reference-brief.md) — pilares,
@@ -109,9 +111,10 @@ o staging e inspecionar o conteúdo, use `KEEP_STAGING=1`.
 
 ## Repositório e CI
 
-O projeto está versionado em git com branch `main` e baseline
-`v1.0.0-rc.1`. O `.gitignore` exclui `.godot/`, `build/`, logs e temporários. O
-addon `addons/godot_ai/` é versionado para que o clone de desenvolvimento
+O projeto está versionado em git com branch `main`, tags `v1.0.0-rc.1` e
+`v1.0.0`, remoto em `git@github.com:lagoliveira/horror-template.git` e branch
+protection ativa. O `.gitignore` exclui `.godot/`, `build/`, logs e temporários.
+O addon `addons/godot_ai/` é versionado para que o clone de desenvolvimento
 funcione, mas `tools/export_release.sh` o remove do staging — ele nunca entra no
 binário publicado.
 
@@ -159,6 +162,29 @@ O botão “Restaurar padrões” volta todos os valores ao estado inicial.
   100% e 150%. As abas usam rolagem vertical e seguem o foco do teclado quando o
   conteúdo não cabe.
 
+## Localização
+
+O template já vem com **português do Brasil (fonte e fallback), inglês e
+espanhol**. A arquitetura está no
+[ADR-0009](docs/architecture/adr-0009-arquitetura-de-localizacao.md) e o passo a
+passo em [`docs/guides/localizacao.md`](docs/guides/localizacao.md).
+
+- **Fonte:** `translations/strings.csv` com colunas `keys,pt_BR,en,es`. O Godot
+  importa e gera `strings.<locale>.translation`; os binários são versionados para
+  o export não depender do editor.
+- **Chaves, não texto:** cenas (`text`, `interaction_prompt`) e recursos
+  player-facing (`display_name`, `description`, `title`, `body`) guardam chaves;
+  labels de cena são traduzidos pelo próprio Godot e scripts dinâmicos usam
+  `tr()`.
+- **Seletor em runtime:** a aba **Acessibilidade** do painel de opções tem **Idioma**
+  (Automático, Português, English, Español). A escolha aplica na hora em menus,
+  HUD, lore e opções, e persiste em `user://settings.cfg`.
+- **Fallback:** qualquer locale não suportado (inclusive `pt_PT`) resolve para
+  `pt_BR`; o modo automático mapeia `pt*`/`es*`/`en*` do sistema.
+- **Validação:** `tests/localization_smoke.gd` (no gate) confere cobertura nos
+  três idiomas, paridade de `%s`/`%d`, fallback, chaves em cenas/recursos e
+  divergência entre CSV e `.translation`.
+
 ## Áudio Placeholder
 
 O áudio de demonstração é sintetizado localmente e dedicado ao domínio público
@@ -193,6 +219,7 @@ Cada ADR registra uma decisão estrutural, as alternativas consideradas e as con
 | [0006](docs/architecture/adr-0006-itens-e-lore.md) | Itens e lore | Aceito | 2026-11-26 |
 | [0007](docs/architecture/adr-0007-fluxo-de-ui-e-pausa.md) | Fluxo de UI, menus e pausa | Aceito | 2026-12-11 |
 | [0008](docs/architecture/adr-0008-preferencias-e-opcoes.md) | Preferências do jogador, painel de opções e acessibilidade base | Aceito | 2026-12-09 |
+| [0009](docs/architecture/adr-0009-arquitetura-de-localizacao.md) | Arquitetura de localização (CSV, locales e fallback) | Aceito | 2026-12-11 |
 
 ### Resumo das decisões
 
@@ -203,6 +230,7 @@ Cada ADR registra uma decisão estrutural, as alternativas consideradas e as con
 5. **Cenas/setores** — `main_menu.tscn` é a cena inicial; `game.tscn` é o composition root do gameplay, com `LevelManager` carregando setores e mantendo o player; cada dado de sessão tem um único dono.
 6. **Itens e lore** — dados em `ItemDefinition`/`LoreEntry`; `ItemManager` faz registro/coleta/lookup e calcula lore completo; `GameManager` avalia a condição de ending.
 7. **UI e pausa** — `game.tscn` concentra as telas em uma `UILayer`; `GameManager` diferencia pausa de `menu` e de `lore`; opções são uma cena reutilizada; ending avaliado sob pausa fica pendente até a retomada.
+8. **Localização** — dados guardam chaves; `translations/strings.csv` é a fonte (`pt_BR`, `en`, `es`); fallback `pt_BR`; o idioma é preferência persistida e aplicado em runtime pelo `TranslationServer`.
 
 ### Pontos que exigem sign-off
 
@@ -235,10 +263,11 @@ Cada ADR registra uma decisão estrutural, as alternativas consideradas e as con
 > O escopo acima descreve a demo do template; pilares e anti-pilares estão em
 > [`design/reference-brief.md`](design/reference-brief.md). O template não impõe
 > duração, quantidade de setores nem narrativa ao jogo derivado. Persistência:
-> nenhuma (sessão única). Plataforma-alvo e idioma/localização ficam a critério
-> do jogo derivado — ver “Pendente”. A base de acessibilidade (texto, controles,
-> movimento e legendas) está implementada; ajustes finos de contraste e leitor de
-> tela continuam sob responsabilidade do jogo derivado.
+> nenhuma (sessão única). A localização base já acompanha o template
+> (`pt_BR`, `en`, `es`) e pode ser estendida pelo jogo derivado. A base de
+> acessibilidade (texto, controles, movimento e legendas) está implementada;
+> ajustes finos de contraste e leitor de tela continuam sob responsabilidade do
+> jogo derivado.
 
 ---
 
@@ -295,7 +324,7 @@ O percurso é coberto por `tests/content_smoke.gd`; a duração de 5–10 min de
 │
 ├── docs/
 │   ├── architecture/             # ADRs e decisões arquiteturais
-│   └── guides/                   # Derivação, setor, itens/lore/endings e release
+│   └── guides/                   # Derivação, setor, itens/lore/endings, localização e release
 │
 ├── resources/                    # Dados (.tres) e scripts de Resource
 │   ├── character/
@@ -363,7 +392,8 @@ O percurso é coberto por `tests/content_smoke.gd`; a duração de 5–10 min de
 │   └── ui/                       # main_menu, hud, pause_menu, game_over, ending, lore_reader
 │
 ├── tests/                        # Runner e smoke tests headless (S1-06)
-└── tools/                        # validate.sh, export_release.sh e geradores
+├── tools/                        # validate.sh, export_release.sh e geradores
+└── translations/                 # CSV de strings + .translation importados (pt_BR, en, es)
 ```
 
 ---
@@ -704,7 +734,7 @@ Os arquivos `.tres` de dados ficam no mesmo diretório dos scripts de `Resource`
 ### Testes
 
 - `tests/runner.gd` concentra os casos unitários e de integração; `tools/validate.sh` é o gate headless que falha em `ERROR`/`WARNING`.
-- Smoke tests focados: `tests/ui_smoke.gd` (fluxo de UI), `tests/content_smoke.gd` (conteúdo do loop) e `tests/audio_smoke.gd` (streams, buses e roteamento).
+- Smoke tests focados: `tests/ui_smoke.gd` (fluxo de UI), `tests/content_smoke.gd` (conteúdo do loop), `tests/settings_smoke.gd` (preferências), `tests/localization_smoke.gd` (traduções), `tests/accessibility_smoke.gd` (acessibilidade) e `tests/audio_smoke.gd` (streams, buses e roteamento).
 - O export de release é validado pelo modo `--release-smoke` no binário final.
 
 ---
@@ -732,6 +762,7 @@ Os arquivos `.tres` de dados ficam no mesmo diretório dos scripts de `Resource`
 - Gatilhos de ambiente: `DeathTrigger`, `EndingTrigger`, `SectorGate`, `PickupItem`.
 - `main_menu.tscn` como cena inicial, com Novo Jogo, Opções e Sair; painel de opções reutilizado na pausa, com abas de áudio, controles e acessibilidade.
 - Acessibilidade base: escala de texto 100%–150%, remapeamento de teclado e gamepad das oito ações principais, redução de bob/shake e legendas para lore com narração.
+- Localização: `pt_BR` (fonte/fallback), `en` e `es` via `translations/strings.csv`; UI, prompts, placas, itens, lore, setores e labels de gamepad usam chaves; seletor de idioma em runtime persistido em `user://settings.cfg`.
 - Fluxo de UI em `game.tscn`: `HUD`, `LoreReader`, `PauseMenu`, `GameOverScreen` e `EndingScreen`.
 - `GameManager` com pausa por motivo (`menu`/`lore`), ending pendente e restart a partir de pausa/morte/ending.
 - Conteúdo de demonstração em dois setores: 2 itens, 2 entradas de lore, `SectorGate`, `DeathTrigger` e `EndingTrigger`.
@@ -756,9 +787,9 @@ Os arquivos `.tres` de dados ficam no mesmo diretório dos scripts de `Resource`
 
 **Em aberto:**
 
-- [x] ADRs 0001–0008 aceitos; revisar as decisões ao derivar um jogo.
-- [ ] Executar o pipeline de CI no repositório remoto (workflow pronto; falta configurar o remote).
-- [ ] Definir plataformas-alvo e idioma/localização (Linux/X11 é a única plataforma configurada; acessibilidade base concluída no S1-10, localização segue no S1-11).
+- [x] ADRs 0001–0009 aceitos; revisar as decisões ao derivar um jogo.
+- [x] Executar o pipeline de CI no repositório remoto — `main` verde nos jobs `Gate headless` e `Export Linux`, com branch protection ativa.
+- [x] Idioma/localização — `pt_BR`, `en` e `es` implementados no S1-11; Linux/X11 é a única plataforma configurada.
 - [x] Definir orçamento de performance — aprovado no polish 01 e coberto por `tools/perf_check.sh`.
 - [x] `project.godot`: `run/main_scene`, autoloads, `[input]` e `default_bus_layout.tres` configurados.
 - [x] Licença do código (MIT) e créditos de assets definidos — S1-09.

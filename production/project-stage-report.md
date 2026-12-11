@@ -65,7 +65,10 @@ locale `en` nem configuração de traduções no `project.godot`.
 
 **Pergunta:** o v1.0 precisa de `pt_BR` + `en`, ou localização fica para o v1.1?
 
-**Resolução:** S1-11 se o template for distribuído a outros times; caso contrário, v1.1.
+**Resolução:** S1-11 concluída — `translations/strings.csv` com `pt_BR`, `en` e
+`es`, chaves aplicadas em cenas/recursos, seletor de idioma em runtime e
+`tests/localization_smoke.gd` no gate. ADR-0009 e
+`docs/guides/localizacao.md` documentam o pipeline.
 
 ### L-03 — Identidade e materiais de adoção
 Ícone e nome ainda são genéricos (`icon.svg` padrão, “Horror Template”). Falta um guia
@@ -146,7 +149,7 @@ S1-17 demonstra escala e variação, mas não é requisito do v1.0.
 
 | Tarefa | Prioridade | Observação |
 |---|---|---|
-| S1-11 — localização (CSV/PO, `pt_BR` + `en`) | Alta (se externo) | Inclui `tr()` nos `.tscn` |
+| ~~S1-11 — localização (CSV, `pt_BR` + `en` + `es`)~~ | Concluída | `strings.csv`, chaves em `.tscn`/`.tres`, seletor em runtime e ADR-0009 |
 | S1-12 — ferramentas de dev (overlay F3) | Média | Apenas builds de debug |
 | Presets Windows/macOS + smoke tests | Média | Depende de plataformas-alvo |
 | S1-17 — terceiro setor | Baixa/opcional | Não bloqueia o v1.0 |
@@ -157,7 +160,7 @@ S1-17 demonstra escala e variação, mas não é requisito do v1.0.
 
 - [x] Repositório git com commit inicial e tag `v1.0.0`.
 - [x] Baseline `v1.0.0-rc.1` com CI de validação e export.
-- [ ] CI remoto verde em ambiente limpo (workflow pronto; falta o remote).
+- [x] CI remoto verde em ambiente limpo, com branch protection ativa.
 - [x] ADR-0007 aceito e limitações do template documentadas.
 - [x] Guia de derivação e identidade mínima publicados.
 - [x] Risk register atualizado com status reais.
@@ -167,8 +170,9 @@ S1-17 demonstra escala e variação, mas não é requisito do v1.0.
 
 ## 7. Próxima ação recomendada
 
-O v1.0 está fechado com **S1-18**, **S1-19**, **S1-16** e o brief de referência.
-Para publicar, falta apenas configurar o remote e a branch protection.
+O v1.0 está fechado e publicado (remoto, CI verde e branch protection ativa).
+O S1-11 adicionou localização `pt_BR`/`en`/`es` com seletor em runtime, ADR-0009 e
+guia de localização.
 
-Evolução pós-v1.0: **S1-11** (localização), **S1-12** (ferramentas de dev) e
-presets Windows/macOS. **S1-17** (terceiro setor) segue opcional.
+Próxima evolução: **S1-12** (ferramentas de dev) e presets Windows/macOS.
+**S1-17** (terceiro setor) segue opcional.

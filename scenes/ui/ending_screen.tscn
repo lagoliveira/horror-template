@@ -63,7 +63,7 @@ alignment = 1
 layout_mode = 2
 theme_override_colors/font_color = Color(0.82, 0.76, 0.62, 1)
 theme_override_font_sizes/font_size = 40
-text = "FIM"
+text = "ENDING_TITLE"
 horizontal_alignment = 1
 
 [node name="EndingLabel" type="Label" parent="Center/Panel/Margin/VBox"]
@@ -71,7 +71,7 @@ unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.65, 0.65, 0.67, 1)
 theme_override_font_sizes/font_size = 15
-text = "Ending: —"
+text = "ENDING_FALLBACK"
 horizontal_alignment = 1
 autowrap_mode = 3
 
@@ -84,11 +84,11 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(280, 48)
 layout_mode = 2
 theme_override_font_sizes/font_size = 20
-text = "Recomeçar"
+text = "ENDING_RESTART"
 
 [node name="MenuButton" type="Button" parent="Center/Panel/Margin/VBox"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(280, 48)
 layout_mode = 2
 theme_override_font_sizes/font_size = 20
-text = "Menu Principal"
+text = "COMMON_MAIN_MENU"

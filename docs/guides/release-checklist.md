@@ -36,9 +36,12 @@ Critérios de aprovação:
 - [ ] Exit code `0`.
 - [ ] Nenhum `ERROR` ou `WARNING` no log.
 - [ ] `editor_import`, `boot`, `runner`, `audio_smoke`, `settings_smoke`,
-      `accessibility_smoke`, `ui_smoke` e `content_smoke` verdes.
+      `localization_smoke`, `accessibility_smoke`, `ui_smoke` e `content_smoke`
+      verdes.
 - [ ] Contagem do runner igual ou maior que a da versão anterior (sem testes
       removidos silenciosamente).
+- [ ] Localização manual: trocar entre Português/English/Español no painel,
+      confirmar menus/HUD/lore/opções traduzidos e persistência após reiniciar.
 - [ ] Acessibilidade manual: texto a 150% em 720p sem cortes, abas roláveis,
       remapeamento de teclado e gamepad com troca em conflito, legendas on/off e
       redução de movimento.
@@ -83,6 +86,8 @@ Jogue a build do início ao fim e confirme:
       no spawn correto.
 - [ ] Itens coletáveis, lore e endings disparam como projetado.
 - [ ] Navegação só por teclado e só por gamepad, sem mouse.
+- [ ] Textos de UI, prompts, placas, itens e lore aparecem traduzidos no idioma
+      escolhido; nenhuma chave crua (`MENU_...`, `ITEM_...`) vaza para a tela.
 - [ ] Nenhum texto cortado ou fora da tela em 16:9.
 
 ## 6. Export

@@ -7,6 +7,6 @@
 [resource]
 script = ExtResource("3_v8ef5")
 id = &"item_b"
-display_name = "Fita Cassete"
-description = "Uma fita sem etiqueta, ainda úmida. O carretel gira um pouco quando você a pega."
+display_name = "ITEM_CASSETTE"
+description = "ITEM_CASSETTE_DESC"
 lore_entries = Array[ExtResource("1_wgb0l")]([ExtResource("2_18xhf")])

@@ -7,7 +7,7 @@
 script = ExtResource("2_m46pr")
 id = &"sector_01"
 scene = ExtResource("1_dbyh6")
-display_name = "Setor 01 — Arquivo"
+display_name = "SECTOR_01_NAME"
 spawn_points = {
 &"default": Vector3(0, 0.1, 8),
 &"from_sector_02": Vector3(0, 0.1, -10)

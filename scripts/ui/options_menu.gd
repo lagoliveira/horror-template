@@ -15,25 +15,34 @@ signal closed
 const CAPTURE_KEY := &"key"
 const CAPTURE_JOYPAD := &"joypad"
 
-## Sliders de volume: bus -> rótulo exibido.
+## Sliders de volume: bus -> chave de tradução do rótulo.
 const VOLUME_ROWS: Array[Dictionary] = [
-	{"bus": &"Master", "label": "Volume geral"},
-	{"bus": &"Music", "label": "Música"},
-	{"bus": &"SFX", "label": "Efeitos"},
-	{"bus": &"UI", "label": "Interface"},
-	{"bus": &"Ambience", "label": "Ambiência"},
+	{"bus": &"Master", "label": "VOLUME_MASTER"},
+	{"bus": &"Music", "label": "VOLUME_MUSIC"},
+	{"bus": &"SFX", "label": "VOLUME_SFX"},
+	{"bus": &"UI", "label": "VOLUME_UI"},
+	{"bus": &"Ambience", "label": "VOLUME_AMBIENCE"},
 ]
 
 ## Ações remapeáveis expostas na aba Controles.
 const ACTION_ROWS: Array[Dictionary] = [
-	{"action": &"move_forward", "label": "Frente"},
-	{"action": &"move_backward", "label": "Trás"},
-	{"action": &"move_left", "label": "Esquerda"},
-	{"action": &"move_right", "label": "Direita"},
-	{"action": &"run", "label": "Correr"},
-	{"action": &"interact", "label": "Interagir"},
-	{"action": &"flashlight", "label": "Lanterna"},
-	{"action": &"check_status", "label": "Status"},
+	{"action": &"move_forward", "label": "ACTION_MOVE_FORWARD"},
+	{"action": &"move_backward", "label": "ACTION_MOVE_BACKWARD"},
+	{"action": &"move_left", "label": "ACTION_MOVE_LEFT"},
+	{"action": &"move_right", "label": "ACTION_MOVE_RIGHT"},
+	{"action": &"run", "label": "ACTION_RUN"},
+	{"action": &"interact", "label": "ACTION_INTERACT"},
+	{"action": &"flashlight", "label": "ACTION_FLASHLIGHT"},
+	{"action": &"check_status", "label": "ACTION_STATUS"},
+]
+
+## Códigos do seletor de idioma, na ordem exibida. Vazio = automático.
+const LANGUAGE_CODES: Array[String] = ["", "pt_BR", "en", "es"]
+const LANGUAGE_KEYS: Array[String] = [
+	"LANGUAGE_AUTO",
+	"LANGUAGE_PT_BR",
+	"LANGUAGE_EN",
+	"LANGUAGE_ES",
 ]
 
 ## Ignora o evento que ativou o botão de remapeamento por este intervalo.
@@ -45,6 +54,7 @@ const CAPTURE_GUARD_MSEC := 120
 @onready var _accessibility_rows: VBoxContainer = %AccessibilityRows
 @onready var _reset_button: Button = %ResetButton
 @onready var _back_button: Button = %BackButton
+@onready var _language_option: OptionButton = %LanguageOption
 
 var _volume_sliders: Dictionary[StringName, HSlider] = {}
 var _volume_labels: Dictionary[StringName, Label] = {}
@@ -72,15 +82,67 @@ func _ready() -> void:
 	visible = false
 	_build_controls()
 	_setup_tabs()
+	_setup_language_option()
 	_reset_button.pressed.connect(_on_reset_pressed)
 	_back_button.pressed.connect(close)
+	_language_option.item_selected.connect(_on_language_selected)
 
 
 ## Define os títulos das abas (nomes de nó ficam em ASCII).
 func _setup_tabs() -> void:
-	_tabs.set_tab_title(0, "Áudio")
-	_tabs.set_tab_title(1, "Controles")
-	_tabs.set_tab_title(2, "Acessibilidade")
+	_tabs.set_tab_title(0, tr("TAB_AUDIO"))
+	_tabs.set_tab_title(1, tr("TAB_CONTROLS"))
+	_tabs.set_tab_title(2, tr("TAB_ACCESSIBILITY"))
+
+
+## Monta o seletor de idioma com os códigos suportados pelo SettingsManager.
+func _setup_language_option() -> void:
+	_language_option.clear()
+
+	for key in LANGUAGE_KEYS:
+		_language_option.add_item(tr(key))
+
+	_sync_language_option()
+
+
+## Reflete o idioma atual no seletor sem disparar item_selected.
+func _sync_language_option() -> void:
+	var index := LANGUAGE_CODES.find(SettingsManager.language)
+	_language_option.select(index if index >= 0 else 0)
+
+
+## Aplica o idioma escolhido, grava e reconstrói os textos criados em runtime.
+func _on_language_selected(index: int) -> void:
+	if index < 0 or index >= LANGUAGE_CODES.size():
+		return
+
+	SettingsManager.set_language(LANGUAGE_CODES[index])
+	SettingsManager.save_settings()
+	_refresh_localized_ui()
+
+
+## Reaplica os textos de abas, seletor e linhas construídas por código depois
+## que o locale muda. Labels estáticos são atualizados pelo próprio Godot.
+func _refresh_localized_ui() -> void:
+	_setup_tabs()
+	_setup_language_option()
+
+	for container in [_audio_rows, _controls_rows, _accessibility_rows]:
+		_clear_container(container)
+
+	_volume_sliders.clear()
+	_volume_labels.clear()
+	_key_buttons.clear()
+	_joypad_buttons.clear()
+	_build_controls()
+	_sync_from_settings()
+
+
+## Remove os filhos imediatamente para que o rebuild não duplique linhas.
+func _clear_container(container: Node) -> void:
+	for child in container.get_children():
+		container.remove_child(child)
+		child.queue_free()
 
 
 ## Monta as três abas uma única vez, na ordem de navegação.
@@ -94,15 +156,17 @@ func _build_controls() -> void:
 		_volume_sliders[bus] = slider
 		_volume_labels[bus] = _last_value_label
 
-	_sensitivity_slider = _add_slider_row(_audio_rows, "Sensibilidade", 25.0, 300.0, 5.0)
+	_sensitivity_slider = _add_slider_row(
+		_audio_rows, "OPTION_SENSITIVITY", 25.0, 300.0, 5.0
+	)
 	_sensitivity_slider.value_changed.connect(_on_sensitivity_changed)
 	_sensitivity_label = _last_value_label
 
-	_fov_slider = _add_slider_row(_audio_rows, "Campo de visão", 60.0, 100.0, 1.0)
+	_fov_slider = _add_slider_row(_audio_rows, "OPTION_FOV", 60.0, 100.0, 1.0)
 	_fov_slider.value_changed.connect(_on_fov_changed)
 	_fov_label = _last_value_label
 
-	_invert_check = _add_check_row(_audio_rows, "Inverter eixo Y")
+	_invert_check = _add_check_row(_audio_rows, "OPTION_INVERT_Y")
 	_invert_check.toggled.connect(_on_invert_toggled)
 
 	_build_binding_rows()
@@ -118,7 +182,7 @@ func _build_binding_rows() -> void:
 		_controls_rows.add_child(line)
 
 		var label := Label.new()
-		label.text = String(row["label"])
+		label.text = tr(String(row["label"]))
 		label.custom_minimum_size = Vector2(150, 0)
 		label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -149,18 +213,18 @@ func _add_binding_button(parent: HBoxContainer, width: float) -> Button:
 ## Cria os controles de leitura e conforto.
 func _build_accessibility_rows() -> void:
 	_text_scale_slider = _add_slider_row(
-		_accessibility_rows, "Tamanho do texto", 100.0, 150.0, 5.0
+		_accessibility_rows, "OPTION_TEXT_SCALE", 100.0, 150.0, 5.0
 	)
 	_text_scale_slider.value_changed.connect(_on_text_scale_changed)
 	_text_scale_label = _last_value_label
 
 	_reduce_motion_check = _add_check_row(
-		_accessibility_rows, "Reduzir movimento (bob e tremor)"
+		_accessibility_rows, "OPTION_REDUCE_MOTION"
 	)
 	_reduce_motion_check.toggled.connect(_on_reduce_motion_toggled)
 
 	_subtitles_check = _add_check_row(
-		_accessibility_rows, "Legendas de narração do lore"
+		_accessibility_rows, "OPTION_SUBTITLES"
 	)
 	_subtitles_check.toggled.connect(_on_subtitles_toggled)
 
@@ -178,7 +242,7 @@ func _add_slider_row(
 	parent.add_child(row)
 
 	var label := Label.new()
-	label.text = label_text
+	label.text = tr(label_text)
 	label.custom_minimum_size = Vector2(200, 0)
 	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	row.add_child(label)
@@ -209,7 +273,7 @@ var _last_value_label: Label
 ## Cria um CheckButton alinhado à esquerda na coluna informada.
 func _add_check_row(parent: VBoxContainer, text: String) -> CheckButton:
 	var check := CheckButton.new()
-	check.text = text
+	check.text = tr(text)
 	check.focus_mode = Control.FOCUS_ALL
 	parent.add_child(check)
 	return check
@@ -327,7 +391,7 @@ func _begin_capture(
 	_capture_device = device
 	_capture_button = button
 	_capture_started_msec = Time.get_ticks_msec()
-	button.text = "Pressione..."
+	button.text = tr("OPTIONS_CAPTURE_WAITING")
 	button.release_focus()
 	button.focus_mode = Control.FOCUS_NONE
 
@@ -381,6 +445,7 @@ func _sync_from_settings() -> void:
 	_text_scale_label.text = "%d%%" % int(roundf(text_percent))
 	_reduce_motion_check.set_pressed_no_signal(SettingsManager.reduce_motion)
 	_subtitles_check.set_pressed_no_signal(SettingsManager.subtitles_enabled)
+	_sync_language_option()
 
 	_refresh_binding_buttons()
 

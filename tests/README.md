@@ -28,9 +28,10 @@ O script roda, nesta ordem:
 3. `tests/runner.gd` — casos unitários e de integração.
 4. `tests/audio_smoke.gd` — streams, loops, buses e roteamento de áudio.
 5. `tests/settings_smoke.gd` — preferências persistentes e painel de opções.
-6. `tests/accessibility_smoke.gd` — escala de texto, remapeamento e legendas.
-7. `tests/ui_smoke.gd` — fluxo de UI focado.
-8. `tests/content_smoke.gd` — conteúdo, setores e gatilhos focado.
+6. `tests/localization_smoke.gd` — traduções, locale, fallback e cobertura.
+7. `tests/accessibility_smoke.gd` — escala de texto, remapeamento e legendas.
+8. `tests/ui_smoke.gd` — fluxo de UI focado.
+9. `tests/content_smoke.gd` — conteúdo, setores e gatilhos focado.
 
 O gate falha se qualquer etapa retornar exit code diferente de zero **ou** se o
 log contiver `ERROR` ou `WARNING`. Por isso, testes não devem exercitar caminhos
@@ -77,8 +78,26 @@ godot --headless --path . --script res://tests/ui_smoke.gd
 godot --headless --path . --script res://tests/content_smoke.gd
 godot --headless --path . --script res://tests/audio_smoke.gd
 godot --headless --path . --script res://tests/settings_smoke.gd
+godot --headless --path . --script res://tests/localization_smoke.gd
 godot --headless --path . --script res://tests/accessibility_smoke.gd
 ```
+
+## Localização
+
+`tests/localization_smoke.gd` valida o S1-11:
+
+- as três traduções (`pt_BR`, `en`, `es`) carregam e batem com
+  `translations/strings.csv`;
+- toda chave tem texto não vazio nos três idiomas e os marcadores de formatação
+  (`%s`, `%d`) são consistentes;
+- `TranslationServer` troca de locale e qualquer locale não suportado cai no
+  fallback `pt_BR`;
+- todo `text`/`interaction_prompt` de `.tscn` e todo campo player-facing de
+  `.tres` é uma chave existente;
+- uma cena real resolve o título via `atr()`.
+
+O teste restaura o locale para não contaminar as demais suítes. Para adicionar
+um idioma ou uma string, siga `docs/guides/localizacao.md`.
 
 ## Preferências e opções
 

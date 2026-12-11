@@ -94,11 +94,12 @@ const INITIAL_SECTOR: StringName = &"seu_setor"
 
 ## 6. Ajuste UI e acessibilidade
 
-- Textos de UI vivem em `scenes/ui/*.tscn` e `scripts/ui/*.gd`. Se o jogo for
-  multilíngue, extraia as strings para um catálogo antes de crescer (S1-11 é o
-  ponto de partida).
+- Textos de UI e conteúdo vivem em `translations/strings.csv` (chaves em
+  `pt_BR`/`en`/`es`). Para o jogo derivado, edite o CSV, reimporte e siga
+  [`localizacao.md`](localizacao.md). Evite voltar a hardcodar texto em cenas ou
+  recursos.
 - O painel de opções é compartilhado entre menu e pausa; mantenha a estrutura de
-  abas e o botão “Restaurar padrões”.
+  abas, o seletor **Idioma** e o botão “Restaurar padrões”.
 - Preserve a escala de texto, o remapeamento e as legendas: são requisitos de
   acessibilidade do template.
 

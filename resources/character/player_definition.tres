@@ -9,6 +9,6 @@ script = ExtResource("2_movement")
 [resource]
 script = ExtResource("1_definition")
 character_id = &"player"
-display_name = "Protagonista"
-description = "Personagem jogável configurável do template."
+display_name = "CHARACTER_DEFAULT_NAME"
+description = "CHARACTER_DEFAULT_DESC"
 movement = SubResource("MovementData_player")

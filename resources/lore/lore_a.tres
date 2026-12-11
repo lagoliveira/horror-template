@@ -6,7 +6,5 @@
 script = ExtResource("1_b0ujf")
 id = &"lore_a"
 subject_id = &"arquivo"
-title = "Registro I — A Chegada"
-body = "A equipe chegou antes do anoitecer. O prédio estava vazio, mas as luzes do corredor continuavam acesas. Ninguém explicou de onde vinha a energia.
-
-No quadro de avisos, uma única instrução manuscrita: não desça depois das dezoito horas."
+title = "LORE_A_TITLE"
+body = "LORE_A_BODY"

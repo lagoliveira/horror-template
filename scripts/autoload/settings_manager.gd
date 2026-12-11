@@ -20,6 +20,7 @@ const SECTION_AUDIO := "audio"
 const SECTION_INPUT := "input"
 const SECTION_CAMERA := "camera"
 const SECTION_ACCESSIBILITY := "accessibility"
+const SECTION_UI := "ui"
 
 ## Buses com controle de volume exposto no menu.
 const BUS_NAMES: Array[StringName] = [&"Master", &"Music", &"SFX", &"UI", &"Ambience"]
@@ -42,6 +43,10 @@ const MAX_TEXT_SCALE := 1.5
 const DEFAULT_TEXT_SCALE := 1.0
 const DEFAULT_REDUCE_MOTION := false
 const DEFAULT_SUBTITLES := true
+
+## Idioma da interface. Vazio significa automático (locale do sistema).
+const DEFAULT_LANGUAGE := "pt_BR"
+const SUPPORTED_LANGUAGES: Array[String] = ["pt_BR", "en", "es"]
 
 ## Ações com tecla remapeável pelo menu. Pausa e zoom ficam fixos.
 const BINDABLE_ACTIONS: Array[StringName] = [
@@ -89,8 +94,8 @@ const JOYPAD_BUTTON_LABELS := {
 	JOY_BUTTON_B: "B",
 	JOY_BUTTON_X: "X",
 	JOY_BUTTON_Y: "Y",
-	JOY_BUTTON_BACK: "Voltar",
-	JOY_BUTTON_GUIDE: "Guia",
+	JOY_BUTTON_BACK: "GAMEPAD_BACK",
+	JOY_BUTTON_GUIDE: "GAMEPAD_GUIDE",
 	JOY_BUTTON_START: "Start",
 	JOY_BUTTON_LEFT_STICK: "L3",
 	JOY_BUTTON_RIGHT_STICK: "R3",
@@ -100,12 +105,12 @@ const JOYPAD_BUTTON_LABELS := {
 	JOY_BUTTON_DPAD_DOWN: "D-pad ↓",
 	JOY_BUTTON_DPAD_LEFT: "D-pad ←",
 	JOY_BUTTON_DPAD_RIGHT: "D-pad →",
-	JOY_BUTTON_MISC1: "Misc 1",
-	JOY_BUTTON_PADDLE1: "Paddle 1",
-	JOY_BUTTON_PADDLE2: "Paddle 2",
-	JOY_BUTTON_PADDLE3: "Paddle 3",
-	JOY_BUTTON_PADDLE4: "Paddle 4",
-	JOY_BUTTON_TOUCHPAD: "Touchpad",
+	JOY_BUTTON_MISC1: "GAMEPAD_MISC_1",
+	JOY_BUTTON_PADDLE1: "GAMEPAD_PADDLE_1",
+	JOY_BUTTON_PADDLE2: "GAMEPAD_PADDLE_2",
+	JOY_BUTTON_PADDLE3: "GAMEPAD_PADDLE_3",
+	JOY_BUTTON_PADDLE4: "GAMEPAD_PADDLE_4",
+	JOY_BUTTON_TOUCHPAD: "GAMEPAD_TOUCHPAD",
 }
 
 ## Multiplicador linear por bus (0..1), aplicado sobre o volume do layout.
@@ -126,6 +131,8 @@ var ui_text_scale: float = DEFAULT_TEXT_SCALE
 var reduce_motion: bool = DEFAULT_REDUCE_MOTION
 ## Mostra a transcrição quando um lore tem narração em áudio.
 var subtitles_enabled: bool = DEFAULT_SUBTITLES
+## Idioma atual da interface (código de locale; vazio = automático).
+var language: String = DEFAULT_LANGUAGE
 
 ## Tecla física atual por ação remapeável.
 var _key_bindings: Dictionary[StringName, int] = {}
@@ -160,6 +167,8 @@ func load_settings() -> void:
 	if config.load(SETTINGS_PATH) != OK:
 		_key_bindings = _default_bindings()
 		_joypad_bindings = _default_joypad_bindings()
+		language = DEFAULT_LANGUAGE
+		_apply_language()
 		apply_all()
 		return
 
@@ -195,6 +204,13 @@ func load_settings() -> void:
 		config.get_value(SECTION_ACCESSIBILITY, "subtitles", DEFAULT_SUBTITLES)
 	)
 
+	language = String(config.get_value(SECTION_UI, "language", DEFAULT_LANGUAGE))
+
+	if not language.is_empty() and not SUPPORTED_LANGUAGES.has(language):
+		language = DEFAULT_LANGUAGE
+
+	_apply_language()
+
 	_read_saved_bindings(config.get_value(SECTION_INPUT, "bindings", {}))
 	_read_saved_joypad_bindings(
 		config.get_value(SECTION_INPUT, "joypad_bindings", {})
@@ -226,6 +242,7 @@ func save_settings() -> void:
 	config.set_value(SECTION_ACCESSIBILITY, "text_scale", ui_text_scale)
 	config.set_value(SECTION_ACCESSIBILITY, "reduce_motion", reduce_motion)
 	config.set_value(SECTION_ACCESSIBILITY, "subtitles", subtitles_enabled)
+	config.set_value(SECTION_UI, "language", language)
 
 	var error := config.save(SETTINGS_PATH)
 
@@ -324,6 +341,50 @@ func set_subtitles_enabled(enabled: bool) -> void:
 	changed.emit()
 
 
+## Retorna uma cópia das locales suportadas (códigos de tradução).
+func get_supported_languages() -> Array[String]:
+	return SUPPORTED_LANGUAGES.duplicate()
+
+
+## Troca o idioma da interface. Código vazio significa automático (sistema).
+## Retorna false para um código não suportado, sem alterar o idioma atual.
+func set_language(code: String) -> bool:
+	if not code.is_empty() and not SUPPORTED_LANGUAGES.has(code):
+		return false
+
+	if language == code:
+		return true
+
+	language = code
+	_apply_language()
+	changed.emit()
+	return true
+
+
+## Aplica o idioma no TranslationServer. No modo automático, resolve o locale
+## do sistema para um dos idiomas suportados e usa pt_BR como último recurso.
+func _apply_language() -> void:
+	TranslationServer.set_locale(
+		language if not language.is_empty() else _system_locale()
+	)
+
+
+## Mapeia o locale do sistema para a variante suportada mais próxima.
+func _system_locale() -> String:
+	var locale := OS.get_locale()
+
+	if locale.begins_with("pt"):
+		return "pt_BR"
+
+	if locale.begins_with("es"):
+		return "es"
+
+	if locale.begins_with("en"):
+		return "en"
+
+	return DEFAULT_LANGUAGE
+
+
 ## Retorna a tecla física da ação, ou 0 quando a ação não é remapeável.
 func get_key_binding(action: StringName) -> int:
 	return int(_key_bindings.get(action, 0))
@@ -380,7 +441,12 @@ func get_joypad_binding_label(action: StringName) -> String:
 	if button < 0:
 		return "—"
 
-	return String(JOYPAD_BUTTON_LABELS.get(button, "Botão %d" % button))
+	var label: String = String(JOYPAD_BUTTON_LABELS.get(button, ""))
+
+	if label.is_empty():
+		return tr("GAMEPAD_BUTTON_N") % button
+
+	return tr(label)
 
 
 ## Remapeia o botão de gamepad de uma ação. Se o botão já pertence a outra ação
@@ -423,6 +489,8 @@ func reset_defaults() -> void:
 	ui_text_scale = DEFAULT_TEXT_SCALE
 	reduce_motion = DEFAULT_REDUCE_MOTION
 	subtitles_enabled = DEFAULT_SUBTITLES
+	language = DEFAULT_LANGUAGE
+	_apply_language()
 	_key_bindings = _default_bindings()
 	_joypad_bindings = _default_joypad_bindings()
 
