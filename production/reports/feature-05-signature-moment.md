@@ -20,7 +20,7 @@ cena em seguida. Travar o gate também não servia: o setor 02 deixaria de ser
 alcançável no fluxo normal.
 
 Solução (ADR-0011): a reação é armada na coleta, começa quando o jogo retorna a
-`RUNNING` e o ending automático espera `ending_hold_seconds` (2,4 s). Endings
+`RUNNING` e o ending automático espera `ending_hold_seconds` (3,2 s). Endings
 explícitos por `EndingTrigger` não esperam.
 
 ## 3. Alterações
@@ -42,10 +42,11 @@ explícitos por `EndingTrigger` não esperam.
 1. O jogador coleta o segundo item; o leitor de lore abre e pausa a árvore.
 2. Ao fechar, o jogo volta a `RUNNING`: o painel desliza 2 m, a `LightCold`
    pisca e apaga, a ambiência faz fade-out e o som posicional toca na passagem.
-3. O jogo permanece em `RUNNING` por 2,4 s; o ending automático é emitido só
+3. O jogo permanece em `RUNNING` por 3,2 s; o ending automático é emitido só
    depois disso.
-4. Um restart zera itens e a espera; o setor 01 recarregado aplica o estado
-   final sem repetir som/animação.
+4. Um restart zera itens e a espera; a espera em voo é invalidada por geração,
+   então reiniciar/morrer durante a janela não dispara ending na sessão nova. O
+   setor 01 recarregado aplica o estado final sem repetir som/animação.
 
 ## 5. Performance e acessibilidade
 
@@ -69,6 +70,11 @@ explícitos por `EndingTrigger` não esperam.
 - `tools/perf_check.sh --windowed`: **23/23** dentro do orçamento; p95 máximo
   de **0,973 ms** no setor 01, 15 draw calls no setor 01 e 45 no setor 02,
   mantendo as 3 luzes com sombra do setor 01.
+- Playtest de S1-21 (`production/reports/playtest-signature-moment.md`): achado
+  **S2 QA-S1-21-01** corrigido com `_ending_epoch`; `content_smoke.gd` cobre
+  restart durante a espera sem ending fantasma. A espera subiu de 2,4 s para
+  3,2 s para dar tempo de virar até a porta; o reforço do beat sonoro/visual
+  fica para a direção de áudio do graybox.
 
 ## 7. Pendências
 

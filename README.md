@@ -289,7 +289,7 @@ Cadeia de progressão:
 
 1. Coletar o item A desbloqueia `lore_a` e pausa o jogo no leitor.
 2. Coletar o item B desbloqueia `lore_b`; como `lore_b` exige `lore_a` e declara `ending_truth`, o ending fica pendente (ADR-0006).
-3. Ao fechar o leitor, o `SignatureMoment` abre o painel da passagem, apaga a luz fria, corta a ambiência e toca um som distante; o jogo permanece em `RUNNING` por `ending_hold_seconds` (2,4 s) para que a reação seja percebida antes do ending automático (ADR-0011).
+3. Ao fechar o leitor, o `SignatureMoment` abre o painel da passagem, apaga a luz fria, corta a ambiência e toca um som distante; o jogo permanece em `RUNNING` por `ending_hold_seconds` (3,2 s) para que a reação seja percebida antes do ending automático (ADR-0011).
 4. O `EndingTrigger` do setor 02 demonstra a rota explícita de ending (`ending_escape`, ADR-0004). O gate continua interativo durante todo o percurso.
 5. O `DeathTrigger` do setor 01 demonstra o game over narrativo.
 6. Os gates demonstram troca de setor com reposicionamento do Player, sem recriar a cena de jogo.

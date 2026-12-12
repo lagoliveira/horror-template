@@ -34,6 +34,10 @@ var _pending_ending_id: StringName = &""
 ## Espera solicitada por uma reação ambiental antes de exibir o ending pendente.
 ## Ver SignatureMoment: a passagem abre e a luz falha antes do desfecho.
 var _ending_hold_seconds: float = 0.0
+## Geração da espera de ending. Incrementada ao agendar ou invalidar; a corrotina
+## de espera só dispara se a geração capturada continuar atual. Sem isso, um
+## restart/morte durante a espera faria o ending vazar para a sessão nova.
+var _ending_epoch: int = 0
 
 
 func _ready() -> void:
@@ -65,7 +69,7 @@ func start_new_game() -> void:
 	ItemManager.reset_session()
 	_pending_ending_id = &""
 	_pause_reason = &""
-	_ending_hold_seconds = 0.0
+	_reset_ending_hold()
 	get_tree().paused = false
 	_set_state(STATE_RUNNING)
 
@@ -85,7 +89,7 @@ func enter_menu_state() -> void:
 	get_tree().paused = false
 	_pending_ending_id = &""
 	_pause_reason = &""
-	_ending_hold_seconds = 0.0
+	_reset_ending_hold()
 	_set_state(STATE_MENU)
 
 
@@ -160,13 +164,29 @@ func _request_ending(ending_id: StringName) -> void:
 
 	var hold_seconds: float = _ending_hold_seconds
 	_ending_hold_seconds = 0.0
-	_trigger_ending_after(hold_seconds, ending_id)
+	_ending_epoch += 1
+	_trigger_ending_after(hold_seconds, ending_id, _ending_epoch)
+
+
+## Invalida qualquer espera agendada e zera o pedido. Chamado ao iniciar sessão,
+## voltar ao menu, morrer ou encerrar; impede que um ending de uma sessão antiga
+## apareça na sessão nova.
+func _reset_ending_hold() -> void:
+	_ending_hold_seconds = 0.0
+	_ending_epoch += 1
 
 
 ## Aguarda a reação terminar antes de exibir o ending. Se o jogador pausar
 ## durante a espera, o ending volta a ficar pendente para o próximo resume.
-func _trigger_ending_after(seconds: float, ending_id: StringName) -> void:
+func _trigger_ending_after(
+	seconds: float,
+	ending_id: StringName,
+	epoch: int,
+) -> void:
 	await get_tree().create_timer(seconds).timeout
+
+	if epoch != _ending_epoch:
+		return
 
 	if _state == STATE_RUNNING:
 		trigger_ending(ending_id)
@@ -185,7 +205,7 @@ func trigger_game_over(cause: StringName) -> void:
 
 	_pending_ending_id = &""
 	_pause_reason = &""
-	_ending_hold_seconds = 0.0
+	_reset_ending_hold()
 	get_tree().paused = false
 	_set_state(STATE_GAME_OVER)
 
@@ -204,7 +224,7 @@ func trigger_ending(ending_id: StringName) -> void:
 
 	_pending_ending_id = &""
 	_pause_reason = &""
-	_ending_hold_seconds = 0.0
+	_reset_ending_hold()
 	get_tree().paused = false
 	_set_state(STATE_ENDING)
 

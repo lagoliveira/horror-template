@@ -27,8 +27,10 @@ extends Node
 @export var distant_player_path: NodePath
 ## Ambiência pedida ao SoundManager; vazio desliga a camada.
 @export var ambience_id: StringName = &""
-## Quanto o ending automático espera a reação terminar antes de aparecer.
-@export var ending_hold_seconds: float = 2.4
+## Quanto o ending automático espera a reação terminar antes de aparecer. O QA
+## de S1-21 mediu 2,4 s como curto para o jogador virar (~157°); 3,2 s mantém a
+## porta/luz legíveis sem alongar demais o silêncio.
+@export var ending_hold_seconds: float = 3.2
 
 var _armed: bool = false
 var _triggered: bool = false

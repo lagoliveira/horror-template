@@ -49,7 +49,8 @@ configurado por exports. Ele escuta `EventBus.item_collected`, compara
 vez que a condição é cumprida:
 
 - desliza o `DoorPanel` por `door_open_offset` em `door_open_seconds`;
-- pisca e apaga a `LightCold` (desligando o `LightFlicker`, se houver);
+- pisca e apaga a `LightCold` (desligando o `LightFlicker`, se houver; luzes sem
+  o script recebem apenas o tween de energia);
 - pede a troca de ambiência (vazio desliga a camada);
 - toca um `AudioStreamPlayer3D` posicionado na passagem.
 
@@ -87,10 +88,25 @@ reação ambiental. O ending automático passa por `_request_ending()`:
 A espera é consumida uma única vez e zerada em `start_new_game()`,
 `enter_menu_state()`, `trigger_game_over()` e `trigger_ending()`. Se o jogador
 pausar durante a espera, o ending volta a ficar pendente e é disparado no próximo
-`resume_game()`. O `SignatureMoment` usa `ending_hold_seconds = 2.4`, acima dos
+`resume_game()`. O `SignatureMoment` usa `ending_hold_seconds = 3.2`, acima dos
 1,4 s da falha de luz, para que a reação seja percebida antes do desfecho.
 
-### 4. Ambiência pelo EventBus
+### 4. Invalidação da espera em voo
+
+`_trigger_ending_after()` é uma corrotina que aguarda um `SceneTreeTimer`. Zerar
+`_pending_ending_id` e `_ending_hold_seconds` não cancela o timer já agendado:
+sem uma geração, reiniciar/morrer dentro da espera faria o ending disparar na
+sessão nova (QA-S1-21-01). Por isso o `GameManager` mantém `_ending_epoch`:
+
+- `_request_ending()` incrementa a geração ao agendar;
+- `_reset_ending_hold()` incrementa a geração ao iniciar sessão, voltar ao menu,
+  morrer ou encerrar;
+- `_trigger_ending_after()` captura a geração e aborta se ela mudou.
+
+Isso cobre restart e game over durante a espera sem alterar o comportamento de
+pausa/resume (o ending pausado continua pendente e retorna no resume).
+
+### 5. Ambiência pelo EventBus
 
 `EventBus.ambience_requested(ambience_id)` é uma intenção nova, consumida pelo
 `SoundManager` com `set_ambience()`. ID vazio faz fade-out da camada, o que
@@ -111,8 +127,10 @@ de setor.
 
 ### Negative
 
-- O ending automático atrasa ~2,4 s; testes que o aguardavam no frame seguinte
+- O ending automático atrasa ~3,2 s; testes que o aguardavam no frame seguinte
   precisam esperar a reação.
+- A espera é invalidada por geração; um restart/morte durante a janela não deixa
+  ending fantasma na sessão nova (regressão coberta por `content_smoke.gd`).
 - Um segundo ending automático durante a espera é ignorado se já houver um
   pendente (comportamento já existente para múltiplos lore no mesmo frame).
 - O jogador pode continuar atravessando o gate antes de coletar o segundo item;
@@ -124,6 +142,15 @@ de setor.
   pode remover o nó ou trocar os exports.
 - O `SoundManager` não decide quando a ambiência muda; apenas executa a
   intenção publicada.
+
+## Validation
+
+- `content_smoke.gd` cobre porta aberta, luz apagada, espera, ending e restart
+  durante a espera sem ending fantasma (QA-S1-21-01).
+- O playtest de S1-21 (2026-12-12) confirmou o caminho principal e apontou dois
+  riscos: a janela de 2,4 s era curta para virar ~157° e a reação visual podia
+  nascer fora do campo de visão. A espera subiu para 3,2 s; o reforço do beat
+  sonoro/visual é tratado na direção de áudio do graybox.
 
 ## Alternatives Considered
 
@@ -137,3 +164,6 @@ de setor.
    como estado de fundo.
 4. **Popup ou texto de objetivo anunciando a mudança.** Rejeitado pelo brief:
    a reação deve ser lida no ambiente, sem UI.
+5. **Guardar o `SceneTreeTimer` e cancelá-lo no restart.** Possível, mas o timer
+   não expõe cancelamento direto e a corrotina continuaria viva; a geração
+   (`_ending_epoch`) é mais simples e cobre restart, menu, morte e ending.

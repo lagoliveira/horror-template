@@ -202,9 +202,10 @@ distant_player_path = NodePath("../SignatureDistant")
 ```
 
 - `door_open_seconds` e `light_failure_seconds` controlam a animação.
-- `ending_hold_seconds` (2,4 s na demo) mantém o jogo em `RUNNING` antes do
+- `ending_hold_seconds` (3,2 s na demo) mantém o jogo em `RUNNING` antes do
   ending automático, para que a reação seja percebida. A espera é consumida uma
-  vez e não afeta endings explícitos por `EndingTrigger`.
+  vez e não afeta endings explícitos por `EndingTrigger`; reiniciar/morrer
+  durante a janela invalida a espera em voo.
 - `ambience_id` vazio faz fade-out da ambiência; um ID existente troca a camada
   pelo `SoundManager`.
 - Em headless o áudio posicional não toca; o resto da reação continua

@@ -306,7 +306,7 @@ func _test_content_flow() -> void:
 	await _wait_frames(2)
 
 	_check(_get_state() == &"RUNNING", "momento assinatura segura o ending")
-	await create_timer(2.6).timeout
+	await create_timer(3.4).timeout
 	_check(_get_state() == &"ENDING", "A+B dispara o ending após a reação")
 	_check(_ending_id == &"ending_truth", "ending automático é ending_truth")
 	_check(_ending_screen_visible(), "EndingScreen visível")

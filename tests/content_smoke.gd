@@ -99,7 +99,7 @@ func _run() -> void:
 	)
 	_check(light_cold != null and light_cold.light_energy <= 0.05, "luz do corredor falhou")
 
-	await create_timer(1.2).timeout
+	await create_timer(1.9).timeout
 	_check(_get_state() == &"ENDING", "A+B dispara o ending após a reação")
 	_check(_ending_id == &"ending_truth", "ending automático é ending_truth")
 	_check(_ending_screen_visible(), "EndingScreen visível")
@@ -162,6 +162,41 @@ func _run() -> void:
 			break
 
 	_check(_get_state() == &"GAME_OVER", "DeathTrigger dispara game over ao entrar")
+
+	# Regressão QA-S1-21-01: reiniciar dentro da espera não pode vazar o ending
+	# automático para a sessão nova (a corrotina de espera precisa ser invalidada).
+	_game_manager.call("start_new_game")
+	_check(await _wait_for_sector(&"sector_01"), "restart pós-morte carrega sector_01")
+
+	var pickup_a_hold := _find_pickup(&"item_a")
+	_check(pickup_a_hold != null, "pickup A disponível no teste de espera")
+	pickup_a_hold.call("interact", _get_player())
+	await process_frame
+	await process_frame
+	_check(_close_lore_reader(), "fecha lore A no teste de espera")
+	await process_frame
+	await process_frame
+
+	var pickup_b_hold := _find_pickup(&"item_b")
+	_check(pickup_b_hold != null, "pickup B disponível no teste de espera")
+	pickup_b_hold.call("interact", _get_player())
+	await process_frame
+	await process_frame
+	_check(_close_lore_reader(), "fecha lore B no teste de espera")
+	await process_frame
+	await process_frame
+
+	_game_manager.call("pause_game", &"menu")
+	_game_manager.call("start_new_game")
+	_check(await _wait_for_sector(&"sector_01"), "restart durante a espera recarrega sector_01")
+	_ending_id = &""
+	await create_timer(3.6).timeout
+	_check(_get_state() == &"RUNNING", "restart cancela a espera em voo")
+	_check(_ending_id.is_empty(), "restart não emite ending fantasma")
+	_check(
+		int(_item_manager.call("get_collected_item_count")) == 0,
+		"restart durante a espera zera itens"
+	)
 
 	print("OK: conteúdo S1-04 validado")
 	quit(1 if _failed else 0)
