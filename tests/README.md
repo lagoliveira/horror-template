@@ -6,9 +6,9 @@ disponíveis para depuração focada.
 
 ## Requisitos
 
-- Godot 4.7.2 com suporte a `--headless`.
+- Godot 4.8 com suporte a `--headless`.
 - Binário padrão:
-  `/mnt/Xray256/Godot_v4.7.2-stable_linux.x86_64/Godot_v4.7.2-stable_linux.x86_64`
+  `/mnt/Xray256/Godot v4.8 stable/Godot v4.8 stable`
 - Para usar outro binário:
 
 ```bash
@@ -43,7 +43,7 @@ que emitam erro/warning esperado; use APIs de teste que não logam (por exemplo,
 O workflow [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) roda em
 push para `main`, pull request e execução manual:
 
-- **Gate headless:** instala as dependências, baixa o Godot 4.7.2 pinado e roda
+- **Gate headless:** instala as dependências, baixa o Godot 4.8 pinado e roda
   `tools/validate.sh`.
 - **Export Linux:** baixa os templates oficiais, roda `tools/export_release.sh`
   e publica `build/linux/` como artefato.

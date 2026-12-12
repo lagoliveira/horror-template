@@ -31,6 +31,7 @@ Fechar o loop jogável de horror e a base de qualidade do template: menu → exp
 | S1-09 — Guias de uso e checklist de release | Concluída | `docs/guides/como-criar-setor.md`, `docs/guides/itens-lore-endings.md` e `docs/guides/release-checklist.md` com exemplos copiáveis; README linka os guias; `LICENSE` MIT e créditos de assets (áudio CC0) documentados. Relatório: `production/reports/feature-02-guides.md`. |
 | S1-14 — Recursos órfãos e campos reservados | Concluída | Removidos `CharacterStats`, `StaminaData`, `CharacterDefinition.stats/stamina/input_profile/camera_mode` e `ItemDefinition.effects`; ADRs 0002/0004/0006 anotados; README e guia atualizados; runner ganhou teste de contrato dos recursos. |
 | S1-10 — Acessibilidade base | Concluída | `options_menu.tscn` com abas Áudio/Controles/Acessibilidade; escala de texto 100%–150% via `UIScale` sem acúmulo; remapeamento de teclado e gamepad das 8 ações com troca em conflito; reduzir movimento desliga bob/shake; legendas de lore com narração no bus `UI`; `SettingsManager` persiste tudo; `tests/accessibility_smoke.gd` com 48 verificações; layout validado em 1080p e 720p (100% e 150%). Relatório: `production/reports/feature-04-accessibility.md`. |
+| S1-20 — Atualização para Godot 4.8 | Concluída | `config/features` em `"4.8"`; `GODOT_BIN` padrão, `GODOT_VERSION` do CI e templates de export em 4.8; cenas migradas com `uid`/`unique_id`; `.translation` regerados pelo importador 4.8; harness de gamepad usa `device = 0` (4.8 ignora `-1` em evento sintético); LimboAI 1.8.1 validado sem recompilação; `tools/validate.sh` (107 verificações + smoke tests) e `tools/export_release.sh` verdes. ADR-0010. |
 | S1-11 — Scaffold de localização | Concluída | `translations/strings.csv` com 108 chaves em `pt_BR`/`en`/`es`; import gera `.translation` versionados; `project.godot` com fallback `pt_BR`; cenas, prompts, placas, itens, lore, setores, personagem e labels de gamepad usam chaves; seletor **Idioma** (Automático + 3 locales) no painel de opções, com troca em runtime e persistência em `user://settings.cfg`; `tests/localization_smoke.gd` no gate valida cobertura, paridade de marcadores, fallback, cenas e recursos. ADR-0009 e guia `docs/guides/localizacao.md`. |
 | S1-18 — CI remoto e versionamento | Concluída (baseline + remoto) | Repositório git inicializado em `main`, tags anotadas `v1.0.0-rc.1` e `v1.0.0`; remoto `git@github.com:lagoliveira/horror-template.git`; addon `godot_ai` versionado para o clone de dev e removido do export; workflow `.github/workflows/ci.yml` roda `tools/validate.sh` no job `Gate headless` e `tools/export_release.sh` no job `Export Linux`; jobs verdes no remoto e branch protection ativa no ruleset `main` (`deletion`, `non_fast_forward`, `required_status_checks`). |
 | S1-16 — Branding do template | Concluída | Ícone próprio em `icon.svg` (portal iluminado com silhueta), splash em `assets/branding/boot_splash.svg`, `config/name`/`description`/`version` em `project.godot`; nenhuma referência a IP de jogo específico. |
@@ -140,12 +141,12 @@ O projeto já tem a arquitetura de componentes, HSM, autoloads, recursos de dado
 | R-04 — Warnings tratados como erro quebram testes | Média | Médio | Rodar `--headless --editor --quit` e a suíte antes de cada entrega; evitar `:=` a partir de `Variant`. |
 | R-05 — Escopo virar jogo completo | Média | Alto | Demo de 2 setores em graybox; arte final e narrativa longa fora de escopo. |
 | R-06 — Licença de assets de áudio incerta | Baixa | Médio | Usar apenas CC0 e registrar créditos. |
-| R-07 — Incompatibilidade Godot/LimboAI | Baixa | Alto | Pinar Godot 4.7.2 e LimboAI 1.8.1; validar headless e export. |
+| R-07 — Incompatibilidade Godot/LimboAI | Baixa | Alto | Pinar Godot 4.8 e LimboAI 1.8.1; validar headless e export. |
 | R-08 — Soft-lock por múltiplos `lore_unlocked` | Alta | Alto | S1-02 com teste dedicado de item com 2 lore no mesmo frame. |
 
 ## Dependências Externas
 
-- Godot 4.7.2 em `/mnt/Xray256/Godot_v4.7.2-stable_linux.x86_64/Godot_v4.7.2-stable_linux.x86_64`.
+- Godot 4.8 em `/mnt/Xray256/Godot v4.8 stable/Godot v4.8 stable`.
 - LimboAI 1.8.1 e plugin Godot AI 4.4.2 já instalados em `addons/`.
 - Assets de áudio CC0 obtidos de fonte com licença verificável (ou gerados localmente).
 - Ambiente headless do Godot (`--headless`) disponível para testes e export.

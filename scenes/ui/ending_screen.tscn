@@ -1,6 +1,6 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene format=3 uid="uid://8wc8quo12xti"]
 
-[ext_resource type="Script" path="res://scripts/ui/ending_screen.gd" id="1_ending"]
+[ext_resource type="Script" uid="uid://d3cpkqv0vm85b" path="res://scripts/ui/ending_screen.gd" id="1_ending"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
 bg_color = Color(0.05, 0.05, 0.06, 0.97)
@@ -14,7 +14,7 @@ corner_radius_top_right = 4
 corner_radius_bottom_right = 4
 corner_radius_bottom_left = 4
 
-[node name="EndingScreen" type="Control"]
+[node name="EndingScreen" type="Control" unique_id=997669973]
 process_mode = 3
 visible = false
 layout_mode = 3
@@ -25,7 +25,7 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_ending")
 
-[node name="Dim" type="ColorRect" parent="."]
+[node name="Dim" type="ColorRect" parent="." unique_id=1354477843]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -34,7 +34,7 @@ grow_horizontal = 2
 grow_vertical = 2
 color = Color(0, 0, 0, 0.85)
 
-[node name="Center" type="CenterContainer" parent="."]
+[node name="Center" type="CenterContainer" parent="." unique_id=1955807165]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -42,31 +42,31 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="Panel" type="PanelContainer" parent="Center"]
+[node name="Panel" type="PanelContainer" parent="Center" unique_id=958061686]
 custom_minimum_size = Vector2(440, 0)
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
 
-[node name="Margin" type="MarginContainer" parent="Center/Panel"]
+[node name="Margin" type="MarginContainer" parent="Center/Panel" unique_id=2144660872]
 layout_mode = 2
 theme_override_constants/margin_left = 32
 theme_override_constants/margin_top = 28
 theme_override_constants/margin_right = 32
 theme_override_constants/margin_bottom = 28
 
-[node name="VBox" type="VBoxContainer" parent="Center/Panel/Margin"]
+[node name="VBox" type="VBoxContainer" parent="Center/Panel/Margin" unique_id=785136259]
 layout_mode = 2
 theme_override_constants/separation = 12
 alignment = 1
 
-[node name="Title" type="Label" parent="Center/Panel/Margin/VBox"]
+[node name="Title" type="Label" parent="Center/Panel/Margin/VBox" unique_id=775030100]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.82, 0.76, 0.62, 1)
 theme_override_font_sizes/font_size = 40
 text = "ENDING_TITLE"
 horizontal_alignment = 1
 
-[node name="EndingLabel" type="Label" parent="Center/Panel/Margin/VBox"]
+[node name="EndingLabel" type="Label" parent="Center/Panel/Margin/VBox" unique_id=2081539910]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.65, 0.65, 0.67, 1)
@@ -75,18 +75,18 @@ text = "ENDING_FALLBACK"
 horizontal_alignment = 1
 autowrap_mode = 3
 
-[node name="Spacer" type="Control" parent="Center/Panel/Margin/VBox"]
+[node name="Spacer" type="Control" parent="Center/Panel/Margin/VBox" unique_id=1075072876]
 custom_minimum_size = Vector2(0, 12)
 layout_mode = 2
 
-[node name="RestartButton" type="Button" parent="Center/Panel/Margin/VBox"]
+[node name="RestartButton" type="Button" parent="Center/Panel/Margin/VBox" unique_id=1575321993]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(280, 48)
 layout_mode = 2
 theme_override_font_sizes/font_size = 20
 text = "ENDING_RESTART"
 
-[node name="MenuButton" type="Button" parent="Center/Panel/Margin/VBox"]
+[node name="MenuButton" type="Button" parent="Center/Panel/Margin/VBox" unique_id=1929791161]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(280, 48)
 layout_mode = 2

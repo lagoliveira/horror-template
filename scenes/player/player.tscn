@@ -1,101 +1,96 @@
-[gd_scene load_steps=16 format=3]
+[gd_scene format=3 uid="uid://jw55hpyfcw3y"]
 
-[ext_resource type="Script" path="res://scripts/characters/player/player.gd" id="1_player"]
-[ext_resource type="Resource" path="res://resources/character/player_definition.tres" id="2_definition"]
-[ext_resource type="Script" path="res://scripts/components/component_container.gd" id="3_container"]
-[ext_resource type="Script" path="res://scripts/components/camera/camera_component.gd" id="4_camera"]
-[ext_resource type="Script" path="res://scripts/components/input/input_component.gd" id="5_input"]
-[ext_resource type="Script" path="res://scripts/components/movement/movement_component.gd" id="6_movement"]
-[ext_resource type="Script" path="res://scripts/components/interaction/interaction_component.gd" id="7_interaction"]
-[ext_resource type="Script" path="res://scripts/components/item/item_component.gd" id="8_item"]
-[ext_resource type="Script" path="res://scripts/components/light/light_component.gd" id="9_light"]
-[ext_resource type="Script" path="res://scripts/components/audio/audio_component.gd" id="10_audio"]
-[ext_resource type="Script" path="res://scripts/state_machine/character_state_machine.gd" id="11_hsm"]
-[ext_resource type="Script" path="res://scripts/state_machine/states/idle_state.gd" id="12_idle"]
-[ext_resource type="Script" path="res://scripts/state_machine/states/move_state.gd" id="13_move"]
+[ext_resource type="Script" uid="uid://b41js2e470l66" path="res://scripts/characters/player/player.gd" id="1_player"]
+[ext_resource type="Resource" uid="uid://cm8ddunvd7csl" path="res://resources/character/player_definition.tres" id="2_definition"]
+[ext_resource type="Script" uid="uid://dlcbqplru3jid" path="res://scripts/components/component_container.gd" id="3_container"]
+[ext_resource type="Script" uid="uid://denhtqt3j1s5w" path="res://scripts/components/camera/camera_component.gd" id="4_camera"]
+[ext_resource type="Script" uid="uid://xe5uieuoira3" path="res://scripts/components/input/input_component.gd" id="5_input"]
+[ext_resource type="Script" uid="uid://cfevt8pbb1cxo" path="res://scripts/components/movement/movement_component.gd" id="6_movement"]
+[ext_resource type="Script" uid="uid://b2oxi43qhoojo" path="res://scripts/components/interaction/interaction_component.gd" id="7_interaction"]
+[ext_resource type="Script" uid="uid://m78c5smr5ec" path="res://scripts/components/item/item_component.gd" id="8_item"]
+[ext_resource type="Script" uid="uid://dg2mgo45wnqui" path="res://scripts/components/light/light_component.gd" id="9_light"]
+[ext_resource type="Script" uid="uid://c3r2qlbecdt71" path="res://scripts/components/audio/audio_component.gd" id="10_audio"]
+[ext_resource type="Script" uid="uid://c6m74ik7esgvr" path="res://scripts/state_machine/character_state_machine.gd" id="11_hsm"]
+[ext_resource type="Script" uid="uid://bhsv6nhavvjvq" path="res://scripts/state_machine/states/idle_state.gd" id="12_idle"]
+[ext_resource type="Script" uid="uid://cgv3x3xiwj70c" path="res://scripts/state_machine/states/move_state.gd" id="13_move"]
 [ext_resource type="AudioStream" uid="uid://bv7ffv4yxxbvi" path="res://assets/audio/sfx/footstep.wav" id="14_footstep"]
-[ext_resource type="Script" path="res://scripts/vfx/interaction_highlight.gd" id="15_highlight"]
+[ext_resource type="Script" uid="uid://clujb2tlpr6ep" path="res://scripts/vfx/interaction_highlight.gd" id="15_highlight"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_player"]
 radius = 0.35
 height = 1.8
 
-[node name="Player" type="CharacterBody3D"]
+[node name="Player" type="CharacterBody3D" unique_id=1159811140]
 script = ExtResource("1_player")
 character_definition = ExtResource("2_definition")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=226684307]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
 shape = SubResource("CapsuleShape3D_player")
 
-[node name="Components" type="Node" parent="."]
+[node name="Components" type="Node" parent="." unique_id=1305737479]
 script = ExtResource("3_container")
 
-[node name="CameraComponent" type="Node" parent="Components"]
+[node name="CameraComponent" type="Node" parent="Components" unique_id=719877438]
 script = ExtResource("4_camera")
 camera_rig_path = NodePath("../../CameraRig")
 camera_path = NodePath("../../CameraRig/Camera3D")
 
-[node name="InputComponent" type="Node" parent="Components"]
+[node name="InputComponent" type="Node" parent="Components" unique_id=1451804982]
 script = ExtResource("5_input")
 
-[node name="MovementComponent" type="Node" parent="Components"]
+[node name="MovementComponent" type="Node" parent="Components" unique_id=1819903004]
 script = ExtResource("6_movement")
 
-[node name="InteractionComponent" type="Node" parent="Components"]
+[node name="InteractionComponent" type="Node" parent="Components" unique_id=148418249]
 script = ExtResource("7_interaction")
 raycast_path = NodePath("../../CameraRig/Camera3D/InteractionRay")
 
-[node name="ItemComponent" type="Node" parent="Components"]
+[node name="ItemComponent" type="Node" parent="Components" unique_id=1643246828]
 script = ExtResource("8_item")
 hand_anchor_path = NodePath("../../CameraRig/Camera3D/HandAnchor")
 
-[node name="LightComponent" type="Node" parent="Components"]
+[node name="LightComponent" type="Node" parent="Components" unique_id=1292163772]
 script = ExtResource("9_light")
 light_path = NodePath("../../CameraRig/Camera3D/Flashlight")
 
-[node name="AudioComponent" type="Node" parent="Components"]
+[node name="AudioComponent" type="Node" parent="Components" unique_id=626794322]
 script = ExtResource("10_audio")
 footstep_player_path = NodePath("../FootstepPlayer")
 footstep_stream = ExtResource("14_footstep")
 
-[node name="FootstepPlayer" type="AudioStreamPlayer3D" parent="Components"]
+[node name="FootstepPlayer" type="AudioStreamPlayer3D" parent="Components" unique_id=74292703]
 bus = &"SFX"
 
-[node name="CharacterStateMachine" type="LimboHSM" parent="."]
+[node name="CharacterStateMachine" type="LimboHSM" parent="." unique_id=22260504]
 script = ExtResource("11_hsm")
 
-[node name="IdleState" type="LimboState" parent="CharacterStateMachine"]
+[node name="IdleState" type="LimboState" parent="CharacterStateMachine" unique_id=937511754]
 script = ExtResource("12_idle")
 
-[node name="MoveState" type="LimboState" parent="CharacterStateMachine"]
+[node name="MoveState" type="LimboState" parent="CharacterStateMachine" unique_id=1308690715]
 script = ExtResource("13_move")
 
-[node name="CameraRig" type="Node3D" parent="."]
+[node name="CameraRig" type="Node3D" parent="." unique_id=150104319]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
 
-[node name="Camera3D" type="Camera3D" parent="CameraRig"]
+[node name="Camera3D" type="Camera3D" parent="CameraRig" unique_id=1053993048]
 current = true
-fov = 75.0
-near = 0.05
 
-[node name="InteractionRay" type="RayCast3D" parent="CameraRig/Camera3D"]
+[node name="InteractionRay" type="RayCast3D" parent="CameraRig/Camera3D" unique_id=1465817552]
 target_position = Vector3(0, 0, -3)
 collide_with_areas = true
-collide_with_bodies = true
 
-[node name="Flashlight" type="SpotLight3D" parent="CameraRig/Camera3D"]
+[node name="Flashlight" type="SpotLight3D" parent="CameraRig/Camera3D" unique_id=767532639]
 visible = false
 light_energy = 2.0
 shadow_enabled = true
 spot_range = 18.0
 spot_angle = 32.0
 
-[node name="HandAnchor" type="Node3D" parent="CameraRig/Camera3D"]
+[node name="HandAnchor" type="Node3D" parent="CameraRig/Camera3D" unique_id=859513700]
 
-[node name="InteractionHighlight" type="Node" parent="."]
+[node name="InteractionHighlight" type="Node" parent="." unique_id=1100493254]
 script = ExtResource("15_highlight")
-enabled = true
-highlight_color = Color(0.95, 0.86, 0.55, 0.55)
 
-[node name="PlayerMesh" type="Node3D" parent="."]
+[node name="PlayerMesh" type="Node3D" parent="." unique_id=1664947705]

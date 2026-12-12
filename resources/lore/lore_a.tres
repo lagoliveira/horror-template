@@ -1,6 +1,6 @@
-[gd_resource type="Resource" script_class="LoreEntry" format=3]
+[gd_resource type="Resource" script_class="LoreEntry" format=3 uid="uid://b2t6f5yntjdmt"]
 
-[ext_resource type="Script" path="res://scripts/lore/lore_entry.gd" id="1_b0ujf"]
+[ext_resource type="Script" uid="uid://de182na37k5e8" path="res://scripts/lore/lore_entry.gd" id="1_b0ujf"]
 
 [resource]
 script = ExtResource("1_b0ujf")

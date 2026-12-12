@@ -1,7 +1,7 @@
-[gd_scene load_steps=14 format=3]
+[gd_scene format=3 uid="uid://iseluhdn7clp"]
 
-[ext_resource type="Script" path="res://scripts/main/game.gd" id="1_game"]
-[ext_resource type="Script" path="res://scripts/main/level_manager.gd" id="2_level_manager"]
+[ext_resource type="Script" uid="uid://ub8tdi1rqxov" path="res://scripts/main/game.gd" id="1_game"]
+[ext_resource type="Script" uid="uid://bht33b0xn22t4" path="res://scripts/main/level_manager.gd" id="2_level_manager"]
 [ext_resource type="Resource" path="res://resources/levels/sector_01_data.tres" id="3_sector_data"]
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="4_player"]
 [ext_resource type="PackedScene" path="res://scenes/ui/lore_reader.tscn" id="5_lore_reader"]
@@ -12,58 +12,54 @@
 [ext_resource type="Resource" path="res://resources/levels/sector_02_data.tres" id="10_sector_02"]
 
 [sub_resource type="Environment" id="Environment_game"]
-background_mode = 0
 background_color = Color(0.015, 0.015, 0.02, 1)
 ambient_light_source = 2
 ambient_light_color = Color(0.16, 0.18, 0.22, 1)
 ambient_light_energy = 0.28
 tonemap_mode = 2
 tonemap_exposure = 1.05
-ssao_enabled = false
-glow_enabled = false
 fog_enabled = true
 fog_light_color = Color(0.05, 0.06, 0.08, 1)
 fog_light_energy = 0.8
 fog_density = 0.012
 fog_sky_affect = 0.0
-volumetric_fog_enabled = false
 adjustment_enabled = true
 adjustment_brightness = 0.98
 adjustment_contrast = 1.12
 adjustment_saturation = 0.85
 
-[node name="Game" type="Node"]
+[node name="Game" type="Node" unique_id=518799224]
 script = ExtResource("1_game")
 
-[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1232386856]
 environment = SubResource("Environment_game")
 
-[node name="LevelManager" type="Node" parent="."]
+[node name="LevelManager" type="Node" parent="." unique_id=1712881816]
 script = ExtResource("2_level_manager")
 level_container_path = NodePath("../LevelContainer")
 player_path = NodePath("../Player")
 player_spawn_path = NodePath("../PlayerSpawn")
 sectors = Array[Resource]([ExtResource("3_sector_data"), ExtResource("10_sector_02")])
 
-[node name="LevelContainer" type="Node3D" parent="."]
+[node name="LevelContainer" type="Node3D" parent="." unique_id=1140999965]
 
-[node name="PlayerSpawn" type="Node3D" parent="."]
+[node name="PlayerSpawn" type="Node3D" parent="." unique_id=214041067]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
 
-[node name="Player" parent="." instance=ExtResource("4_player")]
+[node name="Player" parent="." unique_id=1097840422 instance=ExtResource("4_player")]
 
-[node name="UILayer" type="CanvasLayer" parent="."]
+[node name="UILayer" type="CanvasLayer" parent="." unique_id=1435036669]
 
-[node name="HUD" parent="UILayer" instance=ExtResource("9_hud")]
+[node name="HUD" parent="UILayer" unique_id=1130698163 instance=ExtResource("9_hud")]
 
-[node name="LoreReader" parent="UILayer" instance=ExtResource("5_lore_reader")]
+[node name="LoreReader" parent="UILayer" unique_id=1991766402 instance=ExtResource("5_lore_reader")]
 
-[node name="PauseMenu" parent="UILayer" instance=ExtResource("6_pause")]
+[node name="PauseMenu" parent="UILayer" unique_id=754543941 instance=ExtResource("6_pause")]
 
-[node name="GameOverScreen" parent="UILayer" instance=ExtResource("7_game_over")]
+[node name="GameOverScreen" parent="UILayer" unique_id=1751018190 instance=ExtResource("7_game_over")]
 
-[node name="EndingScreen" parent="UILayer" instance=ExtResource("8_ending")]
+[node name="EndingScreen" parent="UILayer" unique_id=225224512 instance=ExtResource("8_ending")]
 
-[node name="AudioListener" type="AudioListener3D" parent="."]
+[node name="AudioListener" type="AudioListener3D" parent="." unique_id=1543052476]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
 current = true

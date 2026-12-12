@@ -9,7 +9,7 @@
 # Uso:
 #   tools/export_release.sh
 #   GODOT_BIN=/caminho/para/godot tools/export_release.sh
-#   GODOT_TEMPLATES_TPZ=/caminho/Godot_v4.7.2-stable_export_templates.tpz \
+#   GODOT_TEMPLATES_TPZ=/caminho/Godot_v4.8-stable_export_templates.tpz \
 #       tools/export_release.sh
 #
 # Saída:
@@ -29,7 +29,7 @@
 set -uo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-GODOT_BIN="${GODOT_BIN:-/mnt/Xray256/Godot_v4.7.2-stable_linux.x86_64/Godot_v4.7.2-stable_linux.x86_64}"
+GODOT_BIN="${GODOT_BIN:-/mnt/Xray256/Godot v4.8 stable/Godot v4.8 stable}"
 PRESET_NAME="${PRESET_NAME:-Linux/X11}"
 OUTPUT_DIR="${OUTPUT_DIR:-$ROOT/build/linux}"
 OUTPUT="$OUTPUT_DIR/HorrorTemplate.x86_64"
@@ -50,7 +50,11 @@ die() {
 
 GODOT_VERSION="$("$GODOT_BIN" --version 2>/dev/null | head -n1 | tr -d '\r')"
 GODOT_VERSION="${GODOT_VERSION#Godot Engine v}"
-TEMPLATE_VERSION="$(printf '%s' "$GODOT_VERSION" | cut -d. -f1-4)"
+# O sufixo varia entre releases: 4.7.2.stable.official.<hash> e
+# 4.8.stable.official.<hash>. A pasta de templates usa apenas
+# <major>.<minor>[.<patch>].<status>, então descartamos tudo depois do status.
+TEMPLATE_VERSION="$(printf '%s' "$GODOT_VERSION" | sed -E \
+	's/^([0-9]+\.[0-9]+(\.[0-9]+)?\.(stable|rc[0-9]*|beta[0-9]*|alpha[0-9]*|dev))(\..*)?$/\1/')"
 RELEASE_TAG="${TEMPLATE_VERSION%.*}-${TEMPLATE_VERSION##*.}"
 [[ -n "$TEMPLATE_VERSION" ]] || die "Não foi possível detectar a versão do Godot"
 

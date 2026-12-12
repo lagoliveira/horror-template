@@ -269,13 +269,13 @@ func _press_interact_gamepad() -> void:
 	var press := InputEventJoypadButton.new()
 	press.button_index = JOY_BUTTON_X
 	press.pressed = true
-	press.device = -1
+	press.device = 0
 	Input.parse_input_event(press)
 
 	var release := InputEventJoypadButton.new()
 	release.button_index = JOY_BUTTON_X
 	release.pressed = false
-	release.device = -1
+	release.device = 0
 	Input.parse_input_event(release)
 
 	Input.flush_buffered_events()

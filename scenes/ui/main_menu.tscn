@@ -1,9 +1,9 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene format=3 uid="uid://dq5kiq3w3aql7"]
 
-[ext_resource type="Script" path="res://scripts/ui/main_menu.gd" id="1_menu"]
+[ext_resource type="Script" uid="uid://cfli7cwn72ogh" path="res://scripts/ui/main_menu.gd" id="1_menu"]
 [ext_resource type="PackedScene" path="res://scenes/ui/options_menu.tscn" id="2_options"]
 
-[node name="MainMenu" type="Control"]
+[node name="MainMenu" type="Control" unique_id=225477051]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -12,7 +12,7 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_menu")
 
-[node name="Background" type="ColorRect" parent="."]
+[node name="Background" type="ColorRect" parent="." unique_id=1086363932]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -21,7 +21,7 @@ grow_horizontal = 2
 grow_vertical = 2
 color = Color(0.015, 0.015, 0.02, 1)
 
-[node name="Center" type="CenterContainer" parent="."]
+[node name="Center" type="CenterContainer" parent="." unique_id=149175678]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -29,60 +29,61 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="VBox" type="VBoxContainer" parent="Center"]
+[node name="VBox" type="VBoxContainer" parent="Center" unique_id=1218620628]
 layout_mode = 2
 theme_override_constants/separation = 10
 alignment = 1
 
-[node name="Title" type="Label" parent="Center/VBox"]
+[node name="Title" type="Label" parent="Center/VBox" unique_id=731778651]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.86, 0.82, 0.72, 1)
 theme_override_font_sizes/font_size = 52
 text = "MENU_TITLE"
 horizontal_alignment = 1
 
-[node name="Subtitle" type="Label" parent="Center/VBox"]
+[node name="Subtitle" type="Label" parent="Center/VBox" unique_id=1488586872]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.6, 0.6, 0.62, 1)
 theme_override_font_sizes/font_size = 16
 text = "MENU_TAGLINE"
 horizontal_alignment = 1
 
-[node name="Spacer" type="Control" parent="Center/VBox"]
+[node name="Spacer" type="Control" parent="Center/VBox" unique_id=1488876433]
 custom_minimum_size = Vector2(0, 28)
 layout_mode = 2
 
-[node name="Buttons" type="VBoxContainer" parent="Center/VBox"]
+[node name="Buttons" type="VBoxContainer" parent="Center/VBox" unique_id=1765714479]
 layout_mode = 2
 theme_override_constants/separation = 10
 alignment = 1
 
-[node name="NewGameButton" type="Button" parent="Center/VBox/Buttons"]
+[node name="NewGameButton" type="Button" parent="Center/VBox/Buttons" unique_id=96635205]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(320, 48)
 layout_mode = 2
 theme_override_font_sizes/font_size = 20
 text = "MENU_NEW_GAME"
 
-[node name="OptionsButton" type="Button" parent="Center/VBox/Buttons"]
+[node name="OptionsButton" type="Button" parent="Center/VBox/Buttons" unique_id=448524345]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(320, 48)
 layout_mode = 2
 theme_override_font_sizes/font_size = 20
 text = "MENU_OPTIONS"
 
-[node name="QuitButton" type="Button" parent="Center/VBox/Buttons"]
+[node name="QuitButton" type="Button" parent="Center/VBox/Buttons" unique_id=1151726651]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(320, 48)
 layout_mode = 2
 theme_override_font_sizes/font_size = 20
 text = "MENU_QUIT"
 
-[node name="Footer" type="Label" parent="Center/VBox"]
+[node name="Footer" type="Label" parent="Center/VBox" unique_id=1045686699]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.4, 0.4, 0.42, 1)
 theme_override_font_sizes/font_size = 12
 text = "MENU_FOOTER"
 horizontal_alignment = 1
 
-[node name="OptionsMenu" parent="." instance=ExtResource("2_options")]
+[node name="OptionsMenu" parent="." unique_id=496627283 instance=ExtResource("2_options")]
+layout_mode = 1

@@ -9,6 +9,25 @@
 > (CC0). **A ausência de arte final não é um problema de performance**; é o
 > principal **risco futuro** e é tratada como tal neste relatório.
 
+> **Revalidação em Godot 4.8 (2026-12-12):** o orçamento foi reexecutado no
+> mesmo host com `tools/perf_check.sh --headless` (14 verificações) e
+> `--windowed` (23 verificações), ambos com `RESULTADO: OK`. Não houve mudança
+> de gameplay, layout ou configuração de performance; as cenas apenas receberam
+> a migração de formato do 4.8 (UIDs/`unique_id`), e a engine foi atualizada de
+> 4.7.2 para 4.8 (ADR-0010).
+>
+> | Cenário (windowed) | frame p95 | draw calls | primitivas | RAM | VRAM |
+> |---|---|---|---|---|---|
+> | Menu | 0,626 ms | 11 | 586 | 109,12 MB | 39,32 MB |
+> | Sector 01 ativo | 1,141 ms | 16 | 232 | 132,27 MB | 120,32 MB |
+> | Sector 02 ativo | 1,521 ms | 45 | 620 | 132,75 MB | 120,58 MB |
+>
+> Inicialização: `sector_from_request_ms=198,1`. Vazamento em 20 trocas:
+> `delta_objects=6`, `delta_mem_mb=0,13`, `peak_orphans=0`, `final_orphans=0`.
+> No modo headless, `frame_ms_p95` ficou entre 6,951 ms e 7,956 ms; a diferença
+> em relação ao windowed é esperada pelo renderer dummy e pela forma de medição.
+> A seção 2.1 abaixo mantém o ambiente original da medição de 2026-12-08.
+
 ---
 
 ## 1. Resumo executivo

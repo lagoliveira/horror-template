@@ -332,7 +332,7 @@ func _test_options_joypad_capture() -> void:
 	var press := InputEventJoypadButton.new()
 	press.button_index = JOY_BUTTON_RIGHT_SHOULDER
 	press.pressed = true
-	press.device = -1
+	press.device = 0
 	options.call("_handle_joypad_capture", press)
 	await process_frame
 

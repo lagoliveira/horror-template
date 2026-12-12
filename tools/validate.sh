@@ -12,7 +12,7 @@
 set -u
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-GODOT_BIN="${GODOT_BIN:-/mnt/Xray256/Godot_v4.7.2-stable_linux.x86_64/Godot_v4.7.2-stable_linux.x86_64}"
+GODOT_BIN="${GODOT_BIN:-/mnt/Xray256/Godot v4.8 stable/Godot v4.8 stable}"
 
 if [[ ! -x "$GODOT_BIN" ]]; then
 	echo "ERRO: binário do Godot não encontrado ou sem permissão: $GODOT_BIN" >&2

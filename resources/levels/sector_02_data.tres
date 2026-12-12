@@ -1,7 +1,7 @@
-[gd_resource type="Resource" script_class="SectorData" format=3]
+[gd_resource type="Resource" script_class="SectorData" format=3 uid="uid://bxj8egu5s42e4"]
 
-[ext_resource type="PackedScene" path="res://scenes/levels/sector_02.tscn" id="1_du1kg"]
-[ext_resource type="Script" path="res://resources/levels/sector_data.gd" id="2_xbmah"]
+[ext_resource type="PackedScene" uid="uid://ddigoe0b2r5mh" path="res://scenes/levels/sector_02.tscn" id="1_du1kg"]
+[ext_resource type="Script" uid="uid://dr4b7fds1vhhh" path="res://resources/levels/sector_data.gd" id="2_xbmah"]
 
 [resource]
 script = ExtResource("2_xbmah")

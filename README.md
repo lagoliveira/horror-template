@@ -1,6 +1,6 @@
 # Horror Template — Arquitetura Baseada em Componentes
 
-Template de projeto para games de **horror atmosférico em primeira pessoa**, construído em **Godot 4.7-stable** (Forward Plus, Jolt Physics) sobre uma arquitetura **baseada em componentes** + máquina de estados hierárquica (LimboAI).
+Template de projeto para games de **horror atmosférico em primeira pessoa**, construído em **Godot 4.8-stable** (Forward Plus, Jolt Physics) sobre uma arquitetura **baseada em componentes** + máquina de estados hierárquica (LimboAI).
 
 > **Status:** template funcional. Os scripts, cenas, recursos e autoloads descritos abaixo estão implementados e validados em runtime headless. O conteúdo narrativo, a arte e o áudio são placeholders: copie o projeto e substitua-os pelo conteúdo do seu jogo.
 
@@ -83,22 +83,22 @@ diretório de saída também contém a biblioteca do LimboAI
 (`liblimboai.linux.template_release.x86_64.so`); distribua o executável e essa
 biblioteca juntos.
 
-Antes de exportar, instale os templates oficiais do Godot 4.7.2. O script aceita
+Antes de exportar, instale os templates oficiais do Godot 4.8. O script aceita
 um `.tpz` e extrai apenas os templates Linux:
 
 ```bash
-GODOT_TEMPLATES_TPZ=/caminho/Godot_v4.7.2-stable_export_templates.tpz \
+GODOT_TEMPLATES_TPZ=/caminho/Godot_v4.8-stable_export_templates.tpz \
   tools/export_release.sh
 ```
 
 Ou instale manualmente em
-`~/.local/share/godot/export_templates/4.7.2.stable/`:
+`~/.local/share/godot/export_templates/4.8.stable/`:
 
 ```bash
-mkdir -p ~/.local/share/godot/export_templates/4.7.2.stable
-unzip -j Godot_v4.7.2-stable_export_templates.tpz \
+mkdir -p ~/.local/share/godot/export_templates/4.8.stable
+unzip -j Godot_v4.8-stable_export_templates.tpz \
   "templates/linux_release.x86_64" "templates/linux_debug.x86_64" \
-  -d ~/.local/share/godot/export_templates/4.7.2.stable
+  -d ~/.local/share/godot/export_templates/4.8.stable
 ```
 
 O binário exportado é validado automaticamente: inicia no menu, começa um novo
@@ -121,7 +121,7 @@ binário publicado.
 O workflow [`.github/workflows/ci.yml`](.github/workflows/ci.yml) roda em push,
 pull request e execução manual:
 
-1. **Gate headless:** baixa o Godot 4.7.2 pinado e executa `tools/validate.sh`.
+1. **Gate headless:** baixa o Godot 4.8 pinado e executa `tools/validate.sh`.
 2. **Export Linux:** baixa os templates oficiais, roda `tools/export_release.sh`
    e publica o binário como artefato.
 
@@ -220,6 +220,7 @@ Cada ADR registra uma decisão estrutural, as alternativas consideradas e as con
 | [0007](docs/architecture/adr-0007-fluxo-de-ui-e-pausa.md) | Fluxo de UI, menus e pausa | Aceito | 2026-12-11 |
 | [0008](docs/architecture/adr-0008-preferencias-e-opcoes.md) | Preferências do jogador, painel de opções e acessibilidade base | Aceito | 2026-12-09 |
 | [0009](docs/architecture/adr-0009-arquitetura-de-localizacao.md) | Arquitetura de localização (CSV, locales e fallback) | Aceito | 2026-12-11 |
+| [0010](docs/architecture/adr-0010-atualizacao-godot-4-8.md) | Atualização da engine para Godot 4.8 | Aceito | 2026-12-12 |
 
 ### Resumo das decisões
 
@@ -727,7 +728,7 @@ Os arquivos `.tres` de dados ficam no mesmo diretório dos scripts de `Resource`
 
 ### Engine
 
-- Godot 4.7-stable
+- Godot 4.8-stable
 - Jolt Physics (engine de física 3D)
 - Forward Plus (renderer)
 

@@ -1,6 +1,6 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene format=3 uid="uid://bmqhg1m5f36ay"]
 
-[ext_resource type="Script" path="res://scripts/ui/game_over_screen.gd" id="1_game_over"]
+[ext_resource type="Script" uid="uid://bsjkinf7nf1d7" path="res://scripts/ui/game_over_screen.gd" id="1_game_over"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
 bg_color = Color(0.05, 0.05, 0.06, 0.97)
@@ -14,7 +14,7 @@ corner_radius_top_right = 4
 corner_radius_bottom_right = 4
 corner_radius_bottom_left = 4
 
-[node name="GameOverScreen" type="Control"]
+[node name="GameOverScreen" type="Control" unique_id=2069940571]
 process_mode = 3
 visible = false
 layout_mode = 3
@@ -25,7 +25,7 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_game_over")
 
-[node name="Dim" type="ColorRect" parent="."]
+[node name="Dim" type="ColorRect" parent="." unique_id=918887294]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -34,7 +34,7 @@ grow_horizontal = 2
 grow_vertical = 2
 color = Color(0, 0, 0, 0.85)
 
-[node name="Center" type="CenterContainer" parent="."]
+[node name="Center" type="CenterContainer" parent="." unique_id=1413531752]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -42,31 +42,31 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="Panel" type="PanelContainer" parent="Center"]
+[node name="Panel" type="PanelContainer" parent="Center" unique_id=53739980]
 custom_minimum_size = Vector2(440, 0)
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
 
-[node name="Margin" type="MarginContainer" parent="Center/Panel"]
+[node name="Margin" type="MarginContainer" parent="Center/Panel" unique_id=1491918009]
 layout_mode = 2
 theme_override_constants/margin_left = 32
 theme_override_constants/margin_top = 28
 theme_override_constants/margin_right = 32
 theme_override_constants/margin_bottom = 28
 
-[node name="VBox" type="VBoxContainer" parent="Center/Panel/Margin"]
+[node name="VBox" type="VBoxContainer" parent="Center/Panel/Margin" unique_id=923230325]
 layout_mode = 2
 theme_override_constants/separation = 12
 alignment = 1
 
-[node name="Title" type="Label" parent="Center/Panel/Margin/VBox"]
+[node name="Title" type="Label" parent="Center/Panel/Margin/VBox" unique_id=1664570805]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.62, 0.16, 0.14, 1)
 theme_override_font_sizes/font_size = 40
 text = "GAMEOVER_TITLE"
 horizontal_alignment = 1
 
-[node name="CauseLabel" type="Label" parent="Center/Panel/Margin/VBox"]
+[node name="CauseLabel" type="Label" parent="Center/Panel/Margin/VBox" unique_id=1753228493]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.65, 0.65, 0.67, 1)
@@ -75,18 +75,18 @@ text = "GAMEOVER_CAUSE_ENVIRONMENT"
 horizontal_alignment = 1
 autowrap_mode = 3
 
-[node name="Spacer" type="Control" parent="Center/Panel/Margin/VBox"]
+[node name="Spacer" type="Control" parent="Center/Panel/Margin/VBox" unique_id=1837239116]
 custom_minimum_size = Vector2(0, 12)
 layout_mode = 2
 
-[node name="RestartButton" type="Button" parent="Center/Panel/Margin/VBox"]
+[node name="RestartButton" type="Button" parent="Center/Panel/Margin/VBox" unique_id=1647492138]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(280, 48)
 layout_mode = 2
 theme_override_font_sizes/font_size = 20
 text = "GAMEOVER_RETRY"
 
-[node name="MenuButton" type="Button" parent="Center/Panel/Margin/VBox"]
+[node name="MenuButton" type="Button" parent="Center/Panel/Margin/VBox" unique_id=1328259179]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(280, 48)
 layout_mode = 2

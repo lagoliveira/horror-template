@@ -22,7 +22,7 @@
 #   tools/perf_check.sh [--headless|--windowed]
 #   GODOT_BIN=/caminho/godot tools/perf_check.sh --windowed
 #
-# Requer: Godot 4.7.x compatível com --script (main loop SceneTree).
+# Requer: Godot 4.8.x compatível com --script (main loop SceneTree).
 #
 set -euo pipefail
 
@@ -33,7 +33,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 PROBE="res://tools/perf_probe.gd"
 
-GODOT_BIN="${GODOT_BIN:-/mnt/Xray256/Godot_v4.7.2-stable_linux.x86_64/Godot_v4.7.2-stable_linux.x86_64}"
+GODOT_BIN="${GODOT_BIN:-/mnt/Xray256/Godot v4.8 stable/Godot v4.8 stable}"
 WARMUP="${PERF_WARMUP:-60}"
 FRAMES="${PERF_FRAMES:-300}"
 

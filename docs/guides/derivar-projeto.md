@@ -19,7 +19,7 @@ git add -A
 git commit -m "Base inicial do jogo"
 ```
 
-3. Instale o Godot **4.7.2** e confirme o gate antes de mudar qualquer coisa:
+3. Instale o Godot **4.8** e confirme o gate antes de mudar qualquer coisa:
 
 ```bash
 GODOT_BIN=/caminho/para/godot tools/validate.sh

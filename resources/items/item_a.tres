@@ -1,8 +1,8 @@
-[gd_resource type="Resource" script_class="ItemDefinition" format=3]
+[gd_resource type="Resource" script_class="ItemDefinition" format=3 uid="uid://b66lslnr5d4pv"]
 
-[ext_resource type="Script" path="res://scripts/lore/lore_entry.gd" id="1_ml8kj"]
+[ext_resource type="Script" uid="uid://de182na37k5e8" path="res://scripts/lore/lore_entry.gd" id="1_ml8kj"]
 [ext_resource type="Resource" path="res://resources/lore/lore_a.tres" id="2_djwoe"]
-[ext_resource type="Script" path="res://scripts/items/item_definition.gd" id="3_qaok1"]
+[ext_resource type="Script" uid="uid://dkoao0yuee4g8" path="res://scripts/items/item_definition.gd" id="3_qaok1"]
 
 [resource]
 script = ExtResource("3_qaok1")

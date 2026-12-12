@@ -1,6 +1,6 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene format=3 uid="uid://ca6l8bcai4pdi"]
 
-[ext_resource type="Script" path="res://scripts/ui/options_menu.gd" id="1_options"]
+[ext_resource type="Script" uid="uid://hk61v3ldwj33" path="res://scripts/ui/options_menu.gd" id="1_options"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
 bg_color = Color(0.05, 0.05, 0.06, 0.98)
@@ -14,7 +14,7 @@ corner_radius_top_right = 4
 corner_radius_bottom_right = 4
 corner_radius_bottom_left = 4
 
-[node name="OptionsMenu" type="Control"]
+[node name="OptionsMenu" type="Control" unique_id=924749687]
 process_mode = 3
 visible = false
 layout_mode = 3
@@ -25,7 +25,7 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_options")
 
-[node name="Dim" type="ColorRect" parent="."]
+[node name="Dim" type="ColorRect" parent="." unique_id=688189037]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -34,7 +34,7 @@ grow_horizontal = 2
 grow_vertical = 2
 color = Color(0, 0, 0, 0.72)
 
-[node name="Center" type="CenterContainer" parent="."]
+[node name="Center" type="CenterContainer" parent="." unique_id=658986538]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -42,83 +42,87 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="Panel" type="PanelContainer" parent="Center"]
+[node name="Panel" type="PanelContainer" parent="Center" unique_id=1835464281]
 custom_minimum_size = Vector2(760, 0)
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
 
-[node name="Margin" type="MarginContainer" parent="Center/Panel"]
+[node name="Margin" type="MarginContainer" parent="Center/Panel" unique_id=1198730767]
 layout_mode = 2
 theme_override_constants/margin_left = 32
 theme_override_constants/margin_top = 24
 theme_override_constants/margin_right = 32
 theme_override_constants/margin_bottom = 24
 
-[node name="VBox" type="VBoxContainer" parent="Center/Panel/Margin"]
+[node name="VBox" type="VBoxContainer" parent="Center/Panel/Margin" unique_id=1136116599]
 layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="Title" type="Label" parent="Center/Panel/Margin/VBox"]
+[node name="Title" type="Label" parent="Center/Panel/Margin/VBox" unique_id=1042410909]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.86, 0.82, 0.72, 1)
 theme_override_font_sizes/font_size = 30
 text = "OPTIONS_TITLE"
 horizontal_alignment = 1
 
-[node name="Hint" type="Label" parent="Center/Panel/Margin/VBox"]
+[node name="Hint" type="Label" parent="Center/Panel/Margin/VBox" unique_id=1652214813]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.6, 0.6, 0.62, 1)
 theme_override_font_sizes/font_size = 13
 text = "OPTIONS_AUTOSAVE"
 horizontal_alignment = 1
 
-[node name="Tabs" type="TabContainer" parent="Center/Panel/Margin/VBox"]
+[node name="Tabs" type="TabContainer" parent="Center/Panel/Margin/VBox" unique_id=535785621]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(696, 420)
 layout_mode = 2
 theme_override_font_sizes/font_size = 16
+current_tab = 0
 
-[node name="Audio" type="VBoxContainer" parent="Center/Panel/Margin/VBox/Tabs"]
+[node name="Audio" type="VBoxContainer" parent="Center/Panel/Margin/VBox/Tabs" unique_id=2022476960]
 layout_mode = 2
+metadata/_tab_index = 0
 
-[node name="AudioScroll" type="ScrollContainer" parent="Center/Panel/Margin/VBox/Tabs/Audio"]
+[node name="AudioScroll" type="ScrollContainer" parent="Center/Panel/Margin/VBox/Tabs/Audio" unique_id=1984683255]
 layout_mode = 2
 size_flags_vertical = 3
-horizontal_scroll_mode = 0
 follow_focus = true
+horizontal_scroll_mode = 0
 
-[node name="AudioContent" type="VBoxContainer" parent="Center/Panel/Margin/VBox/Tabs/Audio/AudioScroll"]
+[node name="AudioContent" type="VBoxContainer" parent="Center/Panel/Margin/VBox/Tabs/Audio/AudioScroll" unique_id=488781969]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 10
 
-[node name="AudioHint" type="Label" parent="Center/Panel/Margin/VBox/Tabs/Audio/AudioScroll/AudioContent"]
+[node name="AudioHint" type="Label" parent="Center/Panel/Margin/VBox/Tabs/Audio/AudioScroll/AudioContent" unique_id=1292379413]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.6, 0.6, 0.62, 1)
 theme_override_font_sizes/font_size = 13
 text = "OPTIONS_AUDIO_HINT"
 autowrap_mode = 3
 
-[node name="AudioRows" type="VBoxContainer" parent="Center/Panel/Margin/VBox/Tabs/Audio/AudioScroll/AudioContent"]
+[node name="AudioRows" type="VBoxContainer" parent="Center/Panel/Margin/VBox/Tabs/Audio/AudioScroll/AudioContent" unique_id=1267284585]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="Controles" type="VBoxContainer" parent="Center/Panel/Margin/VBox/Tabs"]
+[node name="Controles" type="VBoxContainer" parent="Center/Panel/Margin/VBox/Tabs" unique_id=292605916]
+visible = false
 layout_mode = 2
+metadata/_tab_index = 1
 
-[node name="ControlsScroll" type="ScrollContainer" parent="Center/Panel/Margin/VBox/Tabs/Controles"]
+[node name="ControlsScroll" type="ScrollContainer" parent="Center/Panel/Margin/VBox/Tabs/Controles" unique_id=68233696]
 layout_mode = 2
 size_flags_vertical = 3
-horizontal_scroll_mode = 0
 follow_focus = true
+horizontal_scroll_mode = 0
 
-[node name="ControlsContent" type="VBoxContainer" parent="Center/Panel/Margin/VBox/Tabs/Controles/ControlsScroll"]
+[node name="ControlsContent" type="VBoxContainer" parent="Center/Panel/Margin/VBox/Tabs/Controles/ControlsScroll" unique_id=1715574924]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 10
 
-[node name="ControlsHint" type="Label" parent="Center/Panel/Margin/VBox/Tabs/Controles/ControlsScroll/ControlsContent"]
+[node name="ControlsHint" type="Label" parent="Center/Panel/Margin/VBox/Tabs/Controles/ControlsScroll/ControlsContent" unique_id=119226492]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.6, 0.6, 0.62, 1)
@@ -126,19 +130,19 @@ theme_override_font_sizes/font_size = 13
 text = "OPTIONS_CONTROLS_HINT"
 autowrap_mode = 3
 
-[node name="ControlsHeader" type="HBoxContainer" parent="Center/Panel/Margin/VBox/Tabs/Controles/ControlsScroll/ControlsContent"]
+[node name="ControlsHeader" type="HBoxContainer" parent="Center/Panel/Margin/VBox/Tabs/Controles/ControlsScroll/ControlsContent" unique_id=2133514989]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="ActionHeader" type="Label" parent="Center/Panel/Margin/VBox/Tabs/Controles/ControlsScroll/ControlsContent/ControlsHeader"]
+[node name="ActionHeader" type="Label" parent="Center/Panel/Margin/VBox/Tabs/Controles/ControlsScroll/ControlsContent/ControlsHeader" unique_id=1131764451]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.6, 0.6, 0.62, 1)
 theme_override_font_sizes/font_size = 13
 text = "OPTIONS_ACTION"
 
-[node name="KeyHeader" type="Label" parent="Center/Panel/Margin/VBox/Tabs/Controles/ControlsScroll/ControlsContent/ControlsHeader"]
+[node name="KeyHeader" type="Label" parent="Center/Panel/Margin/VBox/Tabs/Controles/ControlsScroll/ControlsContent/ControlsHeader" unique_id=955468212]
 custom_minimum_size = Vector2(140, 0)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.6, 0.6, 0.62, 1)
@@ -146,7 +150,7 @@ theme_override_font_sizes/font_size = 13
 text = "OPTIONS_KEYBOARD"
 horizontal_alignment = 1
 
-[node name="PadHeader" type="Label" parent="Center/Panel/Margin/VBox/Tabs/Controles/ControlsScroll/ControlsContent/ControlsHeader"]
+[node name="PadHeader" type="Label" parent="Center/Panel/Margin/VBox/Tabs/Controles/ControlsScroll/ControlsContent/ControlsHeader" unique_id=1687349811]
 custom_minimum_size = Vector2(170, 0)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.6, 0.6, 0.62, 1)
@@ -154,56 +158,58 @@ theme_override_font_sizes/font_size = 13
 text = "OPTIONS_GAMEPAD"
 horizontal_alignment = 1
 
-[node name="ControlsRows" type="VBoxContainer" parent="Center/Panel/Margin/VBox/Tabs/Controles/ControlsScroll/ControlsContent"]
+[node name="ControlsRows" type="VBoxContainer" parent="Center/Panel/Margin/VBox/Tabs/Controles/ControlsScroll/ControlsContent" unique_id=1554967599]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="Acessibilidade" type="VBoxContainer" parent="Center/Panel/Margin/VBox/Tabs"]
+[node name="Acessibilidade" type="VBoxContainer" parent="Center/Panel/Margin/VBox/Tabs" unique_id=783585708]
+visible = false
 layout_mode = 2
+metadata/_tab_index = 2
 
-[node name="AccessibilityScroll" type="ScrollContainer" parent="Center/Panel/Margin/VBox/Tabs/Acessibilidade"]
+[node name="AccessibilityScroll" type="ScrollContainer" parent="Center/Panel/Margin/VBox/Tabs/Acessibilidade" unique_id=349262804]
 layout_mode = 2
 size_flags_vertical = 3
-horizontal_scroll_mode = 0
 follow_focus = true
+horizontal_scroll_mode = 0
 
-[node name="AccessibilityContent" type="VBoxContainer" parent="Center/Panel/Margin/VBox/Tabs/Acessibilidade/AccessibilityScroll"]
+[node name="AccessibilityContent" type="VBoxContainer" parent="Center/Panel/Margin/VBox/Tabs/Acessibilidade/AccessibilityScroll" unique_id=421788011]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 10
 
-[node name="LanguageRow" type="HBoxContainer" parent="Center/Panel/Margin/VBox/Tabs/Acessibilidade/AccessibilityScroll/AccessibilityContent"]
+[node name="LanguageRow" type="HBoxContainer" parent="Center/Panel/Margin/VBox/Tabs/Acessibilidade/AccessibilityScroll/AccessibilityContent" unique_id=690958484]
 layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="LanguageLabel" type="Label" parent="Center/Panel/Margin/VBox/Tabs/Acessibilidade/AccessibilityScroll/AccessibilityContent/LanguageRow"]
+[node name="LanguageLabel" type="Label" parent="Center/Panel/Margin/VBox/Tabs/Acessibilidade/AccessibilityScroll/AccessibilityContent/LanguageRow" unique_id=1956713583]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.6, 0.6, 0.62, 1)
 theme_override_font_sizes/font_size = 16
 text = "OPTION_LANGUAGE"
 vertical_alignment = 1
 
-[node name="LanguageOption" type="OptionButton" parent="Center/Panel/Margin/VBox/Tabs/Acessibilidade/AccessibilityScroll/AccessibilityContent/LanguageRow"]
+[node name="LanguageOption" type="OptionButton" parent="Center/Panel/Margin/VBox/Tabs/Acessibilidade/AccessibilityScroll/AccessibilityContent/LanguageRow" unique_id=1101275993]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(240, 36)
 layout_mode = 2
-theme_override_font_sizes/font_size = 16
 size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 16
 
-[node name="AccessibilityHint" type="Label" parent="Center/Panel/Margin/VBox/Tabs/Acessibilidade/AccessibilityScroll/AccessibilityContent"]
+[node name="AccessibilityHint" type="Label" parent="Center/Panel/Margin/VBox/Tabs/Acessibilidade/AccessibilityScroll/AccessibilityContent" unique_id=220449368]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.6, 0.6, 0.62, 1)
 theme_override_font_sizes/font_size = 13
 text = "OPTIONS_ACCESSIBILITY_HINT"
 autowrap_mode = 3
 
-[node name="AccessibilityRows" type="VBoxContainer" parent="Center/Panel/Margin/VBox/Tabs/Acessibilidade/AccessibilityScroll/AccessibilityContent"]
+[node name="AccessibilityRows" type="VBoxContainer" parent="Center/Panel/Margin/VBox/Tabs/Acessibilidade/AccessibilityScroll/AccessibilityContent" unique_id=249433480]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="ResetButton" type="Button" parent="Center/Panel/Margin/VBox"]
+[node name="ResetButton" type="Button" parent="Center/Panel/Margin/VBox" unique_id=1446163383]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(260, 42)
 layout_mode = 2
@@ -211,7 +217,7 @@ size_flags_horizontal = 4
 theme_override_font_sizes/font_size = 18
 text = "OPTIONS_RESET"
 
-[node name="BackButton" type="Button" parent="Center/Panel/Margin/VBox"]
+[node name="BackButton" type="Button" parent="Center/Panel/Margin/VBox" unique_id=1714997928]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(260, 42)
 layout_mode = 2

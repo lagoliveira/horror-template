@@ -2,10 +2,10 @@
 
 [ext_resource type="Script" uid="uid://jgq1j6wpjsg7" path="res://scripts/environment/sector_gate.gd" id="1_gate"]
 [ext_resource type="Script" uid="uid://bocwiky4ixxto" path="res://scripts/environment/death_trigger.gd" id="2_death"]
-[ext_resource type="PackedScene" path="res://scenes/items/pickup_item.tscn" id="3_pickup"]
+[ext_resource type="PackedScene" uid="uid://bgp8r83v6lobn" path="res://scenes/items/pickup_item.tscn" id="3_pickup"]
 [ext_resource type="Resource" path="res://resources/items/item_a.tres" id="4_item_a"]
 [ext_resource type="Resource" path="res://resources/items/item_b.tres" id="5_item_b"]
-[ext_resource type="Script" path="res://scripts/components/light/light_flicker.gd" id="6_flicker"]
+[ext_resource type="Script" uid="uid://iaphngwecdvb" path="res://scripts/components/light/light_flicker.gd" id="6_flicker"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_floor"]
 size = Vector3(24, 0.2, 24)
@@ -222,11 +222,10 @@ mesh = SubResource("BoxMesh_door")
 [node name="ExitSign" type="Label3D" parent="." unique_id=1923297457]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.2, -11.8)
 billboard = 1
-modulate = Color(0.92, 1.0, 0.86, 1)
+modulate = Color(0.92, 1, 0.86, 1)
 text = "SIGN_EXIT"
 font_size = 56
 outline_size = 14
-no_depth_test = false
 
 [node name="VoidPatch" type="MeshInstance3D" parent="." unique_id=1972427733]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0.02, -8)
@@ -264,9 +263,9 @@ interaction_prompt = "PROMPT_PICKUP_TAPE"
 [node name="GateToSector02" type="Area3D" parent="." unique_id=1445086697]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, -11.85)
 script = ExtResource("1_gate")
-metadata/highlight_mesh = NodePath("../DoorPanel")
 target_sector_id = &"sector_02"
 interaction_prompt = "PROMPT_OPEN_DOOR"
+metadata/highlight_mesh = NodePath("../DoorPanel")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="GateToSector02" unique_id=902884512]
 shape = SubResource("BoxShape3D_gate")
@@ -292,7 +291,6 @@ light_energy = 1.4
 shadow_enabled = true
 omni_range = 7.0
 script = ExtResource("6_flicker")
-enabled = true
 flicker_amount = 0.12
 flicker_speed = 6.5
 dip_strength = 0.25

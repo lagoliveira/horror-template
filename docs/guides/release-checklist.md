@@ -93,11 +93,11 @@ Jogue a build do início ao fim e confirme:
 ## 6. Export
 
 ```bash
-GODOT_TEMPLATES_TPZ=/caminho/Godot_v4.7.2-stable_export_templates.tpz \
+GODOT_TEMPLATES_TPZ=/caminho/Godot_v4.8-stable_export_templates.tpz \
   tools/export_release.sh
 ```
 
-- [ ] Templates oficiais do Godot 4.7.2 instalados (ou `.tpz` informado).
+- [ ] Templates oficiais do Godot 4.8 instalados (ou `.tpz` informado).
 - [ ] Script termina com `Export OK` e `Smoke: menu + sector_01 validados`.
 - [ ] `build/linux/HorrorTemplate.x86_64` existe e executa.
 - [ ] `liblimboai.linux.template_release.x86_64.so` está junto do executável.

@@ -1,8 +1,8 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://b3faif2l73rvj"]
 
-[ext_resource type="Script" path="res://scripts/ui/lore_reader.gd" id="1_reader"]
+[ext_resource type="Script" uid="uid://dv6k5k1l6oy7i" path="res://scripts/ui/lore_reader.gd" id="1_reader"]
 
-[node name="LoreReader" type="Control"]
+[node name="LoreReader" type="Control" unique_id=1944558016]
 visible = false
 layout_mode = 3
 anchors_preset = 15
@@ -12,7 +12,7 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_reader")
 
-[node name="Dim" type="ColorRect" parent="."]
+[node name="Dim" type="ColorRect" parent="." unique_id=302412434]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -21,7 +21,7 @@ grow_horizontal = 2
 grow_vertical = 2
 color = Color(0, 0, 0, 0.72)
 
-[node name="Panel" type="PanelContainer" parent="."]
+[node name="Panel" type="PanelContainer" parent="." unique_id=1152933404]
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
@@ -35,39 +35,37 @@ offset_bottom = 220.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="Margin" type="MarginContainer" parent="Panel"]
+[node name="Margin" type="MarginContainer" parent="Panel" unique_id=2129130168]
 layout_mode = 2
 theme_override_constants/margin_left = 32
 theme_override_constants/margin_top = 24
 theme_override_constants/margin_right = 32
 theme_override_constants/margin_bottom = 24
 
-[node name="VBox" type="VBoxContainer" parent="Panel/Margin"]
+[node name="VBox" type="VBoxContainer" parent="Panel/Margin" unique_id=589614892]
 layout_mode = 2
 theme_override_constants/separation = 16
 
-[node name="TitleLabel" type="Label" parent="Panel/Margin/VBox"]
+[node name="TitleLabel" type="Label" parent="Panel/Margin/VBox" unique_id=1187124203]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_font_sizes/font_size = 24
 text = "LORE_TITLE_PLACEHOLDER"
 
-[node name="BodyLabel" type="RichTextLabel" parent="Panel/Margin/VBox"]
+[node name="BodyLabel" type="RichTextLabel" parent="Panel/Margin/VBox" unique_id=574627307]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 3
 bbcode_enabled = true
-fit_content = false
-scroll_active = true
 
-[node name="HintLabel" type="Label" parent="Panel/Margin/VBox"]
+[node name="HintLabel" type="Label" parent="Panel/Margin/VBox" unique_id=483064891]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_font_sizes/font_size = 12
 text = "LORE_CLOSE_HINT"
 horizontal_alignment = 2
 
-[node name="NarrationPlayer" type="AudioStreamPlayer" parent="."]
+[node name="NarrationPlayer" type="AudioStreamPlayer" parent="." unique_id=1151441548]
 process_mode = 3
 volume_db = -2.0
 bus = &"UI"

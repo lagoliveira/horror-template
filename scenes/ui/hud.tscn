@@ -1,6 +1,6 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene format=3 uid="uid://btt11dpgs2h6h"]
 
-[ext_resource type="Script" path="res://scripts/ui/hud.gd" id="1_hud"]
+[ext_resource type="Script" uid="uid://cdfsmitalmi3t" path="res://scripts/ui/hud.gd" id="1_hud"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
 bg_color = Color(0.05, 0.05, 0.06, 0.9)
@@ -14,7 +14,7 @@ corner_radius_top_right = 4
 corner_radius_bottom_right = 4
 corner_radius_bottom_left = 4
 
-[node name="HUD" type="Control"]
+[node name="HUD" type="Control" unique_id=27510337]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -24,7 +24,7 @@ grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("1_hud")
 
-[node name="Crosshair" type="ColorRect" parent="."]
+[node name="Crosshair" type="ColorRect" parent="." unique_id=1623453308]
 unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 8
@@ -41,7 +41,7 @@ grow_vertical = 2
 mouse_filter = 2
 color = Color(0.92, 0.92, 0.9, 0.75)
 
-[node name="InteractionPrompt" type="Label" parent="."]
+[node name="InteractionPrompt" type="Label" parent="." unique_id=628207861]
 unique_name_in_owner = true
 visible = false
 layout_mode = 1
@@ -56,7 +56,6 @@ offset_right = 320.0
 offset_bottom = -56.0
 grow_horizontal = 2
 grow_vertical = 0
-mouse_filter = 2
 theme_override_colors/font_color = Color(0.92, 0.92, 0.9, 1)
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 4
@@ -64,11 +63,11 @@ theme_override_font_sizes/font_size = 18
 text = "HUD_INTERACT_HINT"
 horizontal_alignment = 1
 
-[node name="ToastPanel" type="PanelContainer" parent="."]
+[node name="ToastPanel" type="PanelContainer" parent="." unique_id=1240376111]
 unique_name_in_owner = true
 visible = false
 layout_mode = 1
-anchors_preset = 10
+anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
 offset_left = -240.0
@@ -79,7 +78,7 @@ grow_horizontal = 2
 mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
 
-[node name="Margin" type="MarginContainer" parent="ToastPanel"]
+[node name="Margin" type="MarginContainer" parent="ToastPanel" unique_id=2072986175]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/margin_left = 16
@@ -87,19 +86,17 @@ theme_override_constants/margin_top = 8
 theme_override_constants/margin_right = 16
 theme_override_constants/margin_bottom = 8
 
-[node name="ToastLabel" type="Label" parent="ToastPanel/Margin"]
+[node name="ToastLabel" type="Label" parent="ToastPanel/Margin" unique_id=2007259137]
 unique_name_in_owner = true
 layout_mode = 2
-mouse_filter = 2
 theme_override_font_sizes/font_size = 15
 text = "HUD_ITEM_COLLECTED_LABEL"
 horizontal_alignment = 1
 
-[node name="StatusPanel" type="PanelContainer" parent="."]
+[node name="StatusPanel" type="PanelContainer" parent="." unique_id=1856562573]
 unique_name_in_owner = true
 visible = false
 layout_mode = 1
-anchors_preset = 0
 offset_left = 24.0
 offset_top = 24.0
 offset_right = 344.0
@@ -107,7 +104,7 @@ offset_bottom = 208.0
 mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
 
-[node name="Margin" type="MarginContainer" parent="StatusPanel"]
+[node name="Margin" type="MarginContainer" parent="StatusPanel" unique_id=1218674714]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/margin_left = 16
@@ -115,47 +112,42 @@ theme_override_constants/margin_top = 12
 theme_override_constants/margin_right = 16
 theme_override_constants/margin_bottom = 12
 
-[node name="VBox" type="VBoxContainer" parent="StatusPanel/Margin"]
+[node name="VBox" type="VBoxContainer" parent="StatusPanel/Margin" unique_id=1923202087]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 6
 
-[node name="Title" type="Label" parent="StatusPanel/Margin/VBox"]
+[node name="Title" type="Label" parent="StatusPanel/Margin/VBox" unique_id=1188670609]
 layout_mode = 2
-mouse_filter = 2
 theme_override_colors/font_color = Color(0.86, 0.82, 0.72, 1)
 theme_override_font_sizes/font_size = 18
 text = "HUD_STATUS_TITLE"
 
-[node name="ItemsLabel" type="Label" parent="StatusPanel/Margin/VBox"]
+[node name="ItemsLabel" type="Label" parent="StatusPanel/Margin/VBox" unique_id=1675505661]
 unique_name_in_owner = true
 layout_mode = 2
-mouse_filter = 2
 theme_override_font_sizes/font_size = 14
 text = "HUD_ITEMS_EMPTY"
 
-[node name="LoreLabel" type="Label" parent="StatusPanel/Margin/VBox"]
+[node name="LoreLabel" type="Label" parent="StatusPanel/Margin/VBox" unique_id=2107140195]
 unique_name_in_owner = true
 layout_mode = 2
-mouse_filter = 2
 theme_override_font_sizes/font_size = 14
 text = "HUD_LORE_EMPTY"
 
-[node name="SectorLabel" type="Label" parent="StatusPanel/Margin/VBox"]
+[node name="SectorLabel" type="Label" parent="StatusPanel/Margin/VBox" unique_id=1420673059]
 unique_name_in_owner = true
 layout_mode = 2
-mouse_filter = 2
 theme_override_font_sizes/font_size = 14
 text = "HUD_SECTOR_EMPTY"
 
-[node name="Hint" type="Label" parent="StatusPanel/Margin/VBox"]
+[node name="Hint" type="Label" parent="StatusPanel/Margin/VBox" unique_id=1379192385]
 layout_mode = 2
-mouse_filter = 2
 theme_override_colors/font_color = Color(0.45, 0.45, 0.47, 1)
 theme_override_font_sizes/font_size = 11
 text = "HUD_STATUS_CLOSE"
 
-[node name="ControlsHint" type="Label" parent="."]
+[node name="ControlsHint" type="Label" parent="." unique_id=1031133450]
 unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 3
@@ -169,13 +161,12 @@ offset_right = -24.0
 offset_bottom = -16.0
 grow_horizontal = 0
 grow_vertical = 0
-mouse_filter = 2
 theme_override_colors/font_color = Color(0.5, 0.5, 0.52, 0.8)
 theme_override_font_sizes/font_size = 12
 text = "HUD_CONTROLS_HINT"
 horizontal_alignment = 2
 
-[node name="ToastTimer" type="Timer" parent="."]
+[node name="ToastTimer" type="Timer" parent="." unique_id=1204061186]
 unique_name_in_owner = true
 wait_time = 2.5
 one_shot = true
