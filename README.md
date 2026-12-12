@@ -221,6 +221,7 @@ Cada ADR registra uma decisão estrutural, as alternativas consideradas e as con
 | [0008](docs/architecture/adr-0008-preferencias-e-opcoes.md) | Preferências do jogador, painel de opções e acessibilidade base | Aceito | 2026-12-09 |
 | [0009](docs/architecture/adr-0009-arquitetura-de-localizacao.md) | Arquitetura de localização (CSV, locales e fallback) | Aceito | 2026-12-11 |
 | [0010](docs/architecture/adr-0010-atualizacao-godot-4-8.md) | Atualização da engine para Godot 4.8 | Aceito | 2026-12-12 |
+| [0011](docs/architecture/adr-0011-momento-assinatura.md) | Momento assinatura e espera do ending automático | Aceito | 2026-12-12 |
 
 ### Resumo das decisões
 
@@ -278,7 +279,7 @@ O projeto inclui um percurso mínimo que prova o loop completo sem arte final:
 
 | Elemento | Onde | Função |
 |---|---|---|
-| `sector_01.tscn` | `scenes/levels/` | Sala fechada (paredes, teto, pilares e iluminação) com os dois itens, o `SectorGate` para o setor 02 e um `DeathTrigger` no vão do piso. |
+| `sector_01.tscn` | `scenes/levels/` | Sala fechada (paredes, teto, pilares e iluminação) com os dois itens, o `SectorGate` para o setor 02, um `DeathTrigger` no vão do piso e o `SignatureMoment` da passagem. |
 | `sector_02.tscn` | `scenes/levels/` | Sala de saída com `EndingTrigger` alternativo (`ending_escape`) e gate de volta ao setor 01. |
 | `item_a.tres` / `item_b.tres` | `resources/items/` | “Cartão de Acesso” e “Fita Cassete”; cada um registra uma `LoreEntry`. |
 | `lore_a.tres` / `lore_b.tres` | `resources/lore/` | `lore_b` exige `lore_a` e declara `ending_id = &"ending_truth"`. |
@@ -287,10 +288,11 @@ O projeto inclui um percurso mínimo que prova o loop completo sem arte final:
 Cadeia de progressão:
 
 1. Coletar o item A desbloqueia `lore_a` e pausa o jogo no leitor.
-2. Coletar o item B desbloqueia `lore_b`; como `lore_b` exige `lore_a` e declara `ending_truth`, o ending automático é disparado ao fechar o leitor (ADR-0006).
-3. O `EndingTrigger` do setor 02 demonstra a rota explícita de ending (`ending_escape`, ADR-0004).
-4. O `DeathTrigger` do setor 01 demonstra o game over narrativo.
-5. Os gates demonstram troca de setor com reposicionamento do Player, sem recriar a cena de jogo.
+2. Coletar o item B desbloqueia `lore_b`; como `lore_b` exige `lore_a` e declara `ending_truth`, o ending fica pendente (ADR-0006).
+3. Ao fechar o leitor, o `SignatureMoment` abre o painel da passagem, apaga a luz fria, corta a ambiência e toca um som distante; o jogo permanece em `RUNNING` por `ending_hold_seconds` (2,4 s) para que a reação seja percebida antes do ending automático (ADR-0011).
+4. O `EndingTrigger` do setor 02 demonstra a rota explícita de ending (`ending_escape`, ADR-0004). O gate continua interativo durante todo o percurso.
+5. O `DeathTrigger` do setor 01 demonstra o game over narrativo.
+6. Os gates demonstram troca de setor com reposicionamento do Player, sem recriar a cena de jogo.
 
 O percurso é coberto por `tests/content_smoke.gd`; a duração de 5–10 min depende da exploração e do conteúdo narrativo que o jogo derivado adicionar.
 

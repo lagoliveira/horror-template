@@ -1,0 +1,139 @@
+# ADR-0011: Momento assinatura e espera do ending
+
+## Status
+Aceito
+
+## Date
+2026-12-12
+
+## Context
+
+### Problem Statement
+
+O brief de referência define o **momento assinatura**: ao coletar o segundo item,
+a ambiência muda, a luz do corredor falha e a passagem se abre com um som
+distante, sem popup de objetivo. A demo não implementava essa reação.
+
+A implementação esbarra em um conflito de fluxo: o `lore_b` declara
+`ending_id = &"ending_truth"` e o `GameManager` dispara o ending assim que o
+leitor de lore fecha (ADR-0006). Se o momento rodasse apenas na coleta, ele
+aconteceria atrás do leitor e a tela de ending cobriria a cena logo depois — o
+jogador nunca veria a porta abrir.
+
+Travar o `SectorGate` até o segundo item também não serve: o setor 02 e o
+`EndingTrigger` de `ending_escape` deixariam de ser alcançáveis no fluxo normal.
+
+### Constraints
+
+- Godot 4.8; `tools/validate.sh` sem `ERROR`/`WARNING`.
+- Gate continua interativo; setor 02 e `ending_escape` preservados.
+- Sem combate, sem popup de objetivo, sem susto isolado (anti-pilares).
+- Sem novo estado global, sem acoplar `SignatureMoment` a `LevelManager`.
+- Orçamento de 60 FPS @1080p e export Linux inalterados.
+- Custo de áudio e de animação restrito a um setor por vez.
+
+### Requirements
+
+- Reação única por sessão, reaplicada sem áudio ao recarregar o setor.
+- Porta, luz, ambiência e som distante sincronizados.
+- Ending automático visível depois da reação; endings explícitos não esperam.
+- Comportamento determinístico no gate headless.
+
+## Decision
+
+### 1. Nó de conteúdo, sem bloquear o gate
+
+`scripts/environment/signature_moment.gd` (`SignatureMoment`) é um nó de cena
+configurado por exports. Ele escuta `EventBus.item_collected`, compara
+`ItemManager.get_collected_item_count()` com `required_item_count` e, na primeira
+vez que a condição é cumprida:
+
+- desliza o `DoorPanel` por `door_open_offset` em `door_open_seconds`;
+- pisca e apaga a `LightCold` (desligando o `LightFlicker`, se houver);
+- pede a troca de ambiência (vazio desliga a camada);
+- toca um `AudioStreamPlayer3D` posicionado na passagem.
+
+O `SectorGate` não é alterado: continua interativo e independente da contagem de
+itens. Assim, o setor 02 e o `ending_escape` permanecem alcançáveis, e a
+passagem aberta é uma leitura visual do estado do mundo, não uma trava.
+
+### 2. Início na retomada, não durante a pausa
+
+A coleta do segundo item também abre o leitor de lore e pausa a árvore no mesmo
+frame. Por isso o `SignatureMoment`:
+
+- arma a reação na coleta e adia a checagem com `call_deferred`;
+- inicia a animação só quando `GameManager.get_state() == &"RUNNING"`,
+  escutando `EventBus.game_state_changed`.
+
+Se a coleta ocorrer sem leitor de lore (`auto_open_on_unlock = false`), a reação
+começa no frame seguinte, sem pausa. Se o jogador voltar ao setor com a condição
+já cumprida, o estado final (porta aberta, luz apagada) é reaplicado sem animação
+nem áudio.
+
+Como a árvore fica pausada durante a leitura, tanto o tween da porta quanto o da
+luz usam `TWEEN_PAUSE_PROCESS` e o nó usa `PROCESS_MODE_ALWAYS`.
+
+### 3. Espera do ending no GameManager
+
+`GameManager.hold_next_ending(seconds)` registra a espera máxima pedida por uma
+reação ambiental. O ending automático passa por `_request_ending()`:
+
+- sem espera, dispara na hora (comportamento anterior);
+- com espera, agenda `_trigger_ending_after()` e só então chama
+  `trigger_ending()`;
+- endings explícitos (`EndingTrigger`) continuam imediatos.
+
+A espera é consumida uma única vez e zerada em `start_new_game()`,
+`enter_menu_state()`, `trigger_game_over()` e `trigger_ending()`. Se o jogador
+pausar durante a espera, o ending volta a ficar pendente e é disparado no próximo
+`resume_game()`. O `SignatureMoment` usa `ending_hold_seconds = 2.4`, acima dos
+1,4 s da falha de luz, para que a reação seja percebida antes do desfecho.
+
+### 4. Ambiência pelo EventBus
+
+`EventBus.ambience_requested(ambience_id)` é uma intenção nova, consumida pelo
+`SoundManager` com `set_ambience()`. ID vazio faz fade-out da camada, o que
+transforma o corte de ambiência em parte da reação sem criar um caminho paralelo
+de áudio. A conexão existente via `sector_changed` continua valendo para trocas
+de setor.
+
+## Consequences
+
+### Positive
+
+- O momento assinatura fica visível, com ordem clara: coleta → leitura → reação
+  → ending.
+- O gate e os dois endings continuam demonstráveis no mesmo percurso.
+- Nenhum estado global novo: a espera é um campo interno do `GameManager`.
+- A reação é opcional por cena; setores sem `SignatureMoment` não mudam.
+- `content_smoke.gd` cobre porta aberta, luz apagada, espera e ending.
+
+### Negative
+
+- O ending automático atrasa ~2,4 s; testes que o aguardavam no frame seguinte
+  precisam esperar a reação.
+- Um segundo ending automático durante a espera é ignorado se já houver um
+  pendente (comportamento já existente para múltiplos lore no mesmo frame).
+- O jogador pode continuar atravessando o gate antes de coletar o segundo item;
+  a passagem aberta é feedback, não progressão bloqueante.
+
+### Neutral
+
+- `SignatureMoment` é conteúdo de demo, não contrato do template; quem deriva
+  pode remover o nó ou trocar os exports.
+- O `SoundManager` não decide quando a ambiência muda; apenas executa a
+  intenção publicada.
+
+## Alternatives Considered
+
+1. **Travar o gate até o segundo item.** Rejeitado: torna o setor 02 e o
+   `ending_escape` inalcançáveis no fluxo normal, porque o ending automático
+   aparece antes da travessia.
+2. **Mover o ending automático para o setor 02.** Rejeitado: mudaria o contrato
+   de conteúdo do ADR-0006 e o gatilho explícito já existente no setor 02.
+3. **Deixar a reação atrás do leitor de lore, sem espera.** Rejeitado: a
+   mudança de porta/luz não seria percebida e o momento assinatura ficaria só
+   como estado de fundo.
+4. **Popup ou texto de objetivo anunciando a mudança.** Rejeitado pelo brief:
+   a reação deve ser lida no ambiente, sem UI.

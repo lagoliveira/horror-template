@@ -267,7 +267,7 @@ func _test_content_flow() -> void:
 	_check(_get_player() != null, "Player existe no composition root")
 
 	# Fila de lore: dois unlocks no mesmo frame mantêm o leitor aberto uma vez.
-	_setup_queue_item()
+	_setup_lore_queue()
 	await _wait_frames(2)
 
 	_check(_get_state() == &"PAUSED", "fila de lore pausa o jogo")
@@ -305,7 +305,9 @@ func _test_content_flow() -> void:
 	_check(_close_lore_reader(), "fecha o leitor de lore B")
 	await _wait_frames(2)
 
-	_check(_get_state() == &"ENDING", "A+B dispara o ending ao retomar")
+	_check(_get_state() == &"RUNNING", "momento assinatura segura o ending")
+	await create_timer(2.6).timeout
+	_check(_get_state() == &"ENDING", "A+B dispara o ending após a reação")
 	_check(_ending_id == &"ending_truth", "ending automático é ending_truth")
 	_check(_ending_screen_visible(), "EndingScreen visível")
 
@@ -426,8 +428,8 @@ func _test_sector_and_triggers() -> void:
 	_check(_get_state() == &"MENU", "runner encerra no MENU")
 
 
-## Cria um item com dois lore no mesmo frame para exercitar a fila do LoreReader.
-func _setup_queue_item() -> void:
+## Desbloqueia dois lore no mesmo frame para exercitar a fila do LoreReader.
+func _setup_lore_queue() -> void:
 	var lore_a := LoreEntry.new()
 	lore_a.id = &"runner_queue_a"
 	lore_a.title = "Fila A"
@@ -439,14 +441,12 @@ func _setup_queue_item() -> void:
 	lore_b.body = "B"
 	lore_b.required_lore_ids.append(&"runner_queue_a")
 
-	var item := ItemDefinition.new()
-	item.id = &"runner_queue_item"
-	item.display_name = "Item da fila"
-	item.lore_entries.append(lore_a)
-	item.lore_entries.append(lore_b)
-
-	_item_manager.call("register_item", item)
-	_item_manager.call("collect", &"runner_queue_item")
+	# Desbloqueia lore diretamente: a fila do leitor não depende de um item
+	# extra, que contaminaria a contagem usada pelo momento assinatura.
+	_item_manager.call("register_lore", lore_a)
+	_item_manager.call("register_lore", lore_b)
+	_item_manager.call("unlock_lore", &"runner_queue_a")
+	_item_manager.call("unlock_lore", &"runner_queue_b")
 
 
 ## Aguarda o LevelManager concluir a carga do setor esperado.

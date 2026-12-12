@@ -135,6 +135,7 @@ func _create_player(node_name: StringName, bus: StringName) -> AudioStreamPlayer
 func _connect_events() -> void:
 	EventBus.game_state_changed.connect(_on_game_state_changed)
 	EventBus.music_context_changed.connect(set_music_context)
+	EventBus.ambience_requested.connect(set_ambience)
 	EventBus.ui_sound_requested.connect(play_ui)
 	EventBus.interaction_focus_changed.connect(_on_interaction_focus_changed)
 	EventBus.item_collected.connect(_on_item_collected)

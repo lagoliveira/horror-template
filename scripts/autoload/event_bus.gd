@@ -36,5 +36,7 @@ signal status_requested()
 signal ui_sound_requested(sound_id: StringName)
 ## Pedido de troca de contexto musical. Consumido pelo SoundManager.
 signal music_context_changed(context: StringName)
+## Pedido de troca da camada de ambiência. Consumido pelo SoundManager.
+signal ambience_requested(ambience_id: StringName)
 ## Emitido pelo LevelManager após carregar um setor e reposicionar o Player.
 signal sector_changed(sector_id: StringName)

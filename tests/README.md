@@ -82,6 +82,10 @@ godot --headless --path . --script res://tests/localization_smoke.gd
 godot --headless --path . --script res://tests/accessibility_smoke.gd
 ```
 
+`content_smoke.gd` também valida o momento assinatura: após fechar o leitor de
+`lore_b`, o jogo permanece em `RUNNING`, o painel da passagem abre, a luz do
+corredor apaga e só então o ending automático é emitido (ADR-0011).
+
 ## Localização
 
 `tests/localization_smoke.gd` valida o S1-11:

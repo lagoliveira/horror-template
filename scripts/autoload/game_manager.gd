@@ -8,7 +8,9 @@ extends Node
 ##
 ## Pausa: o motivo (menu ou lore) é registrado para que a UI saiba qual
 ## sobreposição mostrar. Endings avaliados durante uma pausa ficam pendentes e
-## são disparados quando o jogo retoma, evitando perder a progressão.
+## são disparados quando o jogo retoma, evitando perder a progressão. Uma reação
+## ambiental pode pedir uma espera antes do ending automático (hold_next_ending)
+## para que a mudança no mundo seja percebida; endings explícitos não esperam.
 ## Toda mudança de estado é comunicada via EventBus.game_state_changed.
 
 
@@ -29,6 +31,9 @@ const MENU_SCENE: String = "res://scenes/ui/main_menu.tscn"
 var _state: StringName = STATE_BOOT
 var _pause_reason: StringName = &""
 var _pending_ending_id: StringName = &""
+## Espera solicitada por uma reação ambiental antes de exibir o ending pendente.
+## Ver SignatureMoment: a passagem abre e a luz falha antes do desfecho.
+var _ending_hold_seconds: float = 0.0
 
 
 func _ready() -> void:
@@ -60,6 +65,7 @@ func start_new_game() -> void:
 	ItemManager.reset_session()
 	_pending_ending_id = &""
 	_pause_reason = &""
+	_ending_hold_seconds = 0.0
 	get_tree().paused = false
 	_set_state(STATE_RUNNING)
 
@@ -79,6 +85,7 @@ func enter_menu_state() -> void:
 	get_tree().paused = false
 	_pending_ending_id = &""
 	_pause_reason = &""
+	_ending_hold_seconds = 0.0
 	_set_state(STATE_MENU)
 
 
@@ -132,7 +139,41 @@ func resume_game() -> void:
 	if not _pending_ending_id.is_empty():
 		var ending_id: StringName = _pending_ending_id
 		_pending_ending_id = &""
+		_request_ending(ending_id)
+
+
+## Pede que o próximo ending automático aguarde uma reação ambiental (por
+## exemplo, a passagem que se abre no segundo item). A espera é consumida na
+## primeira avaliação pendente e não bloqueia endings explícitos por gatilho.
+func hold_next_ending(seconds: float) -> void:
+	_ending_hold_seconds = maxf(_ending_hold_seconds, maxf(0.0, seconds))
+
+
+## Dispara ou agenda um ending automático, respeitando a espera solicitada.
+func _request_ending(ending_id: StringName) -> void:
+	if ending_id.is_empty():
+		return
+
+	if _ending_hold_seconds <= 0.0:
 		trigger_ending(ending_id)
+		return
+
+	var hold_seconds: float = _ending_hold_seconds
+	_ending_hold_seconds = 0.0
+	_trigger_ending_after(hold_seconds, ending_id)
+
+
+## Aguarda a reação terminar antes de exibir o ending. Se o jogador pausar
+## durante a espera, o ending volta a ficar pendente para o próximo resume.
+func _trigger_ending_after(seconds: float, ending_id: StringName) -> void:
+	await get_tree().create_timer(seconds).timeout
+
+	if _state == STATE_RUNNING:
+		trigger_ending(ending_id)
+		return
+
+	if _state == STATE_PAUSED and _pending_ending_id.is_empty():
+		_pending_ending_id = ending_id
 
 
 ## Única entrada de game over (ADR-0004). Só é válido em RUNNING; a guarda de
@@ -144,6 +185,7 @@ func trigger_game_over(cause: StringName) -> void:
 
 	_pending_ending_id = &""
 	_pause_reason = &""
+	_ending_hold_seconds = 0.0
 	get_tree().paused = false
 	_set_state(STATE_GAME_OVER)
 
@@ -162,6 +204,7 @@ func trigger_ending(ending_id: StringName) -> void:
 
 	_pending_ending_id = &""
 	_pause_reason = &""
+	_ending_hold_seconds = 0.0
 	get_tree().paused = false
 	_set_state(STATE_ENDING)
 
@@ -199,7 +242,7 @@ func _on_lore_unlocked(_lore_id: StringName) -> void:
 	var ending_id: StringName = ready_endings[0]
 
 	if _state == STATE_RUNNING:
-		trigger_ending(ending_id)
+		_request_ending(ending_id)
 	elif _state == STATE_PAUSED and _pending_ending_id.is_empty():
 		_pending_ending_id = ending_id
 

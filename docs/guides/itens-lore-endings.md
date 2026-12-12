@@ -176,14 +176,47 @@ item_b → lore_b (required_lore_ids = [lore_a], ending_id = ending_truth)
    `lore_b` fica completa e `ending_truth` é liberado.
 3. Se o jogo estiver em `RUNNING`, o ending dispara imediatamente. Se o
    `LoreReader` tiver pausado para mostrar `lore_b`, o ending fica pendente e
-   dispara em `resume_game()`, depois que o leitor fecha.
+   dispara em `resume_game()`, depois que o leitor fecha. Uma reação ambiental
+   pode pedir uma espera antes do desfecho com
+   `GameManager.hold_next_ending()` (ver seção 8).
 
 Para exigir uma ordem de leitura, basta encadear `required_lore_ids`. Para
 liberar o mesmo ending por caminhos alternativos, use o mesmo `ending_id` em
 mais de uma entrada — mas mantenha apenas uma cadeia ativa por vez para evitar
 disputa de ordem.
 
-## 8. Testes
+## 8. Momento assinatura (opcional)
+
+`scripts/environment/signature_moment.gd` é o exemplo de reação ambiental da
+demo: ao cumprir `required_item_count` (2 itens), ele abre visualmente o painel
+da passagem, apaga a luz do corredor, pede a troca de ambiência e toca um som
+distante. A cena `sector_01.tscn` configura o nó; o `SectorGate` **não** é
+travado.
+
+```gdscript
+[node name="SignatureMoment" type="Node" parent="."]
+script = ExtResource("7_signature")
+door_panel_path = NodePath("../DoorPanel")
+light_path = NodePath("../LightCold")
+distant_player_path = NodePath("../SignatureDistant")
+```
+
+- `door_open_seconds` e `light_failure_seconds` controlam a animação.
+- `ending_hold_seconds` (2,4 s na demo) mantém o jogo em `RUNNING` antes do
+  ending automático, para que a reação seja percebida. A espera é consumida uma
+  vez e não afeta endings explícitos por `EndingTrigger`.
+- `ambience_id` vazio faz fade-out da ambiência; um ID existente troca a camada
+  pelo `SoundManager`.
+- Em headless o áudio posicional não toca; o resto da reação continua
+  determinístico.
+- Se o setor recarregar com a condição já cumprida, o estado final é reaplicado
+  sem repetir animação ou áudio.
+
+O nó é conteúdo de demonstração, não contrato do template: quem deriva pode
+removê-lo, trocar os exports ou criar outra reação usando os mesmos sinais
+(`item_collected`, `game_state_changed` e `ambience_requested`).
+
+## 9. Testes
 
 ```bash
 tools/validate.sh

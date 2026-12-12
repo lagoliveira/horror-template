@@ -48,6 +48,17 @@ func _run() -> void:
 	_check(_has_pickup(&"item_b"), "pickup de item_b existe")
 	_check(_find_script_node("sector_gate.gd") != null, "sector 01 tem SectorGate")
 	_check(_find_script_node("death_trigger.gd") != null, "sector 01 tem DeathTrigger")
+	_check(_find_script_node("signature_moment.gd") != null, "sector 01 tem SignatureMoment")
+
+	var door_panel := current_scene.get_node_or_null(
+		"LevelContainer/Sector01/DoorPanel"
+	) as Node3D
+	var light_cold := current_scene.get_node_or_null(
+		"LevelContainer/Sector01/LightCold"
+	) as Light3D
+	_check(door_panel != null, "painel da passagem disponível")
+	_check(light_cold != null, "luz do corredor disponível")
+	var door_start := door_panel.position if door_panel != null else Vector3.ZERO
 
 	var pickup_a := _find_pickup(&"item_a")
 	_check(pickup_a != null, "pickup de item_a acessível")
@@ -79,7 +90,17 @@ func _run() -> void:
 	await process_frame
 	await process_frame
 
-	_check(_get_state() == &"ENDING", "A+B dispara o ending ao retomar")
+	_check(_get_state() == &"RUNNING", "momento assinatura segura o ending")
+	await create_timer(1.6).timeout
+	_check(_get_state() == &"RUNNING", "reação roda antes do ending")
+	_check(
+		door_panel != null and door_panel.position.distance_to(door_start) > 0.5,
+		"painel da passagem abriu"
+	)
+	_check(light_cold != null and light_cold.light_energy <= 0.05, "luz do corredor falhou")
+
+	await create_timer(1.2).timeout
+	_check(_get_state() == &"ENDING", "A+B dispara o ending após a reação")
 	_check(_ending_id == &"ending_truth", "ending automático é ending_truth")
 	_check(_ending_screen_visible(), "EndingScreen visível")
 
