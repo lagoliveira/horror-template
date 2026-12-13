@@ -2,7 +2,7 @@
 
 > **Data:** 2026-12-13
 > **Responsável:** Áudio (execução no agente principal)
-> **Build/commit de referência:** `1709434` + correção do listener 3D desta sessão
+> **Build/commit de referência:** `6cce34d` (correção do listener 3D incluída)
 > **Escopo:** medir o mix real do motor no ponto em que o jogador fecha o lore do
 > item B, conferir as duas batidas do P1, a atenuação da porta, o corte de
 > ambiência, o duck de música e a espacialização. **Não substitui** a escuta

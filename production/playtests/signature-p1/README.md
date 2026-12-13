@@ -3,8 +3,8 @@
 > **Status:** kit pronto para sessão; nenhum dado humano coletado ainda.
 > **Data:** 2026-12-13
 > **Dono:** QA Lead + Áudio
-> **Build de referência:** commit desta sessão (correção do listener 3D) ou o
-> binário exportado por `tools/export_release.sh`.
+> **Build de referência:** `6cce34d` ou o binário exportado por
+> `tools/export_release.sh`.
 > **Objetivo:** validar com 5–8 jogadores que o momento assinatura é percebido
 > **de costas**, que o jogador **vira antes do ending** e que entende **por que**
 > o ending apareceu — sem popup de objetivo e sem jumpscare.

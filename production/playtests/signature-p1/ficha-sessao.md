@@ -123,6 +123,8 @@ Compreensão: ( ) 0 não sabe  ( ) 1 parcial  ( ) 2 cadeia completa
    
    ```
 
+Compreensão: ( ) 0 não sabe  ( ) 1 parcial  ( ) 2 cadeia completa
+
 | Escala (1–5) | 1 | 2 | 3 | 4 | 5 |
 |---|---|---|---|---|---|
 | Susto/jumpscare | ( ) | ( ) | ( ) | ( ) | ( ) |
@@ -158,6 +160,8 @@ Compreensão: ( ) 0 não sabe  ( ) 1 parcial  ( ) 2 cadeia completa
    ```
    
    ```
+
+Compreensão: ( ) 0 não sabe  ( ) 1 parcial  ( ) 2 cadeia completa
 
 | Escala (1–5) | 1 | 2 | 3 | 4 | 5 |
 |---|---|---|---|---|---|
