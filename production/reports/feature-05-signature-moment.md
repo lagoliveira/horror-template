@@ -34,10 +34,14 @@ explícitos por `EndingTrigger` não esperam.
 | `scenes/levels/sector_01.tscn` | `SignatureMoment`, `SignatureDistant` (AudioStreamPlayer3D) e `ending_hold_seconds` padrão. |
 | `tests/content_smoke.gd` | Verifica painel aberto, luz apagada, pressão, segunda batida, duck, ausência de `ui_resume`, estado `RUNNING` durante a reação e ending após a espera. |
 | `scenes/levels/sector_01.tscn` (P1) | `SignaturePressure`, `SignatureSecondBeat`, `SignatureSecondPulse` e novos exports. |
+| `scenes/main/game.tscn` (escuta) | `AudioListener3D` fixo removido; a câmera do Player é o listener 3D. |
 | `scripts/autoload/sound_manager.gd` (P1) | `duck_music()`, corte de 0,2 s para ambiência vazia e supressão do `ui_resume` em retomada de lore. |
+| `tests/audio_smoke.gd` (escuta) | Regressão: `game.tscn` sem `AudioListener3D` fixo e câmera do Player `current`. |
 | `tools/generate_signature_audio.py` (**novo**) | Placeholders CC0 de pressão, segunda batida e pulso. |
 | `docs/guides/direcao-audio-graybox.md` (**novo**) | Direção de áudio do graybox e estado do P0/P1. |
 | `docs/architecture/adr-0011-momento-assinatura.md` (**novo**) | Decisão, alternativas e consequências. |
+| `production/reports/listening-signature-p1.md` (**novo**) | Escuta técnica do P1 e achados de espacialização. |
+| `production/playtests/signature-p1/` (**novo**) | Kit do playtest perceptivo com 5–8 jogadores. |
 | `docs/guides/itens-lore-endings.md` | Seção 8 com reuso do momento assinatura. |
 | `README.md`, `tests/README.md`, sprint | Conteúdo de demonstração, cobertura e S1-21. |
 
@@ -75,9 +79,18 @@ explícitos por `EndingTrigger` não esperam.
   `painel da passagem abriu`, `luz do corredor falhou`,
   `pressão disparou no beat`, `segunda batida disparou`,
   `música ducked durante o beat` e `A+B dispara o ending após a reação`.
-- `tests/audio_smoke.gd`: `OK`, incluindo o duck de música e o retorno ao
-  volume original.
+- `tests/audio_smoke.gd`: `OK`, incluindo o duck de música, o retorno ao
+  volume original e a regressão do listener 3D (câmera do Player `current`, sem
+  `AudioListener3D` fixo).
 - `tools/export_release.sh`: **Export OK**, com smoke de menu + `sector_01`.
+- Escuta técnica do P1 (`production/reports/listening-signature-p1.md`):
+  captura do Master real com pico em −14,8 dBFS (14,8 dB de headroom, sem
+  limitador), bed em ~−31,5 dBFS RMS, duas batidas distintas e diferença L/R da
+  porta de 0,8 dB isolada. O listener 3D fixo foi encontrado e corrigido; a
+  pressão é quase toda sub (16 dB de diferença para o médio) e pode sumir em
+  notebook/TV.
+- Kit do playtest perceptivo em `production/playtests/signature-p1/`: protocolo,
+  roteiro literal, ficha imprimível e planilha para 5–8 jogadores.
 - `tools/perf_check.sh --headless`: **14/14** dentro do orçamento.
 - `tools/perf_check.sh --windowed`: **23/23** dentro do orçamento; p95 de
   **0,937 ms** no setor 01 e **1,313 ms** no setor 02, 21 draw calls no setor
@@ -95,6 +108,9 @@ explícitos por `EndingTrigger` não esperam.
 - Nenhuma para o escopo da demo.
 - A validação perceptiva do P1 (4/5 percebem de costas antes de 1,5 s; 4/5
   viram antes do ending) ainda precisa de playtest com 5–8 jogadores e escuta
-  dos novos placeholders.
+  dos novos placeholders. O kit está em `production/playtests/signature-p1/`.
+- A escuta técnica recomenda testar a pressão em alto-falante de notebook/TV,
+  decidir se a primeira batida precisa de transiente e se `panning_strength`
+  0,5 é suficiente; nada disso deve mudar antes da sessão humana.
 - Se o jogo derivado trocar o `lore_b` ou o `ending_truth`, ajustar
   `required_item_count` e `ending_hold_seconds` ao novo ritmo.

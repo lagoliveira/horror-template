@@ -13,6 +13,16 @@
 
 ---
 
+> **Follow-up (2026-12-13):** este playtest foi feito antes do P1 e antes da
+> escuta técnica. O P1 adicionou pressão não posicional, segunda batida, corte de
+> 0,2 s, duck e supressão do `ui_resume`. A escuta técnica encontrou e corrigiu
+> um `AudioListener3D` fixo que prendia todo som 3D à origem; as conclusões
+> deste relatório sobre “direção” do som devem ser relidas com
+> `production/reports/listening-signature-p1.md`. O roteiro humano atualizado
+> está em `production/playtests/signature-p1/`.
+
+---
+
 ## 1. Objetivo
 
 Validar, com evidência reproduzível, que o jogador percebe que **sua exploração

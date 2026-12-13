@@ -45,13 +45,13 @@ Game (Node) [game.gd]
 ├── LevelContainer (Node3D)
 ├── PlayerSpawn (Node3D)
 ├── Player (instância de scenes/player/player.tscn)
-├── UILayer (CanvasLayer)
-└── AudioListener (AudioListener3D)
+└── UILayer (CanvasLayer)
 ```
 
 - `Game`/`LevelManager` é o composition root da cena.
 - `GameManager` (autoload) orquestra estado global e transições; `LevelManager` cuida do carregamento de setores.
 - `Player` é instanciado uma vez e reposicionado nos spawn points; não é recriado a cada setor.
+- O listener 3D é a `Camera3D` do Player (`current = true`). Não há `AudioListener3D` fixo na cena: um listener na origem prenderia todo som posicional ao mapa e impediria o panning de seguir a câmera.
 
 ### 2. Setores
 
@@ -139,7 +139,7 @@ Game (game.tscn)
   │     └── reposiciona Player
   ├── Player (persistente)
   ├── UILayer (HUD, fade, leitor, morte, ending)
-  └── WorldEnvironment/AudioListener
+  └── WorldEnvironment
 ```
 
 ### Key Interfaces

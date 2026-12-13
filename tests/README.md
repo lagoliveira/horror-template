@@ -88,6 +88,10 @@ painel da passagem abre, a luz do corredor apaga, a música sofre duck, a segund
 batida toca aos 1,8 s e só então o ending automático é emitido (ADR-0011). O
 teste também confere que o fechamento do lore não toca `ui_resume`.
 
+`audio_smoke.gd` também garante que o `game.tscn` não tenha um
+`AudioListener3D` fixo: a `Camera3D` do Player precisa ser o listener 3D, para
+que sons posicionais sigam o jogador e girem com a câmera.
+
 ## Localização
 
 `tests/localization_smoke.gd` valida o S1-11:

@@ -138,6 +138,21 @@ O `SignatureMoment` cancela a segunda batida e o duck ao sair da árvore, para
 não vazarem para um setor/sessão novos. Em headless o playback continua
 suprimido; os testes verificam a fiação e os flags de diagnóstico.
 
+### 7. Listener 3D na câmera do Player
+
+A escuta técnica do P1 (2026-12-13) encontrou um `AudioListener3D` fixo em
+`(0, 1.6, 0)`, com `current = true`, herdado do baseline em `game.tscn`. Com
+ele, todo som 3D era ouvido da origem do mapa: a porta ficava a 11,85 m fixos,
+não seguia o jogador e não girava com a câmera. A captura do Master tinha L/R
+idênticos em 100% dos frames.
+
+Decisão: remover o nó e deixar a `Camera3D` do Player como listener, o padrão do
+Godot 4. A distância da porta volta aos 17,0 m previstos no P0.1 e o panning
+passa a existir (controle de 3 m à direita: +6 dB). O panning de amplitude
+continua sem distinguir frente/trás; a direção fina é visual. A regressão em
+`tests/audio_smoke.gd` falha se um `AudioListener3D` fixo voltar ao `game.tscn`
+ou se a câmera do Player deixar de ser `current`.
+
 ## Consequences
 
 ### Positive
@@ -185,6 +200,9 @@ suprimido; os testes verificam a fiação e os flags de diagnóstico.
   não posicionais. O P1 foi implementado: `content_smoke.gd` verifica pressão,
   segunda batida, duck e ausência de `ui_resume` ao fechar o lore; o áudio-only
   e o vídeo-only ainda pedem playtest com 5–8 jogadores.
+- A escuta técnica do P1 (2026-12-13) mediu o Master real, corrigiu o listener
+  3D fixo e adicionou regressão em `audio_smoke.gd`; os números e as pendências
+  estão em `production/reports/listening-signature-p1.md`.
 
 ## Alternatives Considered
 

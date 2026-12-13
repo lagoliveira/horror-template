@@ -59,6 +59,7 @@ func _run() -> void:
 	_check_buses()
 	await _check_routing(ui_sounds, music_tracks, sfx_sounds, ambience_tracks)
 	_check_player_scene()
+	_check_game_listener()
 	_stop_audio()
 
 	# O mixer descarta os playbacks no próximo frame; sem isso, o encerramento
@@ -337,6 +338,42 @@ func _check_player_scene() -> void:
 		_check(footstep_player.bus == &"SFX", "FootstepPlayer no bus SFX")
 
 	player.free()
+
+
+## Confere que o listener 3D do jogo é a câmera do Player, e não um
+## AudioListener3D fixo no mapa. Um listener fixo faria todo som posicional ser
+## ouvido a partir da origem, sem seguir o jogador nem girar com a câmera.
+func _check_game_listener() -> void:
+	var packed := load("res://scenes/main/game.tscn") as PackedScene
+	_check(packed != null, "game.tscn carrega")
+
+	if packed == null:
+		return
+
+	var game := packed.instantiate()
+	_check(
+		_find_audio_listener(game) == null,
+		"game.tscn não sobrepõe o listener 3D com AudioListener3D fixo"
+	)
+
+	var camera := game.get_node_or_null("Player/CameraRig/Camera3D") as Camera3D
+	_check(camera != null, "game.tscn tem a câmera do Player")
+	_check(camera != null and camera.current, "câmera do Player é o listener 3D")
+	game.free()
+
+
+## Procura um AudioListener3D em qualquer ponto da árvore instanciada.
+func _find_audio_listener(node: Node) -> AudioListener3D:
+	if node is AudioListener3D:
+		return node as AudioListener3D
+
+	for child in node.get_children():
+		var found := _find_audio_listener(child)
+
+		if found != null:
+			return found
+
+	return null
 
 
 ## Para o playback antes de sair para não deixar playbacks/streams vivos no

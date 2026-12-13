@@ -1,7 +1,8 @@
 # Direção de áudio do graybox — Template de Horror
 
 > **Status:** direção para o graybox; P0.1 e P1.1–P1.5 implementados. O restante
-> continua como recomendação de produção/escuta.
+> continua como recomendação de produção/escuta. A escuta técnica do P1
+> (2026-12-13) corrigiu o listener 3D fixo e deixou achados para a sessão humana.
 > **Data:** 2026-12-13
 > **Escopo:** identidade sonora, mapa de camadas por contexto, momento assinatura,
 > mix e dinâmica, coerência arte/áudio, acessibilidade e implementação no contrato
@@ -387,10 +388,21 @@ Implementado no graybox, dentro do contrato atual:
 | Duck de música | `SoundManager.duck_music()` | `-10 dB` por `2,8 s`, com ataque `0,15 s` e retorno `0,35 s`. |
 | `ui_resume` suprimido | `SoundManager._on_game_state_changed()` | Pausa `lore` não toca blip; menu continua. |
 | P0.1 na cena | `SignatureDistant` | `volume_db=-3`, `unit_size=11`, `panning_strength=0.5`, `pitch_scale=0.95`. |
+| Listener 3D | `scenes/main/game.tscn` | **Corrigido na escuta técnica:** `AudioListener3D` fixo removido; a câmera do Player é o listener. Regressão em `audio_smoke`. |
 
 Ainda pendente: L2/L3 com assets próprios, rebalanceamento de buses por escuta,
 item como evidência, captions/haptics e validação com 5–8 jogadores. Os WAVs
 novos são placeholders CC0 gerados por `tools/generate_signature_audio.py`.
+
+**Achados da escuta técnica (2026-12-13):** o bed medido no ponto do jogador
+ficou em ~−31,5 dBFS RMS e o pico do evento em −14,8 dBFS, com 14,8 dB de
+headroom e sem limitador. A primeira batida é um swell (pico em ~0,7 s), não um
+transiente; a segunda fica ~6 dB acima do bed. A pressão tem 16 dB de diferença
+entre 20–120 Hz e 120–500 Hz, então pode sumir em notebook/TV sem subwoofer. A
+porta a 17 m tem apenas 0,8 dB de diferença L/R isolada; o panning não codifica
+frente/trás. Detalhes e números em
+`production/reports/listening-signature-p1.md`; protocolo humano em
+`production/playtests/signature-p1/`.
 
 ---
 
@@ -540,6 +552,29 @@ UI/popup para “avisar”; o brief proíbe e a solução sonora já cobre.
 4. Repetir com olhos fechados e com áudio apenas.
 5. Repetir com vídeo apenas (sem áudio) e ver se R2/R1 + lore bastam.
 6. Meta: 4/5 percebem a mudança antes de 1,5 s; 4/5 viram antes do ending.
+
+### 5.5 Escuta técnica do P1 (2026-12-13)
+
+Antes da sessão humana, o Master real do motor foi capturado no ponto de coleta
+do item B (`AudioEffectCapture`, 3,6 s). O que isso mudou:
+
+- **Listener 3D:** o `game.tscn` tinha um `AudioListener3D` fixo em `(0, 1.6, 0)`,
+  herdado do baseline. Todo som 3D era ouvido da origem, não da câmera: a porta
+  não seguia o jogador nem girava. O nó foi removido e a câmera do Player passou
+  a ser o listener; `audio_smoke` agora impede a reintrodução.
+- **Nível:** pico do evento em −14,8 dBFS, bed em ~−31,5 dBFS RMS, sem atuação
+  do limitador. Há headroom para subir o mix se a escuta humana pedir.
+- **Duas batidas:** a primeira é um swell com pico em ~0,7 s; a segunda tem
+  transiente e médio, ~6 dB acima do bed. São distintas, mas a primeira não é
+  um “hit” imediato.
+- **Sub x médio:** a pressão é 16 dB mais forte em 20–120 Hz do que em
+  120–500 Hz. Em notebook/TV sem sub, a porta e a segunda batida carregam o
+  evento; a pressão pode sumir.
+- **Panning:** a porta isolada tem 0,8 dB de diferença L/R a 17 m. O panning de
+  amplitude não distingue frente/trás; a direção fina é visual. O roteiro do
+  playtest não deve prometer “direção da porta”.
+
+Relatório completo: `production/reports/listening-signature-p1.md`.
 
 ---
 
@@ -811,9 +846,10 @@ Nomes seguem `[categoria]_[contexto]_[nome]_[variante].[ext]`:
 |---|---|---|---|---|
 | P0.1 | **Aplicado em `5631fd3`:** `SignatureDistant` com `volume_db=-3`, `unit_size=11`, `max_distance=40`, `panning_strength=0.5`, `pitch_scale=0.95` (testar); filtro de distância continua pendente | `sector_01.tscn` | 0,5 h | De costas/olhos fechados, o som é claramente audível; não parece colado; sem clipping. |
 | P0.2 | Manter `door_open_seconds=1.2`, `light_failure_seconds=1.4`, `ending_hold_seconds=3.2`; não estender sem asset novo | `SignatureMoment`/cena | 0,2 h | Porta/luz terminam antes do ending; sem dessincronia com o placeholder. |
-| P0.3 | **Pendente de escuta:** rebalancear `Music` para -16 dB e `Ambience` para -14 dB, se a escuta confirmar | `default_bus_layout.tres` | 0,5 h | O corte de ambiência fica mais perceptível; passos ainda audíveis; sem clipping. |
+| P0.3 | **Pendente de escuta:** rebalancear `Music` para -16 dB e `Ambience` para -14 dB, se a escuta confirmar. A captura mostra que o bed duckado ainda fica em ~−32 dBFS e que a ambiência já está ~8 dB abaixo da música; o ganho real do rebalanceamento só se decide de ouvido | `default_bus_layout.tres` | 0,5 h | O corte de ambiência fica mais perceptível; passos ainda audíveis; sem clipping. |
 | P0.4 | **Feito:** documentar e aceitar as limitações do placeholder: `gate_transition` como som distante, `ui_resume` no `t=0`, fade de 0,8 s | este guia | 0,2 h | Time ciente; P1 cobre. |
-| P0.5 | Teste de pose real (A/B, 5 pessoas) com áudio apenas e vídeo apenas | playtest | 0,5 dia | 3/5 percebem a mudança; registrar o que falhou. |
+| P0.5 | **Kit pronto:** teste de pose real com 5–8 jogadores, C/A/B e dispositivo | `production/playtests/signature-p1/` | 0,5–1 dia | 4/5 percebem antes de 1,5 s; 4/5 viram antes do ending; registrar o que falhou. |
+| P0.6 | **Feito:** remover o `AudioListener3D` fixo do `game.tscn`; a câmera do Player é o listener 3D; regressão em `audio_smoke` | `game.tscn`, `tests/audio_smoke.gd` | 0,2 h | Som 3D segue a câmera; L/R deixa de ser idêntico; gate verde. |
 
 **P0 não inclui** mudanças de código, novas cenas, novos assets ou edição do
 gerador. É o máximo que dá para fazer sem tocar no contrato.
@@ -857,9 +893,10 @@ gerador. É o máximo que dá para fazer sem tocar no contrato.
 | Compreensão do ending | 4/5 explicam a cadeia | Pergunta aberta pós-sessão. |
 | Áudio-only | 4/5 descrevem a mudança | Sem vídeo. |
 | Vídeo-only | 4/5 descrevem a mudança | Sem áudio; R2/R1 + lore. |
+| Dispositivo pequeno | 3/4 descrevem a mudança | Notebook/TV sem sub; registrar se a pressão sumiu. |
 | Limiter | ≤3 dB de redução | Medidor no Master. |
 | True peak | ≤ -1,0 dBTP | Medidor. |
-| LUFS-I gameplay | -20 a -18 | Medidor. |
+| LUFS-I gameplay | -20 a -18 | Medidor; o graybox medido está ~10 LU abaixo, decisão de mastering pendente. |
 | Frame time p95 | Dentro do baseline | `perf_check.sh`; sem regressão relevante. |
 | Gate | 0 `ERROR`/`WARNING` | `tools/validate.sh`. |
 
@@ -868,6 +905,8 @@ gerador. É o máximo que dá para fazer sem tocar no contrato.
 | Risco | Probabilidade | Impacto | Mitigação |
 |---|---|---|---|
 | Sub virar jumpscare | Média | Alto (anti-pilar) | Ataque lento, nível baixo, sem transiente; testar com 5 pessoas. |
+| Pressão sub sumir em notebook/TV | Média | Alto | Porta e segunda batida têm médio; testar dispositivo pequeno; se falhar, adicionar médio discreto. |
+| Panning não localizar a porta | Média | Médio | Panning de amplitude não codifica frente/trás; aceitar leitura visual e testar `panning_strength` 0,75–1,0. |
 | Segunda batida soar como segunda porta | Média | Médio | Timbre diferente, mais grave/curto, nível menor. |
 | Corte rápido clicar | Baixa | Médio | Fade de 0,2 s, não 0; teste de loop/click. |
 | Duck de música reiniciar no pause/resume | Média | Médio | Estado de duck no `SoundManager`; testar pausa durante a janela. |
@@ -878,9 +917,11 @@ gerador. É o máximo que dá para fazer sem tocar no contrato.
 | Haptics ignorado no PC | Alta | Baixo | Opção clara; testar gamepad. |
 | Novos WAVs não emendarem | Média | Médio | Loop points, fades, teste de seam; PCM sem compressão em ambiência. |
 
-**Decisão pendente para o dono do projeto:** manter uma batida contínua
-(porta estendida) ou duas batidas (recomendado). A recomendação é duas, porque
-separa “perceber” de “virar” e usa melhor a janela de 3,2 s.
+**Decisão tomada:** **duas batidas** aprovadas e implementadas no P1, porque
+separam “perceber” de “virar” e usam melhor a janela de 3,2 s. A escuta técnica
+confirma que são distintas; falta a validação perceptiva humana. Uma batida
+contínua (porta estendida) continua como alternativa se o playtest mostrar que
+a segunda batida soa como “segunda porta”.
 
 ---
 

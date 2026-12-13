@@ -59,7 +59,3 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
 [node name="GameOverScreen" parent="UILayer" unique_id=1751018190 instance=ExtResource("7_game_over")]
 
 [node name="EndingScreen" parent="UILayer" unique_id=225224512 instance=ExtResource("8_ending")]
-
-[node name="AudioListener" type="AudioListener3D" parent="." unique_id=1543052476]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
-current = true
