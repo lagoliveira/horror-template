@@ -1,7 +1,8 @@
 # Direção de áudio do graybox — Template de Horror
 
-> **Status:** direção para o graybox; documento de recomendações. Nenhum código,
-> cena, asset ou ferramenta foi alterado nesta tarefa.
+> **Status:** direção para o graybox; documento de recomendações. O P0.1
+> (parâmetros do `SignatureDistant`) foi aplicado em `5631fd3`; o restante
+> continua como recomendação.
 > **Data:** 2026-12-13
 > **Escopo:** identidade sonora, mapa de camadas por contexto, momento assinatura,
 > mix e dinâmica, coerência arte/áudio, acessibilidade e implementação no contrato
@@ -257,11 +258,11 @@ Valores de partida para o graybox; ajustar por escuta, não por cálculo isolado
 | Parâmetro | Atual (placeholder) | Sugestão P0 (cena/export) | Alvo P1 (com assets novos) | Por quê |
 |---|---:|---:|---:|---|
 | `SignatureDistant.stream` | `gate_transition.wav` (1,25 s) | Manter no P0 | `sfx_signature_door_distant_01.wav` (2,2 s) | O gate transition tem thump de porta próxima; não é “passagem distante”. |
-| `SignatureDistant.volume_db` | -6,0 | **-3,0** | -3,0 a -2,0 | A 15,3 m com `unit_size` 10, a atenuação inverse-distance é `10/(10+15,3) ≈ 0,40`, ~-8,1 dB; -6 fica ~-18,1 dB efetivo (bus SFX -4). |
-| `SignatureDistant.unit_size` | 10 (default) | **11,0** | 10,0–12,0 | Mantém distância; não inflar para 20 (o som pareceria colado). |
+| `SignatureDistant.volume_db` | **-3,0 (aplicado)** | **-3,0** | -3,0 a -2,0 | A 15,3 m com `unit_size` 11, a atenuação inverse-distance é `11/(11+15,3) ≈ 0,42`, ~-7,6 dB; -3 fica ~-14,6 dB efetivo (bus SFX -4). |
+| `SignatureDistant.unit_size` | **11,0 (aplicado)** | **11,0** | 10,0–12,0 | Mantém distância; não inflar para 20 (o som pareceria colado). |
 | `SignatureDistant.max_distance` | 40,0 | 40,0 | 30,0–40,0 | 40 cobre o setor; 30 já basta. |
-| `SignatureDistant.panning_strength` | 1,0 (default) | **0,5** | 0,8–1,0 + L1 não posicional | 0,5 reduz o “atrás” sem perder toda a direção; no P1, L1 assume a legibilidade de costas. |
-| `SignatureDistant.pitch_scale` | 1,0 | **0,95** (testar) | 1,0 no asset final | Abaixa levemente e alonga; não passar de -5% para não virar “porta lenta de desenho”. |
+| `SignatureDistant.panning_strength` | **0,5 (aplicado)** | **0,5** | 0,8–1,0 + L1 não posicional | 0,5 reduz o “atrás” sem perder toda a direção; no P1, L1 assume a legibilidade de costas. |
+| `SignatureDistant.pitch_scale` | **0,95 (aplicado, testar)** | **0,95** | 1,0 no asset final | Abaixa levemente e alonga; não passar de -5% para não virar “porta lenta de desenho”. |
 | `SignatureDistant` atenuação | inverse distance (default) | Manter | Manter + filtro low-pass de distância: 900–1200 Hz, -3 a -6 dB | Distância é timbre, não só volume. Se o filtro não existir no inspetor 4.8, usar `pitch_scale`/volume. |
 | `SignatureDistant.max_db` | 3,0 (default) | Manter | Manter | Evita boost artificial perto da fonte. |
 | `SignatureDistant.bus` | SFX | Manter | Manter | A camada precisa sobreviver ao mute de Ambience. |
@@ -290,8 +291,9 @@ quadrática.
 
 **Dá para fazer (P0):**
 
-- Ajustar `SignatureDistant` na cena: `volume_db`, `unit_size`, `max_distance`,
-  `panning_strength`, `pitch_scale`, `bus` e, se disponível, filtro de atenuação.
+- **Ajustado (P0.1):** `SignatureDistant` na cena com `volume_db`, `unit_size`,
+  `max_distance`, `panning_strength`, `pitch_scale` e `bus`. Filtro de atenuação
+  continua pendente de escuta.
 - Ajustar `door_open_seconds`, `light_failure_seconds`, `ending_hold_seconds`,
   `ambience_id`, `door_open_offset` e os `NodePath` no `SignatureMoment`.
 - Ajustar volumes-base em `default_bus_layout.tres` (Music/Ambience) para o corte
@@ -635,7 +637,7 @@ internos do `SoundManager`/`GameManager`.
 | `sector_01/ItemB` | `(6, 1, 4)` | Pose de coleta; referência de legibilidade. |
 | `sector_01/DoorPanel` | `(0, 1.35, -11.92)` | Passagem; alvo do som distante. |
 | `sector_01/LightCold` | `(0, 3.2, -9.5)`, energia 1.1, range 8.5 | Falha visual; alvo de L3. |
-| `sector_01/SignatureDistant` | `(0, 1.35, -11.85)`, bus SFX, `volume_db=-6`, `max_distance=40` | Player 3D existente; `unit_size`/panning default. |
+| `sector_01/SignatureDistant` | `(0, 1.35, -11.85)`, bus SFX, `volume_db=-3`, `unit_size=11`, `max_distance=40`, `panning_strength=0.5`, `pitch_scale=0.95` | Player 3D existente; P0.1 aplicado. |
 | `sector_01/SignatureMoment` | `door_panel_path`, `light_path`, `distant_player_path` | Reação por exports. |
 | `sector_01/GateToSector02` | `(0, 1.4, -11.85)` | Gate; não é travado pelo momento. |
 | `sector_02/ExitPanel` / `LightExit` | `(0, 1.35, -7.92)` / `(0, 3.2, -6.5)` | Saída; ending_escape. |
@@ -649,10 +651,10 @@ internos do `SoundManager`/`GameManager`.
 | Item | Estado atual | Alvo | Ação |
 |---|---|---|---|
 | `SignatureDistant.stream` | `gate_transition.wav` (1,25 s) | `sfx_signature_door_distant_01.wav` (2,2 s) | Substituir; não usar gate transition como assinatura. |
-| `SignatureDistant.volume_db` | -6,0 | -3,0 (P0) | Ajustar na cena. |
-| `SignatureDistant.unit_size` | 10 (default) | 11 (P0) | Ajustar na cena. |
-| `SignatureDistant.panning_strength` | 1,0 (default) | 0,5 (P0) / 0,9 + L1 (P1) | Ajustar na cena. |
-| `SignatureDistant.pitch_scale` | 1,0 | 0,95 (P0, testar) | Ajustar na cena. |
+| `SignatureDistant.volume_db` | -3,0 | -3,0 | Aplicado (P0.1). |
+| `SignatureDistant.unit_size` | 11,0 | 11 (P0) | Aplicado (P0.1). |
+| `SignatureDistant.panning_strength` | 0,5 | 0,5 (P0) / 0,9 + L1 (P1) | Aplicado (P0.1). |
+| `SignatureDistant.pitch_scale` | 0,95 | 0,95 (P0, testar) | Aplicado (P0.1); validar por escuta. |
 | `ambience_id` | `&""` | `&""` | Manter; o corte é o cue. |
 | `door_open_seconds` | 1,2 | 1,2 (P0) / 1,4–1,6 (P1) | Só estender com asset novo. |
 | `light_failure_seconds` | 1,4 | 1,4 (P0) / 1,6 (P1) | Alinhar com L3. |
@@ -787,10 +789,10 @@ Nomes seguem `[categoria]_[contexto]_[nome]_[variante].[ext]`:
 
 | # | Ação | Onde | Esforço | Critério de verificação |
 |---|---|---|---|---|
-| P0.1 | Ajustar `SignatureDistant`: `volume_db=-3`, `unit_size=11`, `max_distance=40`, `panning_strength=0.5`, `pitch_scale=0.95` (testar), filtro de distância se disponível | `sector_01.tscn` | 0,5 h | De costas/olhos fechados, o som é claramente audível; não parece colado; sem clipping. |
+| P0.1 | **Aplicado em `5631fd3`:** `SignatureDistant` com `volume_db=-3`, `unit_size=11`, `max_distance=40`, `panning_strength=0.5`, `pitch_scale=0.95` (testar); filtro de distância continua pendente | `sector_01.tscn` | 0,5 h | De costas/olhos fechados, o som é claramente audível; não parece colado; sem clipping. |
 | P0.2 | Manter `door_open_seconds=1.2`, `light_failure_seconds=1.4`, `ending_hold_seconds=3.2`; não estender sem asset novo | `SignatureMoment`/cena | 0,2 h | Porta/luz terminam antes do ending; sem dessincronia com o placeholder. |
-| P0.3 | Rebalancear `Music` para -16 dB e `Ambience` para -14 dB, se a escuta confirmar | `default_bus_layout.tres` | 0,5 h | O corte de ambiência fica mais perceptível; passos ainda audíveis; sem clipping. |
-| P0.4 | Documentar e aceitar as limitações do placeholder: `gate_transition` como som distante, `ui_resume` no `t=0`, fade de 0,8 s | este guia | 0,2 h | Time ciente; P1 cobre. |
+| P0.3 | **Pendente de escuta:** rebalancear `Music` para -16 dB e `Ambience` para -14 dB, se a escuta confirmar | `default_bus_layout.tres` | 0,5 h | O corte de ambiência fica mais perceptível; passos ainda audíveis; sem clipping. |
+| P0.4 | **Feito:** documentar e aceitar as limitações do placeholder: `gate_transition` como som distante, `ui_resume` no `t=0`, fade de 0,8 s | este guia | 0,2 h | Time ciente; P1 cobre. |
 | P0.5 | Teste de pose real (A/B, 5 pessoas) com áudio apenas e vídeo apenas | playtest | 0,5 dia | 3/5 percebem a mudança; registrar o que falhou. |
 
 **P0 não inclui** mudanças de código, novas cenas, novos assets ou edição do
