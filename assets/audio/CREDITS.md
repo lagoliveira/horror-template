@@ -1,13 +1,14 @@
 # Créditos e licenças de áudio
 
 Todos os arquivos em `assets/audio/` são **placeholders CC0** sintetizados
-localmente pelo script `tools/generate_audio_placeholders.py`. Não há samples,
+localmente pelos scripts `tools/generate_audio_placeholders.py` (base) e
+`tools/generate_signature_audio.py` (momento assinatura). Não há samples,
 gravações ou trechos de terceiros.
 
 - **Licença:** CC0 1.0 Universal (domínio público). Use, modifique e redistribua
   livremente, inclusive em projetos comerciais, sem exigência de atribuição.
 - **Texto da licença:** https://creativecommons.org/publicdomain/zero/1.0/
-- **Gerado em:** 2026-12-08
+- **Gerado em:** 2026-12-08; camadas do momento assinatura em 2026-12-13.
 - **Formato:** WAV PCM mono, 22.050 Hz, 16 bits.
 - **Loops:** música e ambiência usam `edit/loop_mode=2` (Forward) no `.wav.import`
   e são sintetizadas com ciclos inteiros no período para emendar sem clique.
@@ -44,6 +45,9 @@ gravações ou trechos de terceiros.
 | `sfx/interaction_focus.wav` | Foco de interação | 0,07 s | Não | Tick curto; SoundManager aplica debounce de 120 ms. |
 | `sfx/item_pickup.wav` | Coleta de item | 0,60 s | Não | Chime de duas notas com brilho de ruído. |
 | `sfx/gate_transition.wav` | Transição de porta/setor | 1,25 s | Não | Deslize metálico + baque de fechamento; disparado em `sector_changed` (após a primeira carga). |
+| `sfx/sfx_signature_pressure_01.wav` | Pressão não posicional do momento assinatura | 2,80 s | Não | Sub lento + harmônico + ar; ataque 0,25 s, pico 0,7 s, cauda longa. |
+| `sfx/sfx_signature_second_beat_01.wav` | Segunda batida posicional | 1,60 s | Não | Metal se acomodando: 70–110 Hz + ressonâncias 317–761 Hz, sem transiente forte. |
+| `sfx/sfx_signature_second_pulse_01.wav` | Pulso não posicional da segunda batida | 0,80 s | Não | Sub curto de 38 Hz para confirmar o beat de costas. |
 | `sfx/death_stinger.wav` | Game over | 1,80 s | Não | Queda grave, cluster dissonante e sopro de ruído. |
 | `sfx/ending_stinger.wav` | Ending | 2,40 s | Não | Acorde ascendente com brilho e release longo. |
 
@@ -94,5 +98,6 @@ corrida; abaixo, as de caminhada. O player continua sendo um
 
 ```bash
 python3 tools/generate_audio_placeholders.py
+python3 tools/generate_signature_audio.py
 godot --headless --path . --import
 ```

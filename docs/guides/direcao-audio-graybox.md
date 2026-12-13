@@ -1,8 +1,7 @@
 # Direção de áudio do graybox — Template de Horror
 
-> **Status:** direção para o graybox; documento de recomendações. O P0.1
-> (parâmetros do `SignatureDistant`) foi aplicado em `5631fd3`; o restante
-> continua como recomendação.
+> **Status:** direção para o graybox; P0.1 e P1.1–P1.5 implementados. O restante
+> continua como recomendação de produção/escuta.
 > **Data:** 2026-12-13
 > **Escopo:** identidade sonora, mapa de camadas por contexto, momento assinatura,
 > mix e dinâmica, coerência arte/áudio, acessibilidade e implementação no contrato
@@ -302,21 +301,20 @@ quadrática.
 - Testar a pose real de coleta com olhos fechados/de costas e medir o tempo até
   a percepção.
 
-**Não dá para fazer só com os exports atuais:**
+**Não dava para fazer só com os exports/cena de então (P1 implementado):**
 
-- Criar uma camada **não posicional** de sub/pressão. O `SignatureMoment` só
-  conhece um `AudioStreamPlayer3D` (`distant_player_path`).
-- Criar uma **segunda batida** aos 1,8 s. O script toca o `distant_player` uma
-  única vez.
-- Fazer o corte de ambiência em 0,2–0,3 s. `set_ambience("")` usa o default de
-  0,8 s; não há export para o fade no `SignatureMoment`.
-- **Duckar/parar a música** durante a janela. O estado `RUNNING` mantém
-  `gameplay` tocando; não há sinal de duck.
-- Tocar um som de **falha elétrica** na `LightCold`. Não há player nem export.
-- **Suprimir o `ui_resume`** no fechamento do lore. O `SoundManager` toca
-  `ui_resume` em toda transição `PAUSED → RUNNING`.
-- **Legendar** sons não falados ou dar **vibração**. O `subtitles_enabled` cobre
-  narração de lore, não ambiência/SFX.
+- Criar uma camada **não posicional** de sub/pressão — resolvido com
+  `pressure_player_path` e `SignaturePressure`.
+- Criar uma **segunda batida** aos 1,8 s — resolvido com
+  `second_beat_delay_seconds` e os dois players de confirmação.
+- Fazer o corte de ambiência em 0,2–0,3 s — resolvido no `SoundManager`, sem
+  mudar a assinatura de `ambience_requested`.
+- **Duckar a música** durante a janela — resolvido com `duck_music()`.
+- **Suprimir o `ui_resume`** no fechamento do lore — resolvido no
+  `SoundManager`.
+- Tocar um som de **falha elétrica** na `LightCold` — ainda pendente (P1.6).
+- **Legendar** sons não falados ou dar **vibração** — ainda pendente (P2);
+  `subtitles_enabled` cobre narração de lore, não ambiência/SFX.
 
 ### 3.6 O que exige novo som/asset ou pequena extensão de código
 
@@ -376,6 +374,23 @@ viro”. Recomendação: duas batidas.
 - Usar `gate_transition.wav` como “som distante” na produção. É placeholder e
   tem thump de porta próxima.
 - Colocar L1/L4 só na ambiência. Se o jogador mutar Ambience, o beat desaparece.
+
+### 3.9 Estado da implementação (P1)
+
+Implementado no graybox, dentro do contrato atual:
+
+| Item | Onde | Estado |
+|---|---|---|
+| L1 pressão não posicional | `SignaturePressure` em `sector_01.tscn` | `sfx_signature_pressure_01.wav`, bus `SFX`, `volume_db=-8`. |
+| L5 segunda batida | `SignatureSecondBeat` (3D) + `SignatureSecondPulse` (global) | Toca aos 1,8 s; o 3D fica na passagem, o pulso garante leitura de costas. |
+| Corte rápido de ambiência | `SoundManager.set_ambience(&"")` | `0,2 s`; crossfade de setor continua `0,8 s`. |
+| Duck de música | `SoundManager.duck_music()` | `-10 dB` por `2,8 s`, com ataque `0,15 s` e retorno `0,35 s`. |
+| `ui_resume` suprimido | `SoundManager._on_game_state_changed()` | Pausa `lore` não toca blip; menu continua. |
+| P0.1 na cena | `SignatureDistant` | `volume_db=-3`, `unit_size=11`, `panning_strength=0.5`, `pitch_scale=0.95`. |
+
+Ainda pendente: L2/L3 com assets próprios, rebalanceamento de buses por escuta,
+item como evidência, captions/haptics e validação com 5–8 jogadores. Os WAVs
+novos são placeholders CC0 gerados por `tools/generate_signature_audio.py`.
 
 ---
 
@@ -621,7 +636,10 @@ Se acessibilidade for priorizada, o caminho limpo é um overlay de legenda no HU
 | `EventBus.sector_changed(sector_id)` | `LevelManager` | `SoundManager` | Base de ambiência por setor. |
 | `EventBus.ending_requested(ending_id)` | `GameManager` | `SoundManager` | Stinger de ending; hoje ignora o ID. |
 | `EventBus.player_died(cause)` | `GameManager` | `SoundManager` | Stinger de morte. |
-| `SignatureMoment.distant_player_path` | Cena | `SignatureMoment` | Único player 3D da assinatura. |
+| `SignatureMoment.distant_player_path` | Cena | `SignatureMoment` | Player 3D da passagem. |
+| `SignatureMoment.pressure_player_path` | Cena | `SignatureMoment` | Camada L1 não posicional. |
+| `SignatureMoment.second_beat_player_path` / `second_pulse_player_path` | Cena | `SignatureMoment` | L5 posicional + confirmação global. |
+| `SignatureMoment.music_duck_db` / `music_duck_seconds` | Cena/script | `SoundManager.duck_music` | Duck da música na janela. |
 | `SignatureMoment.ending_hold_seconds` | Cena/script | `GameManager.hold_next_ending` | Espera do ending automático (3,2 s). |
 | `SoundManager.set_ambience` | Autoload | — | Crossfade/fade-out; default 0,8 s. |
 | `SettingsManager.subtitles_enabled` | Autoload | `LoreReader` | Legendas de narração; não cobre SFX. |
@@ -638,7 +656,8 @@ internos do `SoundManager`/`GameManager`.
 | `sector_01/DoorPanel` | `(0, 1.35, -11.92)` | Passagem; alvo do som distante. |
 | `sector_01/LightCold` | `(0, 3.2, -9.5)`, energia 1.1, range 8.5 | Falha visual; alvo de L3. |
 | `sector_01/SignatureDistant` | `(0, 1.35, -11.85)`, bus SFX, `volume_db=-3`, `unit_size=11`, `max_distance=40`, `panning_strength=0.5`, `pitch_scale=0.95` | Player 3D existente; P0.1 aplicado. |
-| `sector_01/SignatureMoment` | `door_panel_path`, `light_path`, `distant_player_path` | Reação por exports. |
+| `sector_01/SignatureMoment` | `door_panel_path`, `light_path`, `distant_player_path`, `pressure_player_path`, `second_beat_player_path`, `second_pulse_player_path` | Reação por exports; segunda batida em 1,8 s e duck de música. |
+| `sector_01/SignaturePressure` / `SignatureSecondBeat` / `SignatureSecondPulse` | players locais no bus `SFX` | L1/L5 implementadas com placeholders. |
 | `sector_01/GateToSector02` | `(0, 1.4, -11.85)` | Gate; não é travado pelo momento. |
 | `sector_02/ExitPanel` / `LightExit` | `(0, 1.35, -7.92)` / `(0, 3.2, -6.5)` | Saída; ending_escape. |
 | `sector_02/EndingTrigger` | `(0, 1.4, -7.2)` | Ending explícito. |
@@ -671,7 +690,7 @@ internos do `SoundManager`/`GameManager`.
 | `music/gameplay_loop.wav` | Pad 10 s | Drone esparso, sem melodia | Substituir ou usar como fallback. |
 | `ui_*.wav` | Tons musicais | Cliques/relés secos | Ajustar; manter inteligibilidade. |
 | `footstep*.wav` | 3 walk + 2 run CC0 | Variantes por piso (metal, concreto, papel) | Produção; manter round-robin/jitter. |
-| L1/L3/L5 | Não existem | 3 players + 3 WAVs | P1. |
+| L1/L5 | Implementadas com 3 placeholders | Substituir os WAVs por produção | P1.1/P1.2 feitos; L3 (falha elétrica) continua pendente. |
 | Captions/haptics | Não existem | Overlay + vibração opcional | P2. |
 
 ### 7.4 Novos WAVs propostos (sem editar o gerador)
@@ -769,9 +788,10 @@ Nomes seguem `[categoria]_[contexto]_[nome]_[variante].[ext]`:
 ### 7.6 Testes e gate
 
 - **Gate:** `tools/validate.sh` precisa terminar em `OK`, sem `ERROR`/`WARNING`.
-- **Áudio:** `tests/audio_smoke.gd` cobre streams, loops, buses e pool; se
-  adicionar L1/L3/L5, estender o smoke para verificar que os streams carregam,
-  são mono e não tocam em headless.
+- **Áudio:** `tests/audio_smoke.gd` cobre streams, loops, buses, pool e o duck
+  de música; `content_smoke.gd` cobre os players L1/L5, o duck, a segunda
+  batida e a ausência de `ui_resume` ao fechar o lore. L3, quando entrar, deve
+  ser coberto do mesmo jeito.
 - **Conteúdo:** `tests/content_smoke.gd` cobre porta, luz, espera e ending; manter
   a cobertura de restart durante a espera.
 - **Sondas:** usar scripts temporários em `/tmp/opencode/` para medir tempos e
@@ -802,11 +822,11 @@ gerador. É o máximo que dá para fazer sem tocar no contrato.
 
 | # | Ação | Onde | Esforço | Critério de verificação |
 |---|---|---|---|---|
-| P1.1 | **L1 pressão não posicional**: WAV `sfx_signature_pressure_01.wav` + `AudioStreamPlayer` + export `pressure_player_path` | `SignatureMoment`/cena/asset | 0,5–1 dia | 4/5 percebem antes de 1,5 s, de costas/olhos fechados; sem startle. |
-| P1.2 | **L5 segunda batida**: WAV `sfx_signature_second_beat_01.wav` + player + export; tocar em 1,8–2,0 s | `SignatureMoment`/cena/asset | 0,5–1 dia | 4/5 viram antes do ending; não parece segunda porta. |
-| P1.3 | **Corte rápido de ambiência** para ID vazio: 0,2–0,3 s no `SoundManager` | `sound_manager.gd` | 0,5 h | Fade medido; sem clique; crossfade de setor continua 0,8 s. |
-| P1.4 | **Suprimir `ui_resume`** quando a pausa anterior foi `lore` | `GameManager`/`SoundManager` | 1–2 h | Nenhum blip 440→660 no `t=0`; pausa de menu mantém o som. |
-| P1.5 | **Duck/parada de música** na janela: `music_duck_db`/`music_duck_seconds` ou context “signature” | `SignatureMoment`/`SoundManager` | 0,5–1 dia | Música -10 a -12 dB por 2,6–2,8 s; não reinicia no pause/resume. |
+| P1.1 | **Feito:** L1 pressão não posicional com `sfx_signature_pressure_01.wav`, `AudioStreamPlayer` e `pressure_player_path` | `SignatureMoment`/cena/asset | 0,5–1 dia | Fiação coberta; falta playtest 4/5 antes de 1,5 s. |
+| P1.2 | **Feito:** L5 segunda batida com `sfx_signature_second_beat_01.wav` + pulso, players e export; toca em 1,8 s | `SignatureMoment`/cena/asset | 0,5–1 dia | Fiação coberta; falta validar que não parece segunda porta. |
+| P1.3 | **Feito:** corte rápido de ambiência para ID vazio em 0,2 s | `sound_manager.gd` | 0,5 h | Crossfade de setor continua 0,8 s; sem clique a validar por escuta. |
+| P1.4 | **Feito:** `ui_resume` suprimido quando a pausa anterior foi `lore` | `sound_manager.gd` | 1–2 h | `content_smoke` cobre o fechamento do lore; menu mantém o som. |
+| P1.5 | **Feito:** duck de música `-10 dB` por `2,8 s` via `music_duck_db`/`music_duck_seconds` | `SignatureMoment`/`SoundManager` | 0,5–1 dia | `audio_smoke`/`content_smoke` cobrem ataque e retorno; falta escuta. |
 | P1.6 | **L2 porta distante** e **L3 falha elétrica**: novos WAVs + player da luz + export | cena/assets | 1–1,5 dias | Porta/luz sincronizadas; direção preservada; sem “zap”. |
 | P1.7 | **Item como evidência**: substituir `item_pickup` por papel/fita | asset | 0,5 dia | Sem chime; ainda audível; não parece loot. |
 | P1.8 | **Mix/limiter**: peaks -6 a -3 dBFS, ceiling -1 dBTP, LUFS alvo; revisar Music/Ambience | assets/layout | 0,5 dia | Limiter ≤3 dB; true peak ≤ -1 dBTP; sem bombeamento. |

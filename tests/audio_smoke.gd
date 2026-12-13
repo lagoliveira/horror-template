@@ -57,7 +57,7 @@ func _run() -> void:
 
 	_check_streams(ui_sounds, music_tracks, sfx_sounds, ambience_tracks)
 	_check_buses()
-	_check_routing(ui_sounds, music_tracks, sfx_sounds, ambience_tracks)
+	await _check_routing(ui_sounds, music_tracks, sfx_sounds, ambience_tracks)
 	_check_player_scene()
 	_stop_audio()
 
@@ -198,9 +198,27 @@ func _check_routing(
 	_event_bus.emit_signal("music_context_changed", &"contexto_inexistente")
 	_check(music_player.stream == null, "contexto desconhecido limpa a trilha")
 
+	await _check_music_duck(music_player)
 	_check_sfx_pool(sfx_sounds)
 	_check_ambience(ambience_tracks)
 	_check_edge_cases(ui_sounds, sfx_sounds, ambience_tracks)
+
+
+## Confere o duck temporário da música usado pelo momento assinatura.
+func _check_music_duck(music_player: AudioStreamPlayer) -> void:
+	_sound_manager.call("set_music_context", &"gameplay")
+	music_player.volume_db = 0.0
+	_sound_manager.call("duck_music", -10.0, 0.8)
+	await create_timer(0.25).timeout
+	_check(
+		music_player.volume_db <= -8.0,
+		"duck de música abaixa o volume"
+	)
+	await create_timer(0.8).timeout
+	_check(
+		is_equal_approx(music_player.volume_db, 0.0),
+		"duck de música restaura o volume"
+	)
 
 
 ## Confere que o pool de SFX existe no bus SFX e recebe os one-shots globais.

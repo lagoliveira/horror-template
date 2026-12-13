@@ -61,6 +61,11 @@ const SECTOR_AMBIENCE: Dictionary = {
 
 const SFX_VOICE_COUNT: int = 4
 const AMBIENCE_FADE_SECONDS: float = 0.8
+## Corte rápido quando o momento assinatura desliga a ambiência (ID vazio).
+## O crossfade entre setores continua usando AMBIENCE_FADE_SECONDS.
+const AMBIENCE_CUT_SECONDS: float = 0.2
+const MUSIC_DUCK_ATTACK_SECONDS: float = 0.15
+const MUSIC_DUCK_RELEASE_SECONDS: float = 0.35
 const FOCUS_DEBOUNCE_MSEC: int = 120
 const SILENT_DB: float = -60.0
 
@@ -76,6 +81,12 @@ var _ambience_tween: Tween
 var _ambience_id: StringName = &""
 var _current_sector: StringName = &""
 var _has_sector: bool = false
+## Duck temporário da música (momento assinatura). Guarda o volume de retorno.
+var _music_duck_tween: Tween
+var _music_duck_restore_db: float = 0.0
+var _music_ducked: bool = false
+## Motivo da pausa atual, preservado até o resume para escolher o som de UI.
+var _pause_reason_audio: StringName = &""
 ## Debounce do foco de interação: evita spam quando o raycast oscila.
 var _last_focus_msec: int = -FOCUS_DEBOUNCE_MSEC
 var _last_focus_instance: int = 0
@@ -219,6 +230,7 @@ func _shutdown_audio() -> void:
 	_ambience_tween = null
 	_ambience_active = -1
 
+	stop_music_duck()
 	_stop_player(_music_player)
 	_stop_player(_ui_player)
 
@@ -308,6 +320,66 @@ func stop_music() -> void:
 	_music_player.stream = null
 
 
+## Abaixa a música por duck_db durante seconds e devolve ao volume anterior.
+## Usado pelo momento assinatura para abrir espaço ao corte de ambiência e ao
+## sub. Um novo duck reinicia a janela a partir do volume original, não do
+## volume já abaixado.
+func duck_music(duck_db: float = -10.0, seconds: float = 2.8) -> void:
+	if _music_player == null or not is_instance_valid(_music_player):
+		return
+
+	if not _music_ducked:
+		_music_duck_restore_db = _music_player.volume_db
+		_music_ducked = true
+
+	if _music_duck_tween != null and _music_duck_tween.is_valid():
+		_music_duck_tween.kill()
+
+	_music_duck_tween = null
+
+	var hold_seconds: float = maxf(
+		0.0,
+		seconds - MUSIC_DUCK_ATTACK_SECONDS - MUSIC_DUCK_RELEASE_SECONDS,
+	)
+	var target_db: float = _music_duck_restore_db + minf(0.0, duck_db)
+
+	_music_duck_tween = create_tween()
+	_music_duck_tween.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+	_music_duck_tween.tween_property(
+		_music_player,
+		"volume_db",
+		target_db,
+		MUSIC_DUCK_ATTACK_SECONDS,
+	)
+	_music_duck_tween.tween_interval(hold_seconds)
+	_music_duck_tween.tween_property(
+		_music_player,
+		"volume_db",
+		_music_duck_restore_db,
+		MUSIC_DUCK_RELEASE_SECONDS,
+	)
+	_music_duck_tween.tween_callback(_finish_music_duck)
+
+
+## Conclui o duck sem matar o tween que já restaurou o volume.
+func _finish_music_duck() -> void:
+	_music_duck_tween = null
+	_music_ducked = false
+
+
+## Cancela o duck e devolve a música ao volume anterior imediatamente.
+func stop_music_duck() -> void:
+	if _music_duck_tween != null and _music_duck_tween.is_valid():
+		_music_duck_tween.kill()
+
+	_music_duck_tween = null
+
+	if _music_ducked and _music_player != null and is_instance_valid(_music_player):
+		_music_player.volume_db = _music_duck_restore_db
+
+	_music_ducked = false
+
+
 ## Troca a ambiência com crossfade curto. ID desconhecido ou vazio desliga a
 ## camada. Repetir o mesmo ID não reinicia o loop.
 func set_ambience(ambience_id: StringName, fade_seconds: float = AMBIENCE_FADE_SECONDS) -> void:
@@ -325,7 +397,14 @@ func set_ambience(ambience_id: StringName, fade_seconds: float = AMBIENCE_FADE_S
 	var stream: AudioStream = ambience_tracks.get(ambience_id)
 
 	if stream == null:
-		_fade_out_ambience(fade_seconds)
+		# O momento assinatura pede ID vazio para "cortar" a sala; um fade de
+		# 0,8 s soaria como suck-out, não como buraco. Demais usos mantêm o fade.
+		var effective_fade: float = fade_seconds
+
+		if ambience_id.is_empty():
+			effective_fade = minf(maxf(fade_seconds, 0.0), AMBIENCE_CUT_SECONDS)
+
+		_fade_out_ambience(effective_fade)
 		return
 
 	var previous_index: int = _ambience_active
@@ -478,15 +557,14 @@ func _is_gameplay_state() -> bool:
 	return state == &"RUNNING" or state == &"PAUSED"
 
 
-## Retorna true quando a pausa atual foi aberta pelo menu (não pelo leitor de
-## lore), para escolher o som de pausa correto.
-func _is_menu_pause() -> bool:
+## Lê o motivo da pausa atual no GameManager: &"menu", &"lore" ou vazio.
+func _get_pause_reason() -> StringName:
 	var game_manager := get_node_or_null("/root/GameManager")
 
 	if game_manager == null:
-		return true
+		return &"menu"
 
-	return game_manager.call("get_pause_reason") == &"menu"
+	return StringName(game_manager.call("get_pause_reason"))
 
 
 ## Mapeia o estado global para trilha, ambiência e sons de pausa/retomada.
@@ -520,7 +598,16 @@ func _on_game_state_changed(previous: StringName, current: StringName) -> void:
 			pass
 
 	if previous == &"RUNNING" and current == &"PAUSED":
-		if _is_menu_pause():
+		_pause_reason_audio = _get_pause_reason()
+
+		if _pause_reason_audio == &"menu":
 			play_ui(&"ui_pause")
 	elif previous == &"PAUSED" and current == &"RUNNING":
-		play_ui(&"ui_resume")
+		# Fechar o leitor de lore não deve disparar um blip de menu no t=0 do
+		# momento assinatura; a retomada do menu mantém o som.
+		if _pause_reason_audio != &"lore":
+			play_ui(&"ui_resume")
+
+		_pause_reason_audio = &""
+	elif current in [&"MENU", &"BOOT", &"GAME_OVER", &"ENDING"]:
+		_pause_reason_audio = &""

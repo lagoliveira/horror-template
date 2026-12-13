@@ -48,7 +48,8 @@ func _run() -> void:
 	_check(_has_pickup(&"item_b"), "pickup de item_b existe")
 	_check(_find_script_node("sector_gate.gd") != null, "sector 01 tem SectorGate")
 	_check(_find_script_node("death_trigger.gd") != null, "sector 01 tem DeathTrigger")
-	_check(_find_script_node("signature_moment.gd") != null, "sector 01 tem SignatureMoment")
+	var signature := _find_script_node("signature_moment.gd")
+	_check(signature != null, "sector 01 tem SignatureMoment")
 
 	var door_panel := current_scene.get_node_or_null(
 		"LevelContainer/Sector01/DoorPanel"
@@ -86,11 +87,24 @@ func _run() -> void:
 
 	_check(bool(_item_manager.call("has_lore", &"lore_b")), "coletar B desbloqueia lore_b")
 	_check(_get_state() == &"PAUSED", "lore B pausa o jogo")
+
+	# Fechar o leitor de lore não pode tocar ui_resume no t=0 do beat.
+	var ui_player := root.get_node_or_null("SoundManager/UIPlayer") as AudioStreamPlayer
+
+	if ui_player != null:
+		ui_player.stop()
+		ui_player.stream = null
+
 	_check(_close_lore_reader(), "leitor de lore fechou lore B")
 	await process_frame
 	await process_frame
 
 	_check(_get_state() == &"RUNNING", "momento assinatura segura o ending")
+	_check(
+		ui_player == null or ui_player.stream == null,
+		"fechar lore não toca ui_resume"
+	)
+
 	await create_timer(1.6).timeout
 	_check(_get_state() == &"RUNNING", "reação roda antes do ending")
 	_check(
@@ -99,10 +113,47 @@ func _run() -> void:
 	)
 	_check(light_cold != null and light_cold.light_energy <= 0.05, "luz do corredor falhou")
 
+	var pressure: AudioStreamPlayer = null
+	var second_beat: AudioStreamPlayer3D = null
+	var second_pulse: AudioStreamPlayer = null
+
+	if signature != null:
+		pressure = signature.get_node_or_null("SignaturePressure") as AudioStreamPlayer
+		second_beat = signature.get_node_or_null(
+			"SignatureSecondBeat"
+		) as AudioStreamPlayer3D
+		second_pulse = signature.get_node_or_null(
+			"SignatureSecondPulse"
+		) as AudioStreamPlayer
+
+	var music_player := root.get_node_or_null("SoundManager/MusicPlayer") as AudioStreamPlayer
+	_check(pressure != null and pressure.stream != null, "camada de pressão carregada")
+	_check(signature != null and bool(signature.get("_pressure_fired")), "pressão disparou no beat")
+	_check(
+		second_beat != null and second_beat.stream != null,
+		"segunda batida posicional carregada"
+	)
+	_check(
+		second_pulse != null and second_pulse.stream != null,
+		"pulso não posicional carregado"
+	)
+	_check(
+		music_player != null and music_player.volume_db <= -8.0,
+		"música ducked durante o beat"
+	)
+
 	await create_timer(1.9).timeout
 	_check(_get_state() == &"ENDING", "A+B dispara o ending após a reação")
 	_check(_ending_id == &"ending_truth", "ending automático é ending_truth")
 	_check(_ending_screen_visible(), "EndingScreen visível")
+	_check(
+		signature != null and bool(signature.get("_second_beat_fired")),
+		"segunda batida disparou"
+	)
+	_check(
+		music_player == null or is_equal_approx(music_player.volume_db, 0.0),
+		"música volta após a janela do beat"
+	)
 
 	_game_manager.call("start_new_game")
 	_check(await _wait_for_sector(&"sector_01"), "restart recarrega sector_01")

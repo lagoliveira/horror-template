@@ -6,6 +6,12 @@
 > **Restrições respeitadas:** nenhum sinal novo no `EventBus`; nenhuma edição de cena,
 > gameplay, `project.godot` ou pipeline de export. Assets continuam **CC0 sintetizados
 > localmente**, sem samples de terceiros.
+>
+> **Atualização 2026-12-13:** o P1 do momento assinatura adicionou 3 WAVs
+> (`sfx_signature_pressure_01`, `sfx_signature_second_beat_01`,
+> `sfx_signature_second_pulse_01`), gerados por
+> `tools/generate_signature_audio.py`. O inventário canônico atualizado está em
+> `assets/audio/CREDITS.md`; este relatório permanece como fechamento da Fase 4.
 
 ---
 

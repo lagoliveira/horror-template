@@ -7,6 +7,10 @@ build/
 # O addon godot_ai é versionado para que o clone de desenvolvimento funcione,
 # mas é removido do staging de export por tools/export_release.sh.
 
+# Python (ferramentas de placeholder)
+__pycache__/
+*.pyc
+
 # Sistema
 .DS_Store
 Thumbs.db

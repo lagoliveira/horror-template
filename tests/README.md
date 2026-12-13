@@ -26,7 +26,7 @@ O script roda, nesta ordem:
 1. `--headless --editor --quit` — importa e compila o projeto.
 2. `--headless --quit-after 3` — inicia a cena principal por alguns frames.
 3. `tests/runner.gd` — casos unitários e de integração.
-4. `tests/audio_smoke.gd` — streams, loops, buses e roteamento de áudio.
+4. `tests/audio_smoke.gd` — streams, loops, buses, roteamento e duck de áudio.
 5. `tests/settings_smoke.gd` — preferências persistentes e painel de opções.
 6. `tests/localization_smoke.gd` — traduções, locale, fallback e cobertura.
 7. `tests/accessibility_smoke.gd` — escala de texto, remapeamento e legendas.
@@ -83,8 +83,10 @@ godot --headless --path . --script res://tests/accessibility_smoke.gd
 ```
 
 `content_smoke.gd` também valida o momento assinatura: após fechar o leitor de
-`lore_b`, o jogo permanece em `RUNNING`, o painel da passagem abre, a luz do
-corredor apaga e só então o ending automático é emitido (ADR-0011).
+`lore_b`, o jogo permanece em `RUNNING`, a pressão não posicional dispara, o
+painel da passagem abre, a luz do corredor apaga, a música sofre duck, a segunda
+batida toca aos 1,8 s e só então o ending automático é emitido (ADR-0011). O
+teste também confere que o fechamento do lore não toca `ui_resume`.
 
 ## Localização
 

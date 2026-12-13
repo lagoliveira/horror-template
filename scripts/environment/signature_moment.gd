@@ -25,19 +25,38 @@ extends Node
 @export var light_failure_seconds: float = 1.4
 ## Player posicional do som distante da passagem.
 @export var distant_player_path: NodePath
+## Camada não posicional de pressão: funciona com o jogador de costas.
+@export var pressure_player_path: NodePath
+## Segunda batida posicional, aos ~1,8 s, para recompensar quem vira.
+@export var second_beat_player_path: NodePath
+## Pulso não posicional curto que confirma a segunda batida de costas.
+@export var second_pulse_player_path: NodePath
 ## Ambiência pedida ao SoundManager; vazio desliga a camada.
 @export var ambience_id: StringName = &""
 ## Quanto o ending automático espera a reação terminar antes de aparecer. O QA
 ## de S1-21 mediu 2,4 s como curto para o jogador virar (~157°); 3,2 s mantém a
 ## porta/luz legíveis sem alongar demais o silêncio.
 @export var ending_hold_seconds: float = 3.2
+## Atraso da segunda batida dentro da janela do ending.
+@export var second_beat_delay_seconds: float = 1.8
+## Duck aplicado à música durante a janela; 0 desliga.
+@export var music_duck_db: float = -10.0
+## Duração total do duck (ataque + espera + retorno).
+@export var music_duck_seconds: float = 2.8
 
 var _armed: bool = false
 var _triggered: bool = false
 var _door_panel: Node3D
 var _light: Light3D
 var _distant_player: AudioStreamPlayer3D
+var _pressure_player: AudioStreamPlayer
+var _second_beat_player: AudioStreamPlayer3D
+var _second_pulse_player: AudioStreamPlayer
 var _door_start: Vector3
+var _second_beat_tween: Tween
+## Flags de diagnóstico para o smoke test; o playback real é omitido headless.
+var _pressure_fired: bool = false
+var _second_beat_fired: bool = false
 
 
 func _ready() -> void:
@@ -46,6 +65,13 @@ func _ready() -> void:
 	_door_panel = get_node_or_null(door_panel_path) as Node3D
 	_light = get_node_or_null(light_path) as Light3D
 	_distant_player = get_node_or_null(distant_player_path) as AudioStreamPlayer3D
+	_pressure_player = get_node_or_null(pressure_player_path) as AudioStreamPlayer
+	_second_beat_player = (
+		get_node_or_null(second_beat_player_path) as AudioStreamPlayer3D
+	)
+	_second_pulse_player = (
+		get_node_or_null(second_pulse_player_path) as AudioStreamPlayer
+	)
 
 	if _door_panel != null:
 		_door_start = _door_panel.position
@@ -58,13 +84,22 @@ func _ready() -> void:
 		_apply_final_state()
 
 
-## Desconecta os sinais globais ao sair da árvore (setor recarregado).
+## Desconecta os sinais globais ao sair da árvore (setor recarregado) e cancela
+## a segunda batida/duck pendentes para não vazarem para a sessão nova.
 func _exit_tree() -> void:
 	if EventBus.item_collected.is_connected(_on_item_collected):
 		EventBus.item_collected.disconnect(_on_item_collected)
 
 	if EventBus.game_state_changed.is_connected(_on_game_state_changed):
 		EventBus.game_state_changed.disconnect(_on_game_state_changed)
+
+	if _second_beat_tween != null and _second_beat_tween.is_valid():
+		_second_beat_tween.kill()
+
+	_second_beat_tween = null
+
+	if is_instance_valid(SoundManager):
+		SoundManager.stop_music_duck()
 
 
 ## Arma a reação na coleta. O início efetivo é adiado porque a mesma coleta abre
@@ -120,14 +155,68 @@ func _start() -> void:
 	_play_moment()
 
 
-## Executa a resposta audiovisual única: porta, luz, ambiência e som distante.
+## Executa a resposta audiovisual única: pressão, porta, luz, ambiência e som
+## distante; agenda a segunda batida para preencher a janela do ending.
 func _play_moment() -> void:
+	_play_pressure()
+	_duck_music()
 	_open_door()
 	_fail_light()
 	EventBus.ambience_requested.emit(ambience_id)
+	_play_if_audible(_distant_player)
+	_schedule_second_beat()
 
-	if _distant_player != null and DisplayServer.get_name() != "headless":
-		_distant_player.play()
+
+## Toca a camada não posicional que funciona com o jogador de costas.
+func _play_pressure() -> void:
+	_pressure_fired = true
+	_play_if_audible(_pressure_player)
+
+
+## Abaixa a música para o silêncio escuro não competir com o beat.
+func _duck_music() -> void:
+	if music_duck_db >= 0.0 or music_duck_seconds <= 0.0:
+		return
+
+	if is_instance_valid(SoundManager):
+		SoundManager.duck_music(music_duck_db, music_duck_seconds)
+
+
+## Agenda a segunda batida dentro da janela; o tween morre com o nó/setor.
+func _schedule_second_beat() -> void:
+	if second_beat_delay_seconds <= 0.0:
+		_play_second_beat()
+		return
+
+	if _second_beat_tween != null and _second_beat_tween.is_valid():
+		_second_beat_tween.kill()
+
+	_second_beat_tween = create_tween()
+	_second_beat_tween.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+	_second_beat_tween.tween_interval(second_beat_delay_seconds)
+	_second_beat_tween.tween_callback(_play_second_beat)
+
+
+## Segunda batida: metal no corredor + pulso não posicional de confirmação.
+func _play_second_beat() -> void:
+	if not _triggered:
+		return
+
+	_second_beat_fired = true
+	_play_if_audible(_second_beat_player)
+	_play_if_audible(_second_pulse_player)
+
+
+## Inicia playback apenas em runtime com áudio real; headless só exercita a
+## fiação para não deixar streams vivos no teardown.
+func _play_if_audible(player: Node) -> void:
+	if player == null or DisplayServer.get_name() == "headless":
+		return
+
+	if player is AudioStreamPlayer:
+		(player as AudioStreamPlayer).play()
+	elif player is AudioStreamPlayer3D:
+		(player as AudioStreamPlayer3D).play()
 
 
 ## Desliza o painel da passagem para fora do vão.

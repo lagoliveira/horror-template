@@ -199,6 +199,9 @@ script = ExtResource("7_signature")
 door_panel_path = NodePath("../DoorPanel")
 light_path = NodePath("../LightCold")
 distant_player_path = NodePath("../SignatureDistant")
+pressure_player_path = NodePath("SignaturePressure")
+second_beat_player_path = NodePath("SignatureSecondBeat")
+second_pulse_player_path = NodePath("SignatureSecondPulse")
 ```
 
 - `door_open_seconds` e `light_failure_seconds` controlam a animação.
@@ -206,12 +209,24 @@ distant_player_path = NodePath("../SignatureDistant")
   ending automático, para que a reação seja percebida. A espera é consumida uma
   vez e não afeta endings explícitos por `EndingTrigger`; reiniciar/morrer
   durante a janela invalida a espera em voo.
-- `ambience_id` vazio faz fade-out da ambiência; um ID existente troca a camada
-  pelo `SoundManager`.
-- Em headless o áudio posicional não toca; o resto da reação continua
-  determinístico.
+- `pressure_player_path` e `second_pulse_player_path` são camadas **não
+  posicionais** (bus `SFX`): funcionam com o jogador de costas. O primeiro toca
+  no fechamento do lore; o segundo confirma a segunda batida.
+- `second_beat_delay_seconds` (1,8 s) agenda a segunda batida posicional na
+  passagem, entre o fim da reação visual e o ending.
+- `music_duck_db` / `music_duck_seconds` abrem espaço na música durante a
+  janela; `0` desliga o duck.
+- `ambience_id` vazio corta a ambiência em 0,2 s; um ID existente troca a camada
+  pelo `SoundManager` no crossfade normal.
+- Fechar o leitor de lore não toca `ui_resume`; a retomada do menu mantém o som.
+- Em headless o playback não toca; o resto da reação continua determinístico.
 - Se o setor recarregar com a condição já cumprida, o estado final é reaplicado
   sem repetir animação ou áudio.
+
+Os três WAVs das camadas novas são placeholders CC0 gerados por
+`tools/generate_signature_audio.py` (`sfx_signature_pressure_01.wav`,
+`sfx_signature_second_beat_01.wav`, `sfx_signature_second_pulse_01.wav`). A
+direção de produção está em `docs/guides/direcao-audio-graybox.md`.
 
 O nó é conteúdo de demonstração, não contrato do template: quem deriva pode
 removê-lo, trocar os exports ou criar outra reação usando os mesmos sinais

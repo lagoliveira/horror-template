@@ -114,6 +114,30 @@ transforma o corte de ambiência em parte da reação sem criar um caminho paral
 de áudio. A conexão existente via `sector_changed` continua valendo para trocas
 de setor.
 
+### 6. Reforço do beat e legibilidade de costas (P1)
+
+O playtest mostrou que a reação visual nasce atrás do jogador (a passagem fica a
+~157° da pose de coleta de B) e que o som posicional sozinho não garante a
+leitura. A direção de áudio do graybox
+(`docs/guides/direcao-audio-graybox.md`) propôs duas batidas; a implementação
+manteve o contrato de `EventBus`/`SoundManager`/`AudioComponent`:
+
+- **L1 — pressão não posicional:** `SignaturePressure` toca no `t=0`, no bus
+  `SFX`, para o corpo perceber a mudança mesmo de costas.
+- **L5 — segunda batida:** `SignatureSecondBeat` (3D, na passagem) e
+  `SignatureSecondPulse` (não posicional) tocam aos `1,8 s`, entre o fim da
+  reação visual e o ending.
+- **Corte rápido:** `set_ambience(&"")` usa `0,2 s`; o crossfade de setor
+  continua em `0,8 s`.
+- **Duck de música:** `SoundManager.duck_music(-10 dB, 2,8 s)` abre espaço para
+  o sub e o corte, sem parar/reiniciar a trilha.
+- **Sem blip de menu:** `ui_resume` não toca quando a pausa anterior era
+  `lore`; a retomada do menu mantém o som.
+
+O `SignatureMoment` cancela a segunda batida e o duck ao sair da árvore, para
+não vazarem para um setor/sessão novos. Em headless o playback continua
+suprimido; os testes verificam a fiação e os flags de diagnóstico.
+
 ## Consequences
 
 ### Positive
@@ -123,7 +147,10 @@ de setor.
 - O gate e os dois endings continuam demonstráveis no mesmo percurso.
 - Nenhum estado global novo: a espera é um campo interno do `GameManager`.
 - A reação é opcional por cena; setores sem `SignatureMoment` não mudam.
-- `content_smoke.gd` cobre porta aberta, luz apagada, espera e ending.
+- `content_smoke.gd` cobre porta aberta, luz apagada, espera, duas batidas,
+  duck de música, supressão do `ui_resume` e ending.
+- A legibilidade de costas melhora sem UI: pressão não posicional + corte de
+  ambiência + segunda batida.
 
 ### Negative
 
@@ -135,6 +162,10 @@ de setor.
   pendente (comportamento já existente para múltiplos lore no mesmo frame).
 - O jogador pode continuar atravessando o gate antes de coletar o segundo item;
   a passagem aberta é feedback, não progressão bloqueante.
+- O template ganha três players e três WAVs de assinatura; continuam sendo
+  placeholders CC0 e podem ser substituídos sem mudar o contrato.
+- O duck de música e o corte rápido são perceptíveis e pedem validação por
+  escuta; o guia de áudio registra os alvos de produção.
 
 ### Neutral
 
@@ -149,8 +180,11 @@ de setor.
   durante a espera sem ending fantasma (QA-S1-21-01).
 - O playtest de S1-21 (2026-12-12) confirmou o caminho principal e apontou dois
   riscos: a janela de 2,4 s era curta para virar ~157° e a reação visual podia
-  nascer fora do campo de visão. A espera subiu para 3,2 s; o reforço do beat
-  sonoro/visual é tratado na direção de áudio do graybox.
+  nascer fora do campo de visão. A espera subiu para 3,2 s.
+- A direção de áudio do graybox (2026-12-13) definiu duas batidas e camadas
+  não posicionais. O P1 foi implementado: `content_smoke.gd` verifica pressão,
+  segunda batida, duck e ausência de `ui_resume` ao fechar o lore; o áudio-only
+  e o vídeo-only ainda pedem playtest com 5–8 jogadores.
 
 ## Alternatives Considered
 
@@ -167,3 +201,6 @@ de setor.
 5. **Guardar o `SceneTreeTimer` e cancelá-lo no restart.** Possível, mas o timer
    não expõe cancelamento direto e a corrotina continuaria viva; a geração
    (`_ending_epoch`) é mais simples e cobre restart, menu, morte e ending.
+6. **Uma batida contínua (porta estendida) em vez de duas.** Mais simples, mas
+   perde a separação “primeiro eu percebo, depois eu viro”; a segunda batida
+   usa melhor a janela de 3,2 s e foi a direção escolhida.
