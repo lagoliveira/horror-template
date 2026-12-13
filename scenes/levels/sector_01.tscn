@@ -312,6 +312,9 @@ distant_player_path = NodePath("../SignatureDistant")
 [node name="SignatureDistant" type="AudioStreamPlayer3D" parent="." unique_id=1357924681]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.35, -11.85)
 stream = ExtResource("8_gate_sfx")
-volume_db = -6.0
+volume_db = -3.0
+unit_size = 11.0
 max_distance = 40.0
+panning_strength = 0.5
+pitch_scale = 0.95
 bus = &"SFX"

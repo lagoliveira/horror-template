@@ -33,6 +33,8 @@ Template de projeto para games de **horror atmosférico em primeira pessoa**, co
   itens coletáveis, cadeia de lore, morte narrativa e endings.
 - [`docs/guides/localizacao.md`](docs/guides/localizacao.md) — CSV de strings,
   adicionar idioma, reimportar binários e validar traduções.
+- [`docs/guides/direcao-audio-graybox.md`](docs/guides/direcao-audio-graybox.md)
+  — identidade sonora, camadas, momento assinatura, mix e acessibilidade.
 - [`docs/guides/release-checklist.md`](docs/guides/release-checklist.md) —
   gate, performance, export, licenças e sign-off de release.
 - [`design/reference-brief.md`](design/reference-brief.md) — pilares,
