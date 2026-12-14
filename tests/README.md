@@ -86,11 +86,14 @@ godot --headless --path . --script res://tests/accessibility_smoke.gd
 `lore_b`, o jogo permanece em `RUNNING`, a pressão não posicional dispara, o
 painel da passagem abre, a luz do corredor apaga, a música sofre duck, a segunda
 batida toca aos 1,8 s e só então o ending automático é emitido (ADR-0011). O
-teste também confere que o fechamento do lore não toca `ui_resume`.
+teste também confere que o fechamento do lore não toca `ui_resume`, que L2 usa
+`sfx_signature_distant_door_01.wav`, que `_light_failure_fired` e o stream de L3
+estão ativos, e que as legendas e a vibração são pedidas.
 
 `audio_smoke.gd` também garante que o `game.tscn` não tenha um
 `AudioListener3D` fixo: a `Camera3D` do Player precisa ser o listener 3D, para
-que sons posicionais sigam o jogador e girem com a câmera.
+que sons posicionais sigam o jogador e girem com a câmera. Ele confere ainda que
+`item_pickup` aponta para `sfx_item_evidence_01.wav` (coleta como evidência).
 
 ## Localização
 
@@ -113,10 +116,11 @@ um idioma ou uma string, siga `docs/guides/localizacao.md`.
 
 `SettingsManager` (autoload) guarda volume linear por bus (`Master`, `Music`,
 `SFX`, `UI`, `Ambience`), sensibilidade do look, inversão do eixo Y, FOV, escala
-de texto, redução de movimento, legendas, teclas e botões de gamepad em
-`user://settings.cfg`. Os volumes são multiplicadores sobre o volume definido em
-`default_bus_layout.tres`; 0% silencia o bus de fato. A câmera consulta
-sensibilidade, inversão, FOV e redução de movimento do manager.
+de texto, redução de movimento, legendas de narração, legendas de sons,
+vibração, teclas e botões de gamepad em `user://settings.cfg`. Os volumes são
+multiplicadores sobre o volume definido em `default_bus_layout.tres`; 0%
+silencia o bus de fato. A câmera consulta sensibilidade, inversão, FOV e
+redução de movimento do manager.
 
 `scenes/ui/options_menu.tscn` é reutilizado no menu principal e na pausa. Ele
 constrói os controles em runtime, grava ao fechar/sair e restaura padrões. O
@@ -125,15 +129,20 @@ sessões reais.
 
 ## Acessibilidade
 
-`tests/accessibility_smoke.gd` cobre a base de acessibilidade do S1-10:
+`tests/accessibility_smoke.gd` cobre a base de acessibilidade do S1-10 e do P2:
 
 - limites da escala de texto (100%–150%) e aplicação sem acúmulo de override;
-- persistência de escala, redução de movimento, legendas e teclas;
+- persistência de escala, redução de movimento, legendas de narração, legendas
+  de sons, vibração e teclas;
 - remapeamento de teclado e gamepad no `InputMap`, com troca em conflito,
   restauração e preservação dos eixos analógicos (inclui o botão A, índice zero);
 - leitor de lore com narração: transcrição visível com legendas ligadas, oculta
   para entradas com áudio quando desligadas e sempre visível para lore só-texto;
-- captura no menu de opções: a coluna Gamepad grava o botão e atualiza o rótulo.
+- captura no menu de opções: a coluna Gamepad grava o botão e atualiza o rótulo;
+- legendas de sons: painel do HUD, fila de duas entradas, resolução de chave e
+  opção desligada ignorando o pedido;
+- vibração: `haptic_pulse_count` sobe com a opção ligada e não muda desligada
+  (headless não tem gamepad; o teste verifica a fiação, não o motor).
 
 O teste usa uma `LoreEntry` sintética com `ui_confirm.wav`, salva e restaura o
 snapshot do jogador e espera o servidor de áudio liberar o playback antes de

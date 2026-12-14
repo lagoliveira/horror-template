@@ -38,6 +38,15 @@ explícitos por `EndingTrigger` não esperam.
 | `scripts/autoload/sound_manager.gd` (P1) | `duck_music()`, corte de 0,2 s para ambiência vazia e supressão do `ui_resume` em retomada de lore. |
 | `tests/audio_smoke.gd` (escuta) | Regressão: `game.tscn` sem `AudioListener3D` fixo e câmera do Player `current`. |
 | `tools/generate_signature_audio.py` (**novo**) | Placeholders CC0 de pressão, segunda batida e pulso. |
+| `tools/generate_signature_audio.py` (P2) | Passa a gerar porta distante, falha elétrica e coleta como evidência. |
+| `scripts/autoload/event_bus.gd` (P2) | Sinais `caption_requested(caption_key, duration)` e `haptic_requested(weak, strong, duration)`. |
+| `scripts/autoload/settings_manager.gd` (P2) | `sound_captions_enabled`, `haptics_enabled`, persistência, setters e `_on_haptic_requested`. |
+| `scripts/ui/hud.gd` / `scenes/ui/hud.tscn` (P2) | `%CaptionPanel`/`%CaptionLabel`/`%CaptionTimer` e fila de legendas. |
+| `scripts/ui/options_menu.gd` (P2) | Checkboxes de legendas de sons e vibração. |
+| `scripts/autoload/sound_manager.gd` (P2) | `item_pickup` aponta para `sfx_item_evidence_01.wav`. |
+| `scenes/levels/sector_01.tscn` (P2) | `SignatureDistant` com asset próprio; `SignatureLightFailure` e export `light_failure_player_path`. |
+| `default_bus_layout.tres` (P2) | `Music -16` / `Ambience -14` (provisório medido). |
+| `translations/strings.csv` (P2) | Opções e legendas de assinatura em pt_BR/en/es. |
 | `docs/guides/direcao-audio-graybox.md` (**novo**) | Direção de áudio do graybox e estado do P0/P1. |
 | `docs/architecture/adr-0011-momento-assinatura.md` (**novo**) | Decisão, alternativas e consequências. |
 | `production/reports/listening-signature-p1.md` (**novo**) | Escuta técnica do P1 e achados de espacialização. |
@@ -103,14 +112,45 @@ explícitos por `EndingTrigger` não esperam.
   implementado: duas batidas, pressão não posicional, corte rápido, duck de
   música e `ui_resume` suprimido no fechamento do lore.
 
-## 7. Pendências
+## 7. P2 — assets próprios, evidência e acessibilidade
 
-- Nenhuma para o escopo da demo.
-- A validação perceptiva do P1 (4/5 percebem de costas antes de 1,5 s; 4/5
-  viram antes do ending) ainda precisa de playtest com 5–8 jogadores e escuta
-  dos novos placeholders. O kit está em `production/playtests/signature-p1/`.
-- A escuta técnica recomenda testar a pressão em alto-falante de notebook/TV,
-  decidir se a primeira batida precisa de transiente e se `panning_strength`
-  0,5 é suficiente; nada disso deve mudar antes da sessão humana.
+O P2 fechou as pendências de áudio do P1 sem novo autoload e sem mudar o fluxo:
+
+| Item | Implementação |
+|---|---|
+| L2 porta distante | `sfx_signature_distant_door_01.wav` (2,6 s) substitui o `gate_transition`; `volume_db=1` e modos de médio no asset. |
+| L3 falha elétrica | `sfx_signature_light_failure_01.wav` (1,5 s) em `SignatureLightFailure`; dispara com o tween da luz. |
+| Coleta como evidência | `sfx_item_evidence_01.wav` (0,95 s) no mesmo ID `item_pickup` e bus `SFX`. |
+| Mix | `Music -16` / `Ambience -14`; bed duckado ~4 dB abaixo e camadas 12–13 dB acima dele. |
+| Legendas de sons | `EventBus.caption_requested` + fila no HUD; `sound_captions_enabled`; chaves sem spoiler. |
+| Vibração | `EventBus.haptic_requested` + `SettingsManager`; `haptics_enabled`; só com gamepad. |
+
+**Comportamento de acessibilidade:** a legenda aparece na linha inferior do HUD
+por ~2 s, descreve o som (“zumbido grave; estalos elétricos e uma porta ao
+longe”) e não revela que a passagem abriu. A vibração dá dois pulsos curtos nas
+batidas; sem gamepad, não faz nada. Nenhuma das duas substitui a reação visual.
+
+**Medição:** o P2 mostrou que a porta isolada estava em RMS −40,5 dBFS e a
+segunda batida em −42,2 dBFS, abaixo do bed duckado. Com os assets novos e os
+níveis corrigidos, foram para −33,7 e −35,3 dBFS, 12–13 dB acima do bed. O pico
+do evento ficou em −12,5 dBFS, sem atuar o limiter. Detalhes em
+`production/reports/listening-signature-p2.md`.
+
+**Cobertura:** `content_smoke` verifica L2/L3, `_light_failure_fired`, as duas
+legendas e a contagem de vibração; `accessibility_smoke` cobre persistência,
+checkbox, fila de legendas e opção desligada; `audio_smoke` cobre o stream de
+evidência; `settings_smoke` espera 5 controles de acessibilidade.
+
+## 8. Pendências
+
+- Nenhuma pendência de implementação para o escopo da demo.
+- A validação perceptiva (4/5 percebem de costas antes de 1,5 s; 4/5 viram antes
+  do ending) ainda precisa de playtest com 5–8 jogadores e escuta dos assets
+  novos. O kit está em `production/playtests/signature-p1/`.
+- Legendas de sons e vibração estão implementadas e cobertas por teste headless,
+  mas ainda não foram validadas com pessoas surdas nem com gamepad real.
+- A escuta técnica do P2 recomenda testar a porta em alto-falante de notebook/TV,
+  decidir se a primeira batida precisa de transiente e se `panning_strength` 0,5
+  é suficiente; nada disso deve mudar antes da sessão humana.
 - Se o jogo derivado trocar o `lore_b` ou o `ending_truth`, ajustar
   `required_item_count` e `ending_hold_seconds` ao novo ritmo.

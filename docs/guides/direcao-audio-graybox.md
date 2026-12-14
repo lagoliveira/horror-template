@@ -1,18 +1,22 @@
 # Direção de áudio do graybox — Template de Horror
 
-> **Status:** direção para o graybox; P0.1 e P1.1–P1.5 implementados. O restante
-> continua como recomendação de produção/escuta. A escuta técnica do P1
-> (2026-12-13) corrigiu o listener 3D fixo e deixou achados para a sessão humana.
-> **Data:** 2026-12-13
+> **Status:** direção para o graybox; P0.1, P1.1–P1.5 e o P2 (assets próprios,
+> evidência, captions/haptics, mix) implementados. O restante continua como
+> recomendação de produção/escuta. A escuta técnica do P1 (2026-12-13) corrigiu
+> o listener 3D fixo; a do P2 (2026-12-14) desmascarou a porta e a segunda
+> batida. Falta a sessão humana.
+> **Data:** 2026-12-14
 > **Escopo:** identidade sonora, mapa de camadas por contexto, momento assinatura,
 > mix e dinâmica, coerência arte/áudio, acessibilidade e implementação no contrato
 > atual.
 > **Fontes:** `design/reference-brief.md`, `docs/architecture/adr-0011-momento-assinatura.md`,
 > `production/reports/playtest-signature-moment.md`, `production/reports/polish-01-audio.md`,
-> `production/reports/polish-01-visual.md`, `scripts/autoload/sound_manager.gd`,
-> `scripts/environment/signature_moment.gd`, `scenes/levels/sector_01.tscn`,
-> `scenes/levels/sector_02.tscn`, `tools/generate_audio_placeholders.py`,
-> `default_bus_layout.tres`.
+> `production/reports/polish-01-visual.md`, `production/reports/listening-signature-p1.md`,
+> `production/reports/listening-signature-p2.md`,
+> `scripts/autoload/sound_manager.gd`, `scripts/environment/signature_moment.gd`,
+> `scenes/levels/sector_01.tscn`, `scenes/levels/sector_02.tscn`,
+> `tools/generate_audio_placeholders.py`, `tools/generate_signature_audio.py`,
+> `assets/audio/CREDITS.md`, `default_bus_layout.tres`.
 
 **Como ler os rótulos deste documento:**
 
@@ -376,32 +380,42 @@ viro”. Recomendação: duas batidas.
   tem thump de porta próxima.
 - Colocar L1/L4 só na ambiência. Se o jogador mutar Ambience, o beat desaparece.
 
-### 3.9 Estado da implementação (P1)
+### 3.9 Estado da implementação (P1 + P2)
 
 Implementado no graybox, dentro do contrato atual:
 
 | Item | Onde | Estado |
 |---|---|---|
 | L1 pressão não posicional | `SignaturePressure` em `sector_01.tscn` | `sfx_signature_pressure_01.wav`, bus `SFX`, `volume_db=-8`. |
+| L2 porta distante | `SignatureDistant` | `sfx_signature_distant_door_01.wav` próprio, `volume_db=1`, `unit_size=11`, `panning_strength=0.5`. |
+| L3 falha elétrica | `SignatureLightFailure` em `SignatureMoment` | `sfx_signature_light_failure_01.wav`; export `light_failure_player_path`; dispara junto do tween da luz. |
 | L5 segunda batida | `SignatureSecondBeat` (3D) + `SignatureSecondPulse` (global) | Toca aos 1,8 s; o 3D fica na passagem, o pulso garante leitura de costas. |
+| Coleta como evidência | `SoundManager.DEFAULT_SFX_PATHS[&"item_pickup"]` | `sfx_item_evidence_01.wav` (papel/fita); mesmo ID e bus, sem chime. |
 | Corte rápido de ambiência | `SoundManager.set_ambience(&"")` | `0,2 s`; crossfade de setor continua `0,8 s`. |
 | Duck de música | `SoundManager.duck_music()` | `-10 dB` por `2,8 s`, com ataque `0,15 s` e retorno `0,35 s`. |
 | `ui_resume` suprimido | `SoundManager._on_game_state_changed()` | Pausa `lore` não toca blip; menu continua. |
-| P0.1 na cena | `SignatureDistant` | `volume_db=-3`, `unit_size=11`, `panning_strength=0.5`, `pitch_scale=0.95`. |
-| Listener 3D | `scenes/main/game.tscn` | **Corrigido na escuta técnica:** `AudioListener3D` fixo removido; a câmera do Player é o listener. Regressão em `audio_smoke`. |
+| Mix | `default_bus_layout.tres` | `Music -16` / `Ambience -14` (provisório medido). |
+| Legendas de sons | `EventBus.caption_requested` + `%CaptionPanel` no HUD | Opcional em `sound_captions_enabled`; fila de 2 linhas; chaves sem spoiler. |
+| Vibração | `EventBus.haptic_requested` + `SettingsManager` | Opcional em `haptics_enabled`; só com gamepad; duas batidas pedem pulso. |
+| Listener 3D | `scenes/main/game.tscn` | **Corrigido na escuta do P1:** `AudioListener3D` fixo removido; a câmera do Player é o listener. Regressão em `audio_smoke`. |
 
-Ainda pendente: L2/L3 com assets próprios, rebalanceamento de buses por escuta,
-item como evidência, captions/haptics e validação com 5–8 jogadores. Os WAVs
-novos são placeholders CC0 gerados por `tools/generate_signature_audio.py`.
+Ainda pendente: validação com 5–8 jogadores, escuta em alto-falante pequeno e
+decisão final de loudness. Os WAVs novos são placeholders CC0 gerados por
+`tools/generate_signature_audio.py`.
 
-**Achados da escuta técnica (2026-12-13):** o bed medido no ponto do jogador
-ficou em ~−31,5 dBFS RMS e o pico do evento em −14,8 dBFS, com 14,8 dB de
-headroom e sem limitador. A primeira batida é um swell (pico em ~0,7 s), não um
-transiente; a segunda fica ~6 dB acima do bed. A pressão tem 16 dB de diferença
-entre 20–120 Hz e 120–500 Hz, então pode sumir em notebook/TV sem subwoofer. A
-porta a 17 m tem apenas 0,8 dB de diferença L/R isolada; o panning não codifica
-frente/trás. Detalhes e números em
-`production/reports/listening-signature-p1.md`; protocolo humano em
+**Achados da escuta técnica do P1 (2026-12-13):** o bed medido no ponto do
+jogador ficou em ~−31,5 dBFS RMS e o pico do evento em −14,8 dBFS, com 14,8 dB
+de headroom e sem limitador. A primeira batida é um swell (pico em ~0,7 s), não
+um transiente; a segunda fica ~6 dB acima do bed. A pressão tem 16 dB de
+diferença entre 20–120 Hz e 120–500 Hz, então pode sumir em notebook/TV sem
+subwoofer. A porta a 17 m tem apenas 0,8 dB de diferença L/R isolada; o panning
+não codifica frente/trás. Detalhes em `production/reports/listening-signature-p1.md`.
+
+**Achados da escuta técnica do P2 (2026-12-14):** a porta e a segunda batida
+ficavam abaixo do bed duckado. Com o mix novo e os níveis corrigidos, a porta
+subiu ~6,4 dB e a segunda batida ~6,9 dB; as duas ficam 12–13 dB acima do bed
+na janela do evento. O bed duckado caiu ~4 dB com `Music -16` / `Ambience -14`.
+Números em `production/reports/listening-signature-p2.md`; protocolo humano em
 `production/playtests/signature-p1/`.
 
 ---
@@ -417,15 +431,17 @@ ponto de partida para escuta, não uma verdade medida.
 | Bus | Atual | Alvo provisório | Conteúdo | Alvo de loudness/peak |
 |---|---:|---:|---|---|
 | `Master` | 0 dB | 0 dB | Soma final + limiter | -20 a -18 LUFS-I em gameplay; -18 em morte/ending; true peak ≤ -1,0 dBTP |
-| `Music` | -12 dB | **-16 dB** | Trilhas/drones | -24 a -20 LUFS-I em gameplay; -20 no menu; -18 no ending |
+| `Music` | -16 dB | -16 dB | Trilhas/drones | -24 a -20 LUFS-I em gameplay; -20 no menu; -18 no ending |
 | `SFX` | -4 dB | -4 dB | Passos, foco, item, porta, stingers, assinatura | -18 a -12 LUFS-S em eventos; one-shots com peak -6 a -3 dBFS |
 | `UI` | -8 dB | -8 dB | UI e narração de lore | -22 a -18 LUFS-I; narração inteligível |
-| `Ambience` | -18 dB | **-14 dB** | Loops de menu/setor | -30 a -26 LUFS-I; chão, nunca protagonista |
+| `Ambience` | -14 dB | -14 dB | Loops de menu/setor | -30 a -26 LUFS-I; chão, nunca protagonista |
 
-**Por que subir Ambience e descer Music:** hoje a música está 6 dB acima da
+**Por que subir Ambience e descer Music:** a música estava 6 dB acima da
 ambiência no layout, mas a ambiência é a identidade do jogo. O alvo é a
 ambiência ser o chão audível e a música uma textura 2–4 dB abaixo. O corte de
-ambiência fica muito mais perceptível. Validar por escuta; se a ambiência
+ambiência fica muito mais perceptível. O P2 aplicou `Music -16` / `Ambience -14`
+como **provisório medido**: o bed duckado caiu ~4 dB e as camadas do evento
+passaram a ficar 12–13 dB acima dele. Ainda é decisão de escuta; se a ambiência
 “engolir” os passos, subir o SFX ou reduzir o loop, não a música.
 
 ### 4.2 Headroom e limiter
@@ -576,6 +592,29 @@ do item B (`AudioEffectCapture`, 3,6 s). O que isso mudou:
 
 Relatório completo: `production/reports/listening-signature-p1.md`.
 
+### 5.6 Escuta técnica do P2 (2026-12-14)
+
+Mesma pose e mesmo método, com dois presets de bus (`old`/`new`), o bed duckado
+capturado com `SFX` mudo e cada camada capturada sozinha. O que mudou:
+
+- **Porta e segunda batida estavam mascaradas** no P1: a porta isolada tinha
+  RMS −40,5 dBFS e a segunda batida −42,2 dBFS, abaixo do bed duckado (~−37,4).
+  Com os assets novos, `+1 dB` na porta, `+5 dB` na segunda batida e o mix novo,
+  a porta foi para RMS −33,7 / pico −20,6 e a segunda para RMS −35,3 / pico
+  −19,4: **12–13 dB acima** do bed duckado.
+- **Mix:** o bed duckado caiu de −37,4 para −41,3 dBFS RMS (~4 dB), o que abre
+  espaço para o evento sem subir o SFX.
+- **Espectro da porta:** continua liderada pelo sub, mas ganhou modos em
+  145–330 Hz; é a única camada do beat com médio relevante (no ponto do jogador,
+  ~22 dB acima da pressão nessa banda).
+- **Falha elétrica:** estalo + zumbido com médio/agudo; atravessa alto-falante
+  pequeno e sincroniza com o tween da luz.
+- **Coleta:** papel/fita em 500 Hz–8 kHz, pico em ~104 ms. Deixou de ser chime.
+- **Headroom:** pico do evento em −12,5 dBFS e o da coleta em −12,8 dBFS; o
+  limitador não atuou.
+
+Relatório completo: `production/reports/listening-signature-p2.md`.
+
 ---
 
 ## 6. Acessibilidade e redundância de canais
@@ -584,52 +623,56 @@ Relatório completo: `production/reports/listening-signature-p1.md`.
 
 | Recurso | Onde | Cobertura | Limite |
 |---|---|---|---|
-| Legendas de narração | `SettingsManager.subtitles_enabled`, `LoreReader` | Mostra o texto quando o lore tem áudio; lore só-texto continua visível | Não cobre SFX/ambiência. |
+| Legendas de narração | `SettingsManager.subtitles_enabled`, `LoreReader` | Mostra o texto quando o lore tem áudio; lore só-texto continua visível | Não cobre SFX por si só. |
+| Legendas de sons | `SettingsManager.sound_captions_enabled`, `hud.gd` | Fila no HUD para eventos não verbais via `caption_requested` | Não legenda passos/UI; texto sem spoiler. |
+| Vibração | `SettingsManager.haptics_enabled`, `EventBus.haptic_requested` | Pulsos nas duas batidas com gamepad conectado | Sem gamepad no PC/headless; é redundância, não substituto. |
 | Volume por bus | `SettingsManager.set_bus_volume` | Master, Music, SFX, UI, Ambience (0–1, mute em 0) | Não há “night mode”/compressão. |
 | Redução de movimento | `SettingsManager.reduce_motion`, `CameraComponent` | Desliga bob/shake de câmera | Porta/luz continuam animando (correto). |
 | Escala de texto | `SettingsManager.ui_text_scale` | 100–150% | Não afeta áudio. |
 | Remapeamento | `SettingsManager` | Teclado/gamepad | Não afeta áudio. |
-| Localização | `TranslationServer`, `strings.csv` | pt_BR/en/es | Legendas de SFX novas precisam de chaves. |
+| Localização | `TranslationServer`, `strings.csv` | pt_BR/en/es, incluindo chaves de legenda de som | Chave nova exige as três colunas. |
 | Headless | `SoundManager`, `SignatureMoment` | Não inicia playback; roteamento testado | Não valida percepção. |
 
 ### 6.2 O que falta
 
-| Lacuna | Impacto | Menor solução | Prioridade |
+| Lacuna | Impacto | Menor solução | Status |
 |---|---|---|---|
-| Legenda de sons não falados | Jogador surdo não recebe o beat da porta/sub | Overlay de caption no HUD + `caption_requested` | P2 |
-| Cue visual não direcional | Jogador de costas não vê a reação | R2 (pulso ambiente) ou R1 (pulso da luz) | P1/P2 |
-| Vibração | Jogador com gamepad e sem áudio não sente o beat | `Input.start_joy_vibration` opcional | P2 |
-| Duck de música/ambiência na leitura | Narração compete com o loop | Duck por motivo de pausa | P2 |
-| “Night mode”/compressão | Volume baixo à noite esconde detalhes | Compressor leve no Master, opcional | P2 |
-| Teste de mono/caixa de TV | Sub pode sumir | Harmônico 90–140 Hz + teste | P1 |
+| Legenda de sons não falados | Jogador surdo não recebe o beat da porta/sub | Overlay de caption no HUD + `caption_requested` | **Feito no P2** (`sound_captions_enabled`). |
+| Cue visual não direcional | Jogador de costas não vê a reação | R2 (pulso ambiente) ou R1 (pulso da luz) | P1/P2 pendente. |
+| Vibração | Jogador com gamepad e sem áudio não sente o beat | `Input.start_joy_vibration` opcional | **Feito no P2** (`haptics_enabled`). |
+| Duck de música/ambiência na leitura | Narração compete com o loop | Duck por motivo de pausa | P2 pendente. |
+| “Night mode”/compressão | Volume baixo à noite esconde detalhes | Compressor leve no Master, opcional | P2 pendente. |
+| Teste de mono/caixa de TV | Sub pode sumir | Harmônico 90–140 Hz + teste | P1; asset novo tem médio, teste pendente. |
 
 ### 6.3 Legenda de sons não falados
 
-Se acessibilidade for priorizada, o caminho limpo é um overlay de legenda no HUD
-(não um popup de objetivo):
+Implementado no P2. O overlay de legenda fica no HUD (não é popup de objetivo):
 
 - Linha inferior, no máximo 2 linhas, 2,0–2,5 s, sem bloquear input.
-- Respeita `subtitles_enabled` (ou uma opção separada `ambient_captions_enabled`
-  se o time quiser distinguir narração de ambiente).
-- Chaves de tradução em `translations/strings.csv`:
-  - `CAPTION_SIGNATURE_ROOM` — “[o ar muda; um estalo elétrico ao longe]”
-  - `CAPTION_SIGNATURE_DOOR` — “[metal pesado se move ao longe]”
-  - `CAPTION_SIGNATURE_SECOND_BEAT` — “[algo se acomoda no corredor]”
+- Opção separada `sound_captions_enabled` (não depende de `subtitles_enabled`,
+  que continua sendo narração de lore).
+- Fila em `hud.gd`/`hud.tscn` (`%CaptionPanel`, `%CaptionLabel`,
+  `%CaptionTimer`); ao sair de `RUNNING`, a fila é limpa.
+- Chaves em `translations/strings.csv`:
+  - `CAPTION_SIGNATURE_OPEN` — “Um zumbido grave; estalos elétricos e uma porta
+    ao longe.”
+  - `CAPTION_SIGNATURE_SECOND_BEAT` — “Metal se acomoda ao longe.”
 - Não legendar cada passo ou cada clique de UI; só eventos de leitura
   narrativa/espacial.
-- Implementação: novo sinal `EventBus.caption_requested(text_key, duration)`
-  consumido por um overlay no HUD; **não** criar autoload. Isso amplia o
-  EventBus, então exigiria ADR (P2).
-- Alternativa sem novo sinal: usar o texto do Registro II + R2/R1; é o que já
-  existe. A legenda é redundância, não a solução principal.
+- Implementação: `EventBus.caption_requested(caption_key, duration)` consumido
+  pelo HUD; **sem autoload novo**.
+- O texto descreve o som, não o significado. “A passagem abriu” seria spoiler.
 
 ### 6.4 Vibração
 
-- Opcional e desligável; gamepad apenas.
-- Pulso fraco no `t≈0,2 s` (0,25/0,45/0,3) e um segundo mais fraco no `t≈1,8 s`
-  (0,15/0,25/0,2). Não usar vibração contínua nem “rumble” de combate.
-- Implementação: `Input.start_joy_vibration` no `SignatureMoment` (com guarda
-  `Input.get_connected_joypads().is_empty()`) ou componente no player. P2.
+Implementado no P2:
+
+- Opcional e desligável (`haptics_enabled`); gamepad apenas.
+- `SignatureMoment` emite `EventBus.haptic_requested` nas duas batidas
+  (0,20/0,55/0,40 no início e 0,15/0,28/0,22 aos 1,8 s; o segundo é mais fraco).
+- `SettingsManager` chama `Input.start_joy_vibration` só com a opção ligada e
+  `Input.get_connected_joypads()` não vazio; sem gamepad, não faz nada.
+- Não usar vibração contínua nem “rumble” de combate.
 - Não acoplar a `reduce_motion`; são opções diferentes.
 
 ### 6.5 Testes de canal
@@ -639,7 +682,8 @@ Se acessibilidade for priorizada, o caminho limpo é um overlay de legenda no HU
 | Só áudio | Vídeo/monitor desligado ou olhos fechados | 4/5 descrevem “a sala mudou” antes de 1,5 s. |
 | Só vídeo | Áudio mudo | 4/5 percebem R2/R1 + porta/luz + texto. |
 | Ambos | Padrão | 4/5 viram e explicam o ending. |
-| Legendas on/off | `subtitles_enabled` | Legendas de lore aparecem/somem; caption de SFX (se existir) idem. |
+| Legendas on/off | `sound_captions_enabled` | Legenda de som aparece/some; narração de lore independe. |
+| Vibração on/off | `haptics_enabled` | Pulso nas duas batidas só com gamepad e opção ligada. |
 | Redução de movimento | `reduce_motion` | Porta/luz continuam legíveis; sem shake. |
 | Mono | Um alto-falante | Sub não some; sem cancelamento. |
 | Volume 50% | SFX/Ambience pela metade | Beat ainda audível; sem distorção. |
@@ -734,6 +778,11 @@ internos do `SoundManager`/`GameManager`.
 propostas de produção; podem ser gerados por um gerador separado aprovado ou
 por foley/síntese fora do template. Registrar licença em
 `assets/audio/CREDITS.md` e configurar loop/compressão no `.import`.
+
+> **P2:** o gerador separado `tools/generate_signature_audio.py` já produziu
+> `sfx_signature_distant_door_01.wav` (2,6 s), `sfx_signature_light_failure_01.wav`
+> (1,5 s) e `sfx_item_evidence_01.wav` (0,95 s). A tabela abaixo continua sendo
+> o alvo de produção; os nomes realizados estão em `assets/audio/CREDITS.md`.
 
 | Arquivo | Duração | Conteúdo | Loop | Bus | Nível alvo | Observações |
 |---|---:|---|---|---|---:|---|
@@ -844,9 +893,9 @@ Nomes seguem `[categoria]_[contexto]_[nome]_[variante].[ext]`:
 
 | # | Ação | Onde | Esforço | Critério de verificação |
 |---|---|---|---|---|
-| P0.1 | **Aplicado em `5631fd3`:** `SignatureDistant` com `volume_db=-3`, `unit_size=11`, `max_distance=40`, `panning_strength=0.5`, `pitch_scale=0.95` (testar); filtro de distância continua pendente | `sector_01.tscn` | 0,5 h | De costas/olhos fechados, o som é claramente audível; não parece colado; sem clipping. |
+| P0.1 | **Aplicado em `5631fd3`, revisado no P2:** `SignatureDistant` com `volume_db=1`, `unit_size=11`, `max_distance=40`, `panning_strength=0.5`; o `pitch_scale=0.95` do P0.1 foi retirado no P1 | `sector_01.tscn` | 0,5 h | De costas/olhos fechados, o som é claramente audível; não parece colado; sem clipping. |
 | P0.2 | Manter `door_open_seconds=1.2`, `light_failure_seconds=1.4`, `ending_hold_seconds=3.2`; não estender sem asset novo | `SignatureMoment`/cena | 0,2 h | Porta/luz terminam antes do ending; sem dessincronia com o placeholder. |
-| P0.3 | **Pendente de escuta:** rebalancear `Music` para -16 dB e `Ambience` para -14 dB, se a escuta confirmar. A captura mostra que o bed duckado ainda fica em ~−32 dBFS e que a ambiência já está ~8 dB abaixo da música; o ganho real do rebalanceamento só se decide de ouvido | `default_bus_layout.tres` | 0,5 h | O corte de ambiência fica mais perceptível; passos ainda audíveis; sem clipping. |
+| P0.3 | **Aplicado no P2 como provisório medido:** `Music -16` / `Ambience -14`; o bed duckado caiu ~4 dB e as camadas do evento ficaram 12–13 dB acima dele. A decisão final continua de ouvido | `default_bus_layout.tres` | 0,5 h | O corte de ambiência fica mais perceptível; passos ainda audíveis; sem clipping. |
 | P0.4 | **Feito:** documentar e aceitar as limitações do placeholder: `gate_transition` como som distante, `ui_resume` no `t=0`, fade de 0,8 s | este guia | 0,2 h | Time ciente; P1 cobre. |
 | P0.5 | **Kit pronto:** teste de pose real com 5–8 jogadores, C/A/B e dispositivo | `production/playtests/signature-p1/` | 0,5–1 dia | 4/5 percebem antes de 1,5 s; 4/5 viram antes do ending; registrar o que falhou. |
 | P0.6 | **Feito:** remover o `AudioListener3D` fixo do `game.tscn`; a câmera do Player é o listener 3D; regressão em `audio_smoke` | `game.tscn`, `tests/audio_smoke.gd` | 0,2 h | Som 3D segue a câmera; L/R deixa de ser idêntico; gate verde. |
@@ -863,10 +912,10 @@ gerador. É o máximo que dá para fazer sem tocar no contrato.
 | P1.3 | **Feito:** corte rápido de ambiência para ID vazio em 0,2 s | `sound_manager.gd` | 0,5 h | Crossfade de setor continua 0,8 s; sem clique a validar por escuta. |
 | P1.4 | **Feito:** `ui_resume` suprimido quando a pausa anterior foi `lore` | `sound_manager.gd` | 1–2 h | `content_smoke` cobre o fechamento do lore; menu mantém o som. |
 | P1.5 | **Feito:** duck de música `-10 dB` por `2,8 s` via `music_duck_db`/`music_duck_seconds` | `SignatureMoment`/`SoundManager` | 0,5–1 dia | `audio_smoke`/`content_smoke` cobrem ataque e retorno; falta escuta. |
-| P1.6 | **L2 porta distante** e **L3 falha elétrica**: novos WAVs + player da luz + export | cena/assets | 1–1,5 dias | Porta/luz sincronizadas; direção preservada; sem “zap”. |
-| P1.7 | **Item como evidência**: substituir `item_pickup` por papel/fita | asset | 0,5 dia | Sem chime; ainda audível; não parece loot. |
-| P1.8 | **Mix/limiter**: peaks -6 a -3 dBFS, ceiling -1 dBTP, LUFS alvo; revisar Music/Ambience | assets/layout | 0,5 dia | Limiter ≤3 dB; true peak ≤ -1 dBTP; sem bombeamento. |
-| P1.9 | **Testes**: estender `audio_smoke`/`content_smoke` para novos players/streams; garantir headless | testes | 0,5 dia | `validate.sh` verde; sem `ERROR`/`WARNING`. |
+| P1.6 | **Feito no P2:** L2 porta distante (`sfx_signature_distant_door_01.wav`) e L3 falha elétrica (`sfx_signature_light_failure_01.wav` + player e export) | cena/assets | 1–1,5 dias | Porta/luz sincronizadas; direção preservada; sem “zap”. |
+| P1.7 | **Feito no P2:** `item_pickup` aponta para `sfx_item_evidence_01.wav` (papel/fita), mesmo ID e bus | asset | 0,5 dia | Sem chime; ainda audível; não parece loot. |
+| P1.8 | **Parcial no P2:** `Music -16` / `Ambience -14` e porta/segunda batida acima do bed; peaks de asset ainda em −5,2/−9,1 dBFS e ceiling do limiter a revisar | assets/layout | 0,5 dia | Limiter ≤3 dB; true peak ≤ -1 dBTP; sem bombeamento. |
+| P1.9 | **Feito no P2:** `audio_smoke` cobre o stream de evidência; `content_smoke` cobre L2/L3, legendas e haptics | testes | 0,5 dia | `validate.sh` verde; sem `ERROR`/`WARNING`. |
 
 **Meta de P1:** 4/5 jogadores percebem a mudança de costas e explicam o ending;
 áudio-only e vídeo-only continuam legíveis; sem jumpscare.
@@ -875,8 +924,8 @@ gerador. É o máximo que dá para fazer sem tocar no contrato.
 
 | # | Ação | Esforço | Critério |
 |---|---|---|---|
-| P2.1 | Captions de SFX no HUD + `caption_requested` + chaves pt_BR/en/es | 1–2 dias | Surdo/baixo volume entende o beat; não vira popup de objetivo. |
-| P2.2 | Vibração opcional no gamepad | 0,5–1 dia | Beat sentido sem áudio; desligável. |
+| P2.1 | **Feito no P2:** captions de SFX no HUD + `caption_requested` + chaves pt_BR/en/es | 1–2 dias | Surdo/baixo volume entende o beat; não vira popup de objetivo. |
+| P2.2 | **Feito no P2:** vibração opcional no gamepad via `haptic_requested` | 0,5–1 dia | Beat sentido sem áudio; desligável. |
 | P2.3 | Duck de música/ambiência em pausa e leitura | 0,5 dia | Narração e leitura respiram; menu não perde o som. |
 | P2.4 | Variantes de ending por `ending_id` (`truth` vs `escape`) | 1–2 dias | Dois endings soam distintos; `SoundManager` usa o ID. |
 | P2.5 | Produção de música/ambiência/footsteps finais | 3–5 dias | Identidade “silêncio habitado”; sem melodia de recompensa. |

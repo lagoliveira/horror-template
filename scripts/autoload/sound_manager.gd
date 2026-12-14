@@ -43,7 +43,7 @@ const DEFAULT_MUSIC_PATHS: Dictionary = {
 }
 const DEFAULT_SFX_PATHS: Dictionary = {
 	&"interaction_focus": "res://assets/audio/sfx/interaction_focus.wav",
-	&"item_pickup": "res://assets/audio/sfx/item_pickup.wav",
+	&"item_pickup": "res://assets/audio/sfx/sfx_item_evidence_01.wav",
 	&"gate_transition": "res://assets/audio/sfx/gate_transition.wav",
 	&"death_stinger": "res://assets/audio/sfx/death_stinger.wav",
 	&"ending_stinger": "res://assets/audio/sfx/ending_stinger.wav",

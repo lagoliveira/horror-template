@@ -25,6 +25,8 @@ extends Node
 @export var light_failure_seconds: float = 1.4
 ## Player posicional do som distante da passagem.
 @export var distant_player_path: NodePath
+## Player da falha elétrica do corredor (L3).
+@export var light_failure_player_path: NodePath
 ## Camada não posicional de pressão: funciona com o jogador de costas.
 @export var pressure_player_path: NodePath
 ## Segunda batida posicional, aos ~1,8 s, para recompensar quem vira.
@@ -44,11 +46,19 @@ extends Node
 ## Duração total do duck (ataque + espera + retorno).
 @export var music_duck_seconds: float = 2.8
 
+## Chaves de legenda de som. O HUD traduz e enfileira uma por vez; o texto
+## descreve o som, não o significado, para não estragar a leitura do jogador.
+const CAPTION_OPEN_KEY: StringName = &"CAPTION_SIGNATURE_OPEN"
+const CAPTION_SECOND_BEAT_KEY: StringName = &"CAPTION_SIGNATURE_SECOND_BEAT"
+const CAPTION_OPEN_SECONDS: float = 2.0
+const CAPTION_SECOND_BEAT_SECONDS: float = 1.4
+
 var _armed: bool = false
 var _triggered: bool = false
 var _door_panel: Node3D
 var _light: Light3D
 var _distant_player: AudioStreamPlayer3D
+var _light_failure_player: AudioStreamPlayer
 var _pressure_player: AudioStreamPlayer
 var _second_beat_player: AudioStreamPlayer3D
 var _second_pulse_player: AudioStreamPlayer
@@ -57,6 +67,7 @@ var _second_beat_tween: Tween
 ## Flags de diagnóstico para o smoke test; o playback real é omitido headless.
 var _pressure_fired: bool = false
 var _second_beat_fired: bool = false
+var _light_failure_fired: bool = false
 
 
 func _ready() -> void:
@@ -65,6 +76,9 @@ func _ready() -> void:
 	_door_panel = get_node_or_null(door_panel_path) as Node3D
 	_light = get_node_or_null(light_path) as Light3D
 	_distant_player = get_node_or_null(distant_player_path) as AudioStreamPlayer3D
+	_light_failure_player = (
+		get_node_or_null(light_failure_player_path) as AudioStreamPlayer
+	)
 	_pressure_player = get_node_or_null(pressure_player_path) as AudioStreamPlayer
 	_second_beat_player = (
 		get_node_or_null(second_beat_player_path) as AudioStreamPlayer3D
@@ -159,6 +173,7 @@ func _start() -> void:
 ## distante; agenda a segunda batida para preencher a janela do ending.
 func _play_moment() -> void:
 	_play_pressure()
+	_emit_caption(CAPTION_OPEN_KEY, CAPTION_OPEN_SECONDS)
 	_duck_music()
 	_open_door()
 	_fail_light()
@@ -167,10 +182,12 @@ func _play_moment() -> void:
 	_schedule_second_beat()
 
 
-## Toca a camada não posicional que funciona com o jogador de costas.
+## Toca a camada não posicional que funciona com o jogador de costas e pede o
+## primeiro pulso de vibração (batida grave).
 func _play_pressure() -> void:
 	_pressure_fired = true
 	_play_if_audible(_pressure_player)
+	EventBus.haptic_requested.emit(0.20, 0.55, 0.40)
 
 
 ## Abaixa a música para o silêncio escuro não competir com o beat.
@@ -205,6 +222,13 @@ func _play_second_beat() -> void:
 	_second_beat_fired = true
 	_play_if_audible(_second_beat_player)
 	_play_if_audible(_second_pulse_player)
+	_emit_caption(CAPTION_SECOND_BEAT_KEY, CAPTION_SECOND_BEAT_SECONDS)
+	EventBus.haptic_requested.emit(0.15, 0.28, 0.22)
+
+
+## Envia uma legenda de som para o HUD; a preferência é checada no HUD.
+func _emit_caption(caption_key: StringName, duration: float) -> void:
+	EventBus.caption_requested.emit(caption_key, duration)
 
 
 ## Inicia playback apenas em runtime com áudio real; headless só exercita a
@@ -238,6 +262,9 @@ func _open_door() -> void:
 ## Pisca e apaga a luz do corredor. Se a luz usar LightFlicker, desliga o
 ## flicker procedural para o tween controlar a energia até o apagão.
 func _fail_light() -> void:
+	_light_failure_fired = true
+	_play_if_audible(_light_failure_player)
+
 	if _light == null:
 		return
 

@@ -18,6 +18,9 @@ var _item_manager: Node
 
 var _ending_id: StringName = &""
 var _failed: bool = false
+## Espiões dos sinais de acessibilidade do momento assinatura.
+var _caption_keys: Array[StringName] = []
+var _haptic_count: int = 0
 
 
 func _initialize() -> void:
@@ -30,6 +33,8 @@ func _initialize() -> void:
 	_check(_item_manager != null, "ItemManager disponível")
 
 	_event_bus.connect("ending_requested", _on_ending_requested)
+	_event_bus.connect("caption_requested", _on_caption_requested)
+	_event_bus.connect("haptic_requested", _on_haptic_requested)
 	_run()
 
 
@@ -142,6 +147,35 @@ func _run() -> void:
 		"música ducked durante o beat"
 	)
 
+	var distant := current_scene.get_node_or_null(
+		"LevelContainer/Sector01/SignatureDistant"
+	) as AudioStreamPlayer3D
+	var light_failure: AudioStreamPlayer = null
+
+	if signature != null:
+		light_failure = signature.get_node_or_null(
+			"SignatureLightFailure"
+		) as AudioStreamPlayer
+
+	_check(
+		distant != null
+		and distant.stream != null
+		and distant.stream.resource_path.ends_with("sfx_signature_distant_door_01.wav"),
+		"L2 usa a porta distante própria"
+	)
+	_check(
+		light_failure != null and light_failure.stream != null,
+		"L3 falha elétrica carregada"
+	)
+	_check(
+		signature != null and bool(signature.get("_light_failure_fired")),
+		"falha elétrica disparou"
+	)
+	_check(
+		_caption_keys.has(&"CAPTION_SIGNATURE_OPEN"),
+		"legenda de abertura emitida"
+	)
+
 	await create_timer(1.9).timeout
 	_check(_get_state() == &"ENDING", "A+B dispara o ending após a reação")
 	_check(_ending_id == &"ending_truth", "ending automático é ending_truth")
@@ -150,6 +184,11 @@ func _run() -> void:
 		signature != null and bool(signature.get("_second_beat_fired")),
 		"segunda batida disparou"
 	)
+	_check(
+		_caption_keys.has(&"CAPTION_SIGNATURE_SECOND_BEAT"),
+		"legenda da segunda batida emitida"
+	)
+	_check(_haptic_count >= 2, "duas batidas pedem vibração")
 	_check(
 		music_player == null or is_equal_approx(music_player.volume_db, 0.0),
 		"música volta após a janela do beat"
@@ -371,6 +410,16 @@ func _trigger_wiring_ok(trigger: Area3D) -> bool:
 ## Guarda o último ending emitido para validar a cadeia de progressão.
 func _on_ending_requested(ending_id: StringName) -> void:
 	_ending_id = ending_id
+
+
+## Registra as chaves de legenda pedidas pelo momento assinatura.
+func _on_caption_requested(caption_key: StringName, _duration: float) -> void:
+	_caption_keys.append(caption_key)
+
+
+## Conta os pedidos de vibração emitidos pelo momento assinatura.
+func _on_haptic_requested(_weak: float, _strong: float, _duration: float) -> void:
+	_haptic_count += 1
 
 
 ## Registra a falha sem interromper a corrotina; o quit final usa _failed.

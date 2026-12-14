@@ -241,8 +241,8 @@ func _test_options_scene() -> void:
 		"linha de controle tem ação, teclado e gamepad"
 	)
 	_check(
-		accessibility_rows != null and accessibility_rows.get_child_count() == 3,
-		"3 controles de acessibilidade"
+		accessibility_rows != null and accessibility_rows.get_child_count() == 5,
+		"5 controles de acessibilidade"
 	)
 
 	var language_option := options.get_node_or_null("%LanguageOption") as OptionButton

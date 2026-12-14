@@ -67,6 +67,8 @@ var _text_scale_slider: HSlider
 var _text_scale_label: Label
 var _reduce_motion_check: CheckButton
 var _subtitles_check: CheckButton
+var _sound_captions_check: CheckButton
+var _haptics_check: CheckButton
 var _key_buttons: Dictionary[StringName, Button] = {}
 var _joypad_buttons: Dictionary[StringName, Button] = {}
 
@@ -227,6 +229,16 @@ func _build_accessibility_rows() -> void:
 		_accessibility_rows, "OPTION_SUBTITLES"
 	)
 	_subtitles_check.toggled.connect(_on_subtitles_toggled)
+
+	_sound_captions_check = _add_check_row(
+		_accessibility_rows, "OPTION_SOUND_CAPTIONS"
+	)
+	_sound_captions_check.toggled.connect(_on_sound_captions_toggled)
+
+	_haptics_check = _add_check_row(
+		_accessibility_rows, "OPTION_HAPTICS"
+	)
+	_haptics_check.toggled.connect(_on_haptics_toggled)
 
 
 ## Cria uma linha rótulo + slider + valor no contêiner informado.
@@ -445,6 +457,10 @@ func _sync_from_settings() -> void:
 	_text_scale_label.text = "%d%%" % int(roundf(text_percent))
 	_reduce_motion_check.set_pressed_no_signal(SettingsManager.reduce_motion)
 	_subtitles_check.set_pressed_no_signal(SettingsManager.subtitles_enabled)
+	_sound_captions_check.set_pressed_no_signal(
+		SettingsManager.sound_captions_enabled
+	)
+	_haptics_check.set_pressed_no_signal(SettingsManager.haptics_enabled)
 	_sync_language_option()
 
 	_refresh_binding_buttons()
@@ -489,6 +505,14 @@ func _on_reduce_motion_toggled(pressed: bool) -> void:
 
 func _on_subtitles_toggled(pressed: bool) -> void:
 	SettingsManager.set_subtitles_enabled(pressed)
+
+
+func _on_sound_captions_toggled(pressed: bool) -> void:
+	SettingsManager.set_sound_captions_enabled(pressed)
+
+
+func _on_haptics_toggled(pressed: bool) -> void:
+	SettingsManager.set_haptics_enabled(pressed)
 
 
 func _on_reset_pressed() -> void:

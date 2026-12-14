@@ -1,7 +1,8 @@
 extends Control
 ## HUD mínimo do template.
 ##
-## Exibe crosshair, prompt de interação, toast de item e painel de status.
+## Exibe crosshair, prompt de interação, toast de item, legendas de som e
+## painel de status.
 ## Apenas lê ItemManager/LevelManager e escuta o EventBus; não altera estado
 ## global, não lê input diretamente e não intercepta cliques do gameplay.
 
@@ -16,9 +17,16 @@ extends Control
 @onready var lore_label: Label = get_node_or_null("%LoreLabel") as Label
 @onready var sector_label: Label = get_node_or_null("%SectorLabel") as Label
 @onready var controls_hint: Label = get_node_or_null("%ControlsHint") as Label
+@onready var caption_panel: PanelContainer = get_node_or_null("%CaptionPanel") as PanelContainer
+@onready var caption_label: Label = get_node_or_null("%CaptionLabel") as Label
+@onready var caption_timer: Timer = get_node_or_null("%CaptionTimer") as Timer
 
 ## Último alvo em foco; permite reconstruir o prompt quando o idioma muda.
 var _last_target: Node
+## Fila de legendas de som: uma por vez, na ordem em que os eventos tocam.
+var _caption_queue: Array[Dictionary] = []
+## Chave da legenda visível; permite re-traduzir quando o idioma muda.
+var _caption_key: StringName = &""
 
 
 ## Liga sinais, configura o filtro de mouse e sincroniza com o estado atual.
@@ -29,9 +37,11 @@ func _ready() -> void:
 	EventBus.item_collected.connect(_on_item_collected)
 	EventBus.status_requested.connect(_on_status_requested)
 	EventBus.game_state_changed.connect(_on_game_state_changed)
+	EventBus.caption_requested.connect(_on_caption_requested)
 	SettingsManager.changed.connect(_on_settings_changed)
 
 	toast_timer.timeout.connect(_on_toast_timeout)
+	caption_timer.timeout.connect(_on_caption_timeout)
 	_on_game_state_changed(&"", GameManager.get_state())
 
 
@@ -49,6 +59,9 @@ func _exit_tree() -> void:
 	if EventBus.game_state_changed.is_connected(_on_game_state_changed):
 		EventBus.game_state_changed.disconnect(_on_game_state_changed)
 
+	if EventBus.caption_requested.is_connected(_on_caption_requested):
+		EventBus.caption_requested.disconnect(_on_caption_requested)
+
 	if SettingsManager.changed.is_connected(_on_settings_changed):
 		SettingsManager.changed.disconnect(_on_settings_changed)
 
@@ -60,6 +73,7 @@ func _on_game_state_changed(_previous: StringName, current: StringName) -> void:
 	visible = running
 
 	if not running:
+		_clear_captions()
 		return
 
 	crosshair.visible = true
@@ -194,6 +208,57 @@ func _on_settings_changed() -> void:
 		var text: String = _resolve_prompt(_last_target)
 		interaction_prompt.text = text
 		interaction_prompt.visible = not text.is_empty()
+
+	if not SettingsManager.sound_captions_enabled:
+		_clear_captions()
+	elif caption_panel.visible and not _caption_key.is_empty():
+		caption_label.text = tr(String(_caption_key))
+
+
+## Enfileira legendas de sons não verbais; respeita a preferência e mostra uma
+## por vez, na ordem dos eventos.
+func _on_caption_requested(caption_key: StringName, duration: float) -> void:
+	if (
+		not visible
+		or not SettingsManager.sound_captions_enabled
+		or caption_key.is_empty()
+	):
+		return
+
+	_caption_queue.append({
+		"key": caption_key,
+		"duration": maxf(0.8, duration),
+	})
+
+	if not caption_panel.visible:
+		_show_next_caption()
+
+
+## Troca a legenda visível ou encerra a fila quando não há mais eventos.
+func _show_next_caption() -> void:
+	if _caption_queue.is_empty():
+		caption_panel.visible = false
+		_caption_key = &""
+		return
+
+	var entry: Dictionary = _caption_queue.pop_front()
+	_caption_key = StringName(entry["key"])
+	caption_label.text = tr(String(_caption_key))
+	caption_panel.visible = true
+	caption_timer.start(float(entry["duration"]))
+
+
+## Avança a fila quando o tempo de leitura da legenda atual termina.
+func _on_caption_timeout() -> void:
+	_show_next_caption()
+
+
+## Limpa a fila e esconde a legenda ao sair do gameplay ou desligar a opção.
+func _clear_captions() -> void:
+	_caption_queue.clear()
+	_caption_key = &""
+	caption_timer.stop()
+	caption_panel.visible = false
 
 
 ## Oculta o toast quando o timer expira.

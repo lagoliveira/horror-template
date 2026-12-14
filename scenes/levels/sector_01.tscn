@@ -7,10 +7,11 @@
 [ext_resource type="Resource" path="res://resources/items/item_b.tres" id="5_item_b"]
 [ext_resource type="Script" uid="uid://iaphngwecdvb" path="res://scripts/components/light/light_flicker.gd" id="6_flicker"]
 [ext_resource type="Script" uid="uid://be6snml2078cw" path="res://scripts/environment/signature_moment.gd" id="7_signature"]
-[ext_resource type="AudioStream" uid="uid://dbrkk5sfu68g8" path="res://assets/audio/sfx/gate_transition.wav" id="8_gate_sfx"]
+[ext_resource type="AudioStream" uid="uid://cebccp8274d2p" path="res://assets/audio/sfx/sfx_signature_distant_door_01.wav" id="8_distant_sfx"]
 [ext_resource type="AudioStream" uid="uid://digh1tgy67fob" path="res://assets/audio/sfx/sfx_signature_pressure_01.wav" id="9_pressure_sfx"]
 [ext_resource type="AudioStream" uid="uid://dx0ow8c024l6n" path="res://assets/audio/sfx/sfx_signature_second_beat_01.wav" id="10_second_beat_sfx"]
 [ext_resource type="AudioStream" uid="uid://bbl8qesg8tgex" path="res://assets/audio/sfx/sfx_signature_second_pulse_01.wav" id="11_second_pulse_sfx"]
+[ext_resource type="AudioStream" uid="uid://5krpahcb4ql1" path="res://assets/audio/sfx/sfx_signature_light_failure_01.wav" id="12_light_failure_sfx"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_floor"]
 size = Vector3(24, 0.2, 24)
@@ -311,6 +312,7 @@ script = ExtResource("7_signature")
 door_panel_path = NodePath("../DoorPanel")
 light_path = NodePath("../LightCold")
 distant_player_path = NodePath("../SignatureDistant")
+light_failure_player_path = NodePath("SignatureLightFailure")
 pressure_player_path = NodePath("SignaturePressure")
 second_beat_player_path = NodePath("SignatureSecondBeat")
 second_pulse_player_path = NodePath("SignatureSecondPulse")
@@ -323,7 +325,7 @@ bus = &"SFX"
 [node name="SignatureSecondBeat" type="AudioStreamPlayer3D" parent="SignatureMoment"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.35, -11.85)
 stream = ExtResource("10_second_beat_sfx")
-volume_db = -2.0
+volume_db = 5.0
 unit_size = 11.0
 max_distance = 40.0
 panning_strength = 0.5
@@ -334,10 +336,15 @@ stream = ExtResource("11_second_pulse_sfx")
 volume_db = -6.0
 bus = &"SFX"
 
+[node name="SignatureLightFailure" type="AudioStreamPlayer" parent="SignatureMoment"]
+stream = ExtResource("12_light_failure_sfx")
+volume_db = -8.0
+bus = &"SFX"
+
 [node name="SignatureDistant" type="AudioStreamPlayer3D" parent="." unique_id=1357924681]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.35, -11.85)
-stream = ExtResource("8_gate_sfx")
-volume_db = -3.0
+stream = ExtResource("8_distant_sfx")
+volume_db = 1.0
 unit_size = 11.0
 max_distance = 40.0
 panning_strength = 0.5

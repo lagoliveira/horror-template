@@ -56,6 +56,7 @@ func _run() -> void:
 	var ambience_tracks: Dictionary = _sound_manager.get("ambience_tracks")
 
 	_check_streams(ui_sounds, music_tracks, sfx_sounds, ambience_tracks)
+	_check_item_evidence(sfx_sounds)
 	_check_buses()
 	await _check_routing(ui_sounds, music_tracks, sfx_sounds, ambience_tracks)
 	_check_player_scene()
@@ -114,6 +115,18 @@ func _check_streams(
 		var stream: AudioStream = ambience_tracks.get(ambience_id)
 		_check(stream != null, "ambiência registrada: %s" % ambience_id)
 		_check_looping(stream, "ambiência", ambience_id)
+
+
+## Confere que a coleta deixou de usar o chime genérico e usa o som diegético
+## de papel/fita (item como evidência).
+func _check_item_evidence(sfx_sounds: Dictionary) -> void:
+	var stream: AudioStream = sfx_sounds.get(&"item_pickup")
+	_check(stream != null, "coleta tem stream registrado")
+
+	_check(
+		stream != null and stream.resource_path.ends_with("sfx_item_evidence_01.wav"),
+		"coleta usa o som de evidência (papel/fita)"
+	)
 
 
 ## Confere que o stream é um WAV com loop habilitado.

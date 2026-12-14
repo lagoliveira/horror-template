@@ -166,7 +166,47 @@ theme_override_font_sizes/font_size = 12
 text = "HUD_CONTROLS_HINT"
 horizontal_alignment = 2
 
+[node name="CaptionPanel" type="PanelContainer" parent="." unique_id=1907714521]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -360.0
+offset_top = -164.0
+offset_right = 360.0
+offset_bottom = -104.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+
+[node name="Margin" type="MarginContainer" parent="CaptionPanel" unique_id=1947233105]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 8
+
+[node name="CaptionLabel" type="Label" parent="CaptionPanel/Margin" unique_id=1044195822]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.92, 0.92, 0.9, 1)
+theme_override_font_sizes/font_size = 16
+text = "CAPTION_SIGNATURE_OPEN"
+horizontal_alignment = 1
+autowrap_mode = 2
+
 [node name="ToastTimer" type="Timer" parent="." unique_id=1204061186]
 unique_name_in_owner = true
 wait_time = 2.5
+one_shot = true
+
+[node name="CaptionTimer" type="Timer" parent="." unique_id=1160342214]
+unique_name_in_owner = true
+wait_time = 2.0
 one_shot = true

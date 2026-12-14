@@ -70,6 +70,10 @@ OPTION_INVERT_Y,Inverter eixo Y,Invert Y axis,Invertir eje Y
 OPTION_TEXT_SCALE,Tamanho do texto,Text size,Tamaño del texto
 OPTION_REDUCE_MOTION,Reduzir movimento (bob e tremor),Reduce motion (bob and shake),Reducir movimiento (balanceo y temblor)
 OPTION_SUBTITLES,Legendas de narração do lore,Lore narration subtitles,Subtítulos de narración del lore
+OPTION_SOUND_CAPTIONS,Legendas de sons,Sound captions,Subtítulos de sonidos
+OPTION_HAPTICS,Vibração do gamepad,Gamepad vibration,Vibración del mando
+CAPTION_SIGNATURE_OPEN,Um zumbido grave; estalos elétricos e uma porta ao longe.,A low hum; electrical crackle and a door far away.,Un zumbido grave; chispas eléctricas y una puerta lejana.
+CAPTION_SIGNATURE_SECOND_BEAT,Metal se acomoda ao longe.,Metal settling in the distance.,Metal que se acomoda a lo lejos.
 ACTION_MOVE_FORWARD,Frente,Forward,Adelante
 ACTION_MOVE_BACKWARD,Trás,Back,Atrás
 ACTION_MOVE_LEFT,Esquerda,Left,Izquierda

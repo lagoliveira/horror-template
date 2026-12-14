@@ -12,6 +12,7 @@ extends SceneTree
 
 const LORE_READER_SCENE := "res://scenes/ui/lore_reader.tscn"
 const OPTIONS_SCENE := "res://scenes/ui/options_menu.tscn"
+const HUD_SCENE := "res://scenes/ui/hud.tscn"
 const NARRATION_STREAM := "res://assets/audio/ui/ui_confirm.wav"
 
 const ACTIONS: Array[StringName] = [
@@ -27,6 +28,7 @@ const ACTIONS: Array[StringName] = [
 
 var _settings: Node
 var _item_manager: Node
+var _event_bus: Node
 var _failed: bool = false
 var _changed_count: int = 0
 
@@ -34,10 +36,12 @@ var _changed_count: int = 0
 func _initialize() -> void:
 	_settings = root.get_node_or_null("SettingsManager")
 	_item_manager = root.get_node_or_null("ItemManager")
+	_event_bus = root.get_node_or_null("EventBus")
 	_check(_settings != null, "SettingsManager disponível")
 	_check(_item_manager != null, "ItemManager disponível")
+	_check(_event_bus != null, "EventBus disponível")
 
-	if _settings == null or _item_manager == null:
+	if _settings == null or _item_manager == null or _event_bus == null:
 		quit(1)
 		return
 
@@ -57,6 +61,7 @@ func _run() -> void:
 	_test_joypad_binding()
 	_test_persistence(snapshot)
 	await _test_options_joypad_capture()
+	await _test_caption_and_haptics()
 	await _test_lore_subtitles()
 	_restore(snapshot)
 
@@ -85,6 +90,8 @@ func _snapshot() -> Dictionary:
 		"text_scale": float(_settings.get("ui_text_scale")),
 		"reduce_motion": bool(_settings.get("reduce_motion")),
 		"subtitles": bool(_settings.get("subtitles_enabled")),
+		"sound_captions": bool(_settings.get("sound_captions_enabled")),
+		"haptics": bool(_settings.get("haptics_enabled")),
 		"language": String(_settings.get("language")),
 		"bindings": key_bindings,
 		"joypad_bindings": joypad_bindings,
@@ -96,6 +103,8 @@ func _restore(snapshot: Dictionary) -> void:
 	_settings.call("set_text_scale", snapshot["text_scale"])
 	_settings.call("set_reduce_motion", snapshot["reduce_motion"])
 	_settings.call("set_subtitles_enabled", snapshot["subtitles"])
+	_settings.call("set_sound_captions_enabled", snapshot["sound_captions"])
+	_settings.call("set_haptics_enabled", snapshot["haptics"])
 	_settings.call("set_language", snapshot["language"])
 	_apply_bindings(snapshot["bindings"])
 	_apply_joypad_bindings(snapshot["joypad_bindings"])
@@ -263,6 +272,8 @@ func _test_persistence(_snapshot: Dictionary) -> void:
 	_settings.call("set_text_scale", 1.25)
 	_settings.call("set_reduce_motion", true)
 	_settings.call("set_subtitles_enabled", false)
+	_settings.call("set_sound_captions_enabled", false)
+	_settings.call("set_haptics_enabled", false)
 	_settings.call("set_key_binding", &"move_forward", KEY_Q)
 	_settings.call("set_joypad_binding", &"move_forward", JOY_BUTTON_RIGHT_SHOULDER)
 	_settings.call("save_settings")
@@ -270,6 +281,8 @@ func _test_persistence(_snapshot: Dictionary) -> void:
 	_settings.call("set_text_scale", 1.0)
 	_settings.call("set_reduce_motion", false)
 	_settings.call("set_subtitles_enabled", true)
+	_settings.call("set_sound_captions_enabled", true)
+	_settings.call("set_haptics_enabled", true)
 	_settings.call("set_key_binding", &"move_forward", KEY_W)
 	_settings.call("set_joypad_binding", &"move_forward", JOY_BUTTON_DPAD_UP)
 
@@ -283,6 +296,14 @@ func _test_persistence(_snapshot: Dictionary) -> void:
 	_check(
 		not bool(_settings.get("subtitles_enabled")),
 		"persistência restaura legendas desligadas"
+	)
+	_check(
+		not bool(_settings.get("sound_captions_enabled")),
+		"persistência restaura legendas de sons desligadas"
+	)
+	_check(
+		not bool(_settings.get("haptics_enabled")),
+		"persistência restaura vibração desligada"
 	)
 	_check(
 		int(_settings.call("get_key_binding", &"move_forward")) == KEY_Q,
@@ -316,6 +337,26 @@ func _test_options_joypad_capture() -> void:
 		options.get_node_or_null("%ControlsHeader") != null,
 		"cabeçalho de teclado/gamepad existe"
 	)
+	var captions_check := options.get("_sound_captions_check") as CheckButton
+	var haptics_check := options.get("_haptics_check") as CheckButton
+	_check(
+		captions_check != null and haptics_check != null,
+		"opções de legendas de sons e vibração existem"
+	)
+
+	if captions_check != null:
+		options.call("_on_sound_captions_toggled", true)
+		_check(
+			bool(_settings.get("sound_captions_enabled")),
+			"checkbox de legendas liga a preferência"
+		)
+
+	if haptics_check != null:
+		options.call("_on_haptics_toggled", true)
+		_check(
+			bool(_settings.get("haptics_enabled")),
+			"checkbox de vibração liga a preferência"
+		)
 
 	if button == null:
 		options.call("close")
@@ -345,6 +386,81 @@ func _test_options_joypad_capture() -> void:
 
 	options.call("close")
 	options.queue_free()
+	await process_frame
+
+
+## Verifica legendas de sons no HUD e a preferência de vibração.
+func _test_caption_and_haptics() -> void:
+	var packed := load(HUD_SCENE) as PackedScene
+	_check(packed != null, "hud.tscn carrega para legendas de sons")
+
+	if packed == null:
+		return
+
+	var hud := packed.instantiate()
+	root.add_child(hud)
+	await process_frame
+	hud.visible = true
+	_settings.call("set_sound_captions_enabled", true)
+
+	var panel := hud.get_node_or_null("%CaptionPanel") as PanelContainer
+	var label := hud.get_node_or_null("%CaptionLabel") as Label
+	_check(panel != null and label != null, "painel e rótulo de legenda existem")
+
+	_event_bus.emit_signal(
+		"caption_requested",
+		&"CAPTION_SIGNATURE_OPEN",
+		1.0
+	)
+	await process_frame
+	_check(panel != null and panel.visible, "legenda de som aparece no HUD")
+	_check(
+		label != null and label.text == tr("CAPTION_SIGNATURE_OPEN"),
+		"legenda resolve a chave no idioma atual"
+	)
+
+	_event_bus.emit_signal(
+		"caption_requested",
+		&"CAPTION_SIGNATURE_SECOND_BEAT",
+		1.0
+	)
+	var queue: Array = hud.get("_caption_queue")
+	_check(queue.size() == 1, "segunda legenda entra na fila")
+	hud.call("_on_caption_timeout")
+	_check(
+		label != null and label.text == tr("CAPTION_SIGNATURE_SECOND_BEAT"),
+		"fila avança para a segunda legenda"
+	)
+
+	_settings.call("set_sound_captions_enabled", false)
+	_check(panel == null or not panel.visible, "desligar legendas esconde o painel")
+	_event_bus.emit_signal(
+		"caption_requested",
+		&"CAPTION_SIGNATURE_OPEN",
+		1.0
+	)
+	_check(
+		panel == null or not panel.visible,
+		"legenda é ignorada com a opção desligada"
+	)
+
+	_settings.call("set_haptics_enabled", true)
+	_settings.set("haptic_pulse_count", 0)
+	_event_bus.emit_signal("haptic_requested", 0.2, 0.5, 0.3)
+	_check(
+		int(_settings.get("haptic_pulse_count")) == 1,
+		"vibração aceita com a opção ligada"
+	)
+	_settings.call("set_haptics_enabled", false)
+	_event_bus.emit_signal("haptic_requested", 0.2, 0.5, 0.3)
+	_check(
+		int(_settings.get("haptic_pulse_count")) == 1,
+		"vibração ignorada com a opção desligada"
+	)
+
+	_settings.call("set_sound_captions_enabled", true)
+	_settings.call("set_haptics_enabled", true)
+	hud.queue_free()
 	await process_frame
 
 

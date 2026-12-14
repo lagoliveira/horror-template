@@ -3,9 +3,10 @@ extends Node
 ##
 ## Centraliza volume por bus, sensibilidade do look, inversão do eixo Y, FOV e
 ## as opções de acessibilidade: escala de texto, redução de movimento, legendas
-## de narração e remapeamento das teclas principais. Aplica os volumes no
-## AudioServer, as teclas no InputMap e a escala na árvore de UI; os demais
-## valores são consultados pela câmera e pelo leitor de lore.
+## de narração, legendas de sons, vibração do gamepad e remapeamento das teclas
+## principais. Aplica os volumes no AudioServer, as teclas no InputMap e a
+## escala na árvore de UI; os demais valores são consultados pela câmera, pelo
+## leitor de lore, pelo HUD e pelo próprio SettingsManager ao vibrar o controle.
 ##
 ## Persiste em `user://settings.cfg`; os volumes são multiplicadores lineares
 ## sobre o volume definido em `default_bus_layout.tres`, então trocar o layout
@@ -43,6 +44,10 @@ const MAX_TEXT_SCALE := 1.5
 const DEFAULT_TEXT_SCALE := 1.0
 const DEFAULT_REDUCE_MOTION := false
 const DEFAULT_SUBTITLES := true
+## Legendas de sons não verbais no HUD (porta, estalos, batidas).
+const DEFAULT_SOUND_CAPTIONS := true
+## Vibração curta em eventos de gameplay quando há gamepad conectado.
+const DEFAULT_HAPTICS := true
 
 ## Idioma da interface. Vazio significa automático (locale do sistema).
 const DEFAULT_LANGUAGE := "pt_BR"
@@ -131,6 +136,13 @@ var ui_text_scale: float = DEFAULT_TEXT_SCALE
 var reduce_motion: bool = DEFAULT_REDUCE_MOTION
 ## Mostra a transcrição quando um lore tem narração em áudio.
 var subtitles_enabled: bool = DEFAULT_SUBTITLES
+## Mostra legendas de sons não verbais no HUD.
+var sound_captions_enabled: bool = DEFAULT_SOUND_CAPTIONS
+## Vibra o gamepad em eventos de gameplay.
+var haptics_enabled: bool = DEFAULT_HAPTICS
+## Diagnóstico: pulsos de vibração aceitos (mesmo sem controle conectado).
+## Usado pelos smoke tests para verificar a fiação em headless.
+var haptic_pulse_count: int = 0
 ## Idioma atual da interface (código de locale; vazio = automático).
 var language: String = DEFAULT_LANGUAGE
 
@@ -148,6 +160,7 @@ func _ready() -> void:
 	_key_bindings = _default_bindings()
 	_joypad_bindings = _default_joypad_bindings()
 	load_settings()
+	EventBus.haptic_requested.connect(_on_haptic_requested)
 	get_tree().node_added.connect(_on_node_added)
 
 
@@ -203,6 +216,16 @@ func load_settings() -> void:
 	subtitles_enabled = bool(
 		config.get_value(SECTION_ACCESSIBILITY, "subtitles", DEFAULT_SUBTITLES)
 	)
+	sound_captions_enabled = bool(
+		config.get_value(
+			SECTION_ACCESSIBILITY,
+			"sound_captions",
+			DEFAULT_SOUND_CAPTIONS
+		)
+	)
+	haptics_enabled = bool(
+		config.get_value(SECTION_ACCESSIBILITY, "haptics", DEFAULT_HAPTICS)
+	)
 
 	language = String(config.get_value(SECTION_UI, "language", DEFAULT_LANGUAGE))
 
@@ -242,6 +265,12 @@ func save_settings() -> void:
 	config.set_value(SECTION_ACCESSIBILITY, "text_scale", ui_text_scale)
 	config.set_value(SECTION_ACCESSIBILITY, "reduce_motion", reduce_motion)
 	config.set_value(SECTION_ACCESSIBILITY, "subtitles", subtitles_enabled)
+	config.set_value(
+		SECTION_ACCESSIBILITY,
+		"sound_captions",
+		sound_captions_enabled
+	)
+	config.set_value(SECTION_ACCESSIBILITY, "haptics", haptics_enabled)
 	config.set_value(SECTION_UI, "language", language)
 
 	var error := config.save(SETTINGS_PATH)
@@ -339,6 +368,43 @@ func set_subtitles_enabled(enabled: bool) -> void:
 
 	subtitles_enabled = enabled
 	changed.emit()
+
+
+## Liga/desliga as legendas de sons não verbais no HUD.
+func set_sound_captions_enabled(enabled: bool) -> void:
+	if sound_captions_enabled == enabled:
+		return
+
+	sound_captions_enabled = enabled
+	changed.emit()
+
+
+## Liga/desliga a vibração do gamepad.
+func set_haptics_enabled(enabled: bool) -> void:
+	if haptics_enabled == enabled:
+		return
+
+	haptics_enabled = enabled
+	changed.emit()
+
+
+## Executa um pulso curto em todos os controles conectados quando a preferência
+## está ligada. Sem gamepad o pedido é contado, mas não produz efeito físico.
+func _on_haptic_requested(weak: float, strong: float, duration: float) -> void:
+	if not haptics_enabled or duration <= 0.0:
+		return
+
+	haptic_pulse_count += 1
+	var weak_magnitude := clampf(weak, 0.0, 1.0)
+	var strong_magnitude := clampf(strong, 0.0, 1.0)
+
+	for device in Input.get_connected_joypads():
+		Input.start_joy_vibration(
+			device,
+			weak_magnitude,
+			strong_magnitude,
+			duration
+		)
 
 
 ## Retorna uma cópia das locales suportadas (códigos de tradução).
@@ -489,6 +555,8 @@ func reset_defaults() -> void:
 	ui_text_scale = DEFAULT_TEXT_SCALE
 	reduce_motion = DEFAULT_REDUCE_MOTION
 	subtitles_enabled = DEFAULT_SUBTITLES
+	sound_captions_enabled = DEFAULT_SOUND_CAPTIONS
+	haptics_enabled = DEFAULT_HAPTICS
 	language = DEFAULT_LANGUAGE
 	_apply_language()
 	_key_bindings = _default_bindings()

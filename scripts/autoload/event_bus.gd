@@ -40,3 +40,11 @@ signal music_context_changed(context: StringName)
 signal ambience_requested(ambience_id: StringName)
 ## Emitido pelo LevelManager após carregar um setor e reposicionar o Player.
 signal sector_changed(sector_id: StringName)
+## Pedido de legenda de acessibilidade para um som não verbal. O HUD resolve a
+## chave de tradução e exibe pelo tempo indicado, sem revelar o significado do
+## evento. Consumido pelo HUD; ignorado quando as legendas de sons estão off.
+signal caption_requested(caption_key: StringName, duration: float)
+## Pedido de vibração curta no gamepad (weak/strong em 0..1, duração em s).
+## Consumido pelo SettingsManager, que respeita a preferência e os controles
+## conectados. Em headless/teclado não há efeito físico.
+signal haptic_requested(weak: float, strong: float, duration: float)

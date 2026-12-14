@@ -199,6 +199,7 @@ script = ExtResource("7_signature")
 door_panel_path = NodePath("../DoorPanel")
 light_path = NodePath("../LightCold")
 distant_player_path = NodePath("../SignatureDistant")
+light_failure_player_path = NodePath("SignatureLightFailure")
 pressure_player_path = NodePath("SignaturePressure")
 second_beat_player_path = NodePath("SignatureSecondBeat")
 second_pulse_player_path = NodePath("SignatureSecondPulse")
@@ -212,6 +213,11 @@ second_pulse_player_path = NodePath("SignatureSecondPulse")
 - `pressure_player_path` e `second_pulse_player_path` são camadas **não
   posicionais** (bus `SFX`): funcionam com o jogador de costas. O primeiro toca
   no fechamento do lore; o segundo confirma a segunda batida.
+- `light_failure_player_path` toca a falha elétrica junto do tween da luz. É um
+  `AudioStreamPlayer` no bus `SFX`, não posicional: o estalo representa a rede do
+  corredor, não um ponto no espaço.
+- `sound_captions_enabled` e `haptics_enabled` (opções) controlam a legenda do
+  som no HUD e os pulsos de gamepad emitidos nas duas batidas.
 - `second_beat_delay_seconds` (1,8 s) agenda a segunda batida posicional na
   passagem, entre o fim da reação visual e o ending.
 - `music_duck_db` / `music_duck_seconds` abrem espaço na música durante a
@@ -223,10 +229,13 @@ second_pulse_player_path = NodePath("SignatureSecondPulse")
 - Se o setor recarregar com a condição já cumprida, o estado final é reaplicado
   sem repetir animação ou áudio.
 
-Os três WAVs das camadas novas são placeholders CC0 gerados por
+Os WAVs das camadas do momento são placeholders CC0 gerados por
 `tools/generate_signature_audio.py` (`sfx_signature_pressure_01.wav`,
+`sfx_signature_distant_door_01.wav`, `sfx_signature_light_failure_01.wav`,
 `sfx_signature_second_beat_01.wav`, `sfx_signature_second_pulse_01.wav`). A
-direção de produção está em `docs/guides/direcao-audio-graybox.md`.
+coleta também usa um som de evidência (`sfx_item_evidence_01.wav`) no mesmo ID
+`item_pickup`. A direção de produção está em
+`docs/guides/direcao-audio-graybox.md`.
 
 O nó é conteúdo de demonstração, não contrato do template: quem deriva pode
 removê-lo, trocar os exports ou criar outra reação usando os mesmos sinais

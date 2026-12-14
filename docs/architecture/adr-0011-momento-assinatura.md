@@ -1,10 +1,11 @@
 # ADR-0011: Momento assinatura e espera do ending
 
 ## Status
-Aceito
+Aceito (estendido no P2: assets próprios, coleta como evidência, captions e
+haptics)
 
 ## Date
-2026-12-12
+2026-12-12 (P2 em 2026-12-14)
 
 ## Context
 
@@ -153,6 +154,36 @@ continua sem distinguir frente/trás; a direção fina é visual. A regressão e
 `tests/audio_smoke.gd` falha se um `AudioListener3D` fixo voltar ao `game.tscn`
 ou se a câmera do Player deixar de ser `current`.
 
+### 8. P2: assets próprios, evidência e redundância de canais
+
+A escuta técnica do P1 mostrou que a porta ainda usava o `gate_transition`
+reaproveitado e que não havia falha elétrica audível; a captura do P2 mostrou
+que a porta e a segunda batida ficavam abaixo do bed duckado na janela do beat.
+O P2 fechou essas lacunas sem novo autoload e sem tocar no fluxo:
+
+- **L2 — porta distante:** `sfx_signature_distant_door_01.wav` substitui o
+  `gate_transition` em `SignatureDistant`; `+1 dB` na cena e modos de médio
+  (145–330 Hz) no asset, para não depender de sub.
+- **L3 — falha elétrica:** `sfx_signature_light_failure_01.wav` em um
+  `AudioStreamPlayer` em `SignatureMoment`, disparado no mesmo ponto do
+  `_fail_light()`; export `light_failure_player_path`.
+- **Coleta como evidência:** o ID `item_pickup` e o bus `SFX` continuam iguais;
+  só o stream padrão passa a `sfx_item_evidence_01.wav` (papel/fita, sem chime
+  de recompensa).
+- **Mix:** `Music -16` / `Ambience -14` aplicado como provisório medido; o bed
+  duckado caiu ~4 dB e as camadas do evento ficaram 12–13 dB acima dele.
+- **Captions:** `EventBus.caption_requested(caption_key, duration)` alimenta um
+  painel com fila no HUD, opcional em `sound_captions_enabled`. As chaves
+  descrevem som, não significado.
+- **Haptics:** `EventBus.haptic_requested(weak, strong, duration)` é consumido
+  pelo `SettingsManager`, que chama `Input.start_joy_vibration` apenas com
+  `haptics_enabled` e gamepad conectado. As duas batidas pedem pulsos; headless
+  não tem gamepad, então os testes verificam a contagem.
+
+O `content_smoke` cobre os sinais, `_light_failure_fired` e o stream de L2; o
+`accessibility_smoke` cobre persistência, checkbox, fila de legendas e contagem
+de vibração; o `audio_smoke` cobre o stream de evidência.
+
 ## Consequences
 
 ### Positive
@@ -166,6 +197,10 @@ ou se a câmera do Player deixar de ser `current`.
   duck de música, supressão do `ui_resume` e ending.
 - A legibilidade de costas melhora sem UI: pressão não posicional + corte de
   ambiência + segunda batida.
+- O P2 dá a L2/L3 assets próprios e uma coleta diegética; o momento deixa de
+  depender de um som de porta reaproveitado.
+- Legendas de sons e vibração cobrem o beat sem popup de objetivo e são
+  desligáveis nas opções.
 
 ### Negative
 
@@ -179,6 +214,11 @@ ou se a câmera do Player deixar de ser `current`.
   a passagem aberta é feedback, não progressão bloqueante.
 - O template ganha três players e três WAVs de assinatura; continuam sendo
   placeholders CC0 e podem ser substituídos sem mudar o contrato.
+- O P2 acrescenta mais três WAVs (porta, falha elétrica, evidência) e duas
+  preferências novas em `settings.cfg`; o custo de runtime continua sendo um
+  player por camada e nenhum processamento por frame.
+- O rebalanceamento `Music -16` / `Ambience -14` é provisório até a escuta
+  humana; números em `production/reports/listening-signature-p2.md`.
 - O duck de música e o corte rápido são perceptíveis e pedem validação por
   escuta; o guia de áudio registra os alvos de produção.
 
@@ -203,6 +243,11 @@ ou se a câmera do Player deixar de ser `current`.
 - A escuta técnica do P1 (2026-12-13) mediu o Master real, corrigiu o listener
   3D fixo e adicionou regressão em `audio_smoke.gd`; os números e as pendências
   estão em `production/reports/listening-signature-p1.md`.
+- O P2 (2026-12-14) mediu o mix com dois presets de bus e cada camada isolada.
+  A porta e a segunda batida estavam mascaradas; subiram ~6,4 e ~6,9 dB e o bed
+  duckado caiu ~4 dB. Os números estão em
+  `production/reports/listening-signature-p2.md`. A escuta humana continua
+  pendente.
 
 ## Alternatives Considered
 
