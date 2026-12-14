@@ -111,6 +111,27 @@ pelo próprio jogo e inerte em execuções normais.
 Para outro binário do Godot, use `GODOT_BIN=/caminho/para/godot`. Para preservar
 o staging e inspecionar o conteúdo, use `KEEP_STAGING=1`.
 
+## Distribuição do Template (fonte)
+
+Para publicar o **template-fonte** (não um binário) em itch.io ou outro canal:
+
+```bash
+tools/package_template.sh
+```
+
+O script monta um staging limpo, remove `addons/godot_ai` e o autoload MCP,
+preserva o guia interno como `README-completo.pt-BR.md`, coloca os READMEs
+públicos na raiz (`README.md` em inglês, `README.pt-BR.md` e `README.es.md`),
+gera `build/dist/HorrorTemplate-<versão>-source.zip`, o SHA-256 e valida o zip
+extraído em diretório limpo com `tools/validate.sh`.
+
+- Texto da página: [`distribution/ITCH_PAGE.md`](distribution/ITCH_PAGE.md)
+  (inglês principal, pt-BR e espanhol).
+- Checklist de publicação: [`distribution/PUBLISHING.pt-BR.md`](distribution/PUBLISHING.pt-BR.md).
+- READMEs públicos: [`distribution/README.md`](distribution/README.md),
+  [`distribution/README.pt-BR.md`](distribution/README.pt-BR.md) e
+  [`distribution/README.es.md`](distribution/README.es.md).
+
 ## Repositório e CI
 
 O projeto está versionado em git com branch `main`, tags `v1.0.0-rc.1` e

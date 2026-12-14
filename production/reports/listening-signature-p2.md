@@ -140,8 +140,9 @@ Conteúdo dos WAVs gerados (22,05 kHz, mono, RMS por banda):
 ### Antes da sessão humana
 
 6. Rodar o kit `production/playtests/signature-p1/` (roteiro C/A/B).
-7. Ouvir a porta em **notebook/TV sem sub**; se sumir, subir só o médio dela,
-   não o grave.
+7. **Feito:** escuta da porta em notebook/TV sem sub confirmada pelo responsável
+   em 2026-12-14; sem medição numérica registrada neste relatório. Se um novo
+   teste apontar que o médio some, subir só o médio dela, não o grave.
 8. Verificar se a coleta de papel/fita é lida como “evidência” e não como
    “peguei um item” na pergunta aberta.
 

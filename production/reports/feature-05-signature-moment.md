@@ -144,13 +144,14 @@ evidência; `settings_smoke` espera 5 controles de acessibilidade.
 ## 8. Pendências
 
 - Nenhuma pendência de implementação para o escopo da demo.
-- A validação perceptiva (4/5 percebem de costas antes de 1,5 s; 4/5 viram antes
-  do ending) ainda precisa de playtest com 5–8 jogadores e escuta dos assets
-  novos. O kit está em `production/playtests/signature-p1/`.
+- A validação perceptiva será feita pelos devs/jogadores da itch.io na build de
+  validação fechada (sem playtest interno de 5–8 pessoas como gate). O kit em
+  `production/playtests/signature-p1/` continua disponível para uma rodada
+  interna se necessário.
 - Legendas de sons e vibração estão implementadas e cobertas por teste headless,
   mas ainda não foram validadas com pessoas surdas nem com gamepad real.
-- A escuta técnica do P2 recomenda testar a porta em alto-falante de notebook/TV,
-  decidir se a primeira batida precisa de transiente e se `panning_strength` 0,5
-  é suficiente; nada disso deve mudar antes da sessão humana.
+- A escuta em notebook/TV sem sub foi confirmada pelo responsável em 2026-12-14;
+  a decisão de `panning_strength` e de transiente da primeira batida continua
+  aberta até o feedback dos testers.
 - Se o jogo derivado trocar o `lore_b` ou o `ending_truth`, ajustar
   `required_item_count` e `ending_hold_seconds` ao novo ritmo.
