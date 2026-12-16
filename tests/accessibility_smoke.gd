@@ -54,7 +54,7 @@ func _run() -> void:
 
 	var snapshot := _snapshot()
 	# Os rótulos de captura são traduzidos; fixa pt_BR durante as asserções.
-	_settings.call("set_language", "pt_BR")
+	_settings.call("set_language", "en")
 	_test_text_scale_limits(snapshot)
 	await _test_text_scale_application()
 	_test_key_binding()
@@ -365,7 +365,7 @@ func _test_options_joypad_capture() -> void:
 		return
 
 	options.call("_on_joypad_bind_pressed", &"move_forward", button)
-	_check(button.text == "Pressione...", "botão entra em modo de captura")
+	_check(button.text == "Press...", "botão entra em modo de captura")
 	# O handler ignora eventos logo após o clique; no teste, zera o guard para
 	# não depender do tempo real entre frames do modo headless.
 	options.set("_capture_started_msec", 0)

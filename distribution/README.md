@@ -74,7 +74,7 @@ tools/                      # Validation, export, performance and audio generato
 ```
 
 The full development guide (in Portuguese) is available as
-[`README-completo.pt-BR.md`](README-completo.pt-BR.md).
+[`README-completo.md`](README-completo.md).
 
 ## Validation
 

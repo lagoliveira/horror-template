@@ -92,7 +92,7 @@ Linux/X11.
 vem configurado.
 
 **Como usar:** baixe o zip, extraia, abra `project.godot` no Godot 4.8 e pressione
-F5. O guia completo está em `README-completo.pt-BR.md` e em `docs/`.
+F5. O guia completo está em `README-completo.md` e em `docs/`.
 
 **Licença:** código MIT; áudio placeholder CC0 1.0; LimboAI MIT.
 
@@ -121,6 +121,6 @@ exportación Linux/X11.
 Linux/X11 viene configurado.
 
 **Cómo usar:** descarga el zip, extráelo, abre `project.godot` en Godot 4.8 y
-pulsa F5. La guía completa está en `README-completo.pt-BR.md` y en `docs/`.
+pulsa F5. La guía completa está en `README-completo.md` y en `docs/`.
 
 **Licencia:** código MIT; audio placeholder CC0 1.0; LimboAI MIT.

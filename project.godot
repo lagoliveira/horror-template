@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="Horror Template"
-config/description="Template de horror 3D em Godot: exploração, itens, lore, setores e endings sem combate."
+config/description="3D horror template in Godot: exploration, items, lore, sectors and endings without combat."
 config/version="1.0.0"
 run/main_scene="res://scenes/ui/main_menu.tscn"
 config/features=PackedStringArray("4.8", "Forward Plus")
@@ -19,10 +19,10 @@ boot_splash/bg_color=Color(0.0196078, 0.0235294, 0.027451, 1)
 boot_splash/use_filter=false
 boot_splash/image="res://assets/branding/boot_splash.png"
 config/icon="res://icon.svg"
-; Política de produção: sem teto global de FPS (0 = ilimitado). 60 FPS é a
-; meta MÍNIMA de orçamento, não um limite; o vsync (em [display]) amarra a
-; apresentação ao refresh do monitor. Capar globalmente em 60 também
-; estrangularia os testes headless do gate e telas >60 Hz.
+; Production policy: no global FPS cap (0 = uncapped). 60 FPS is the
+; MINIMUM budget target, not a cap; vsync (in [display]) ties presentation to
+; the monitor refresh rate. Globally capping at 60 would also throttle the
+; headless gate tests and >60 Hz displays.
 run/max_fps=0
 
 [autoload]
@@ -40,9 +40,9 @@ window/size/viewport_width=1920
 window/size/viewport_height=1080
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
-; Política de produção: vsync HABILITADO (1) por padrão — evita tearing e
-; amarra a apresentação ao refresh do monitor. A sonda tools/perf_probe.gd
-; desliga o vsync em runtime para medir uncapped.
+; Production policy: vsync ENABLED (1) by default — prevents tearing and
+; ties presentation to the monitor refresh rate. The tools/perf_probe.gd probe
+; turns vsync off at runtime to measure uncapped.
 window/vsync/vsync_mode=1
 
 [editor_plugins]
@@ -465,7 +465,7 @@ zoom={
 [internationalization]
 
 locale/translations=PackedStringArray("res://translations/strings.pt_BR.translation", "res://translations/strings.en.translation", "res://translations/strings.es.translation")
-locale/fallback="pt_BR"
+locale/fallback="en"
 
 [physics]
 

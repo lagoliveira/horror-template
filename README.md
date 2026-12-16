@@ -120,14 +120,14 @@ tools/package_template.sh
 ```
 
 O script monta um staging limpo, remove `addons/godot_ai` e o autoload MCP,
-preserva o guia interno como `README-completo.pt-BR.md`, coloca os READMEs
+preserva o guia interno como `README-completo.md`, coloca os READMEs
 públicos na raiz (`README.md` em inglês, `README.pt-BR.md` e `README.es.md`),
 gera `build/dist/HorrorTemplate-<versão>-source.zip`, o SHA-256 e valida o zip
 extraído em diretório limpo com `tools/validate.sh`.
 
 - Texto da página: [`distribution/ITCH_PAGE.md`](distribution/ITCH_PAGE.md)
   (inglês principal, pt-BR e espanhol).
-- Checklist de publicação: [`distribution/PUBLISHING.pt-BR.md`](distribution/PUBLISHING.pt-BR.md).
+- Checklist de publicação: [`distribution/PUBLISHING.md`](distribution/PUBLISHING.md).
 - READMEs públicos: [`distribution/README.md`](distribution/README.md),
   [`distribution/README.pt-BR.md`](distribution/README.pt-BR.md) e
   [`distribution/README.es.md`](distribution/README.es.md).

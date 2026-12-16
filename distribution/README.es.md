@@ -75,7 +75,7 @@ tools/                      # Validación, exportación, rendimiento y generador
 ```
 
 La guía completa de desarrollo está en
-[`README-completo.pt-BR.md`](README-completo.pt-BR.md) (en portugués).
+[`README-completo.md`](README-completo.md).
 
 ## Validación
 

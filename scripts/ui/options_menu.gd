@@ -37,11 +37,11 @@ const ACTION_ROWS: Array[Dictionary] = [
 ]
 
 ## Códigos do seletor de idioma, na ordem exibida. Vazio = automático.
-const LANGUAGE_CODES: Array[String] = ["", "pt_BR", "en", "es"]
+const LANGUAGE_CODES: Array[String] = ["", "en", "pt_BR", "es"]
 const LANGUAGE_KEYS: Array[String] = [
 	"LANGUAGE_AUTO",
-	"LANGUAGE_PT_BR",
 	"LANGUAGE_EN",
+	"LANGUAGE_PT_BR",
 	"LANGUAGE_ES",
 ]
 

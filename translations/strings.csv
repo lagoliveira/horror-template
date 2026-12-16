@@ -1,131 +1,131 @@
-keys,pt_BR,en,es
+keys,en,pt_BR,es
 MENU_TITLE,HORROR TEMPLATE,HORROR TEMPLATE,HORROR TEMPLATE
-MENU_TAGLINE,Template de horror atmosférico em primeira pessoa,Atmospheric first-person horror template,Plantilla de terror atmosférico en primera persona
-MENU_NEW_GAME,Novo Jogo,New Game,Nuevo Juego
-MENU_OPTIONS,Opções,Options,Opciones
-MENU_QUIT,Sair,Quit,Salir
-MENU_FOOTER,Godot 4.7 • Arquitetura baseada em componentes,Godot 4.7 • Component-based architecture,Godot 4.7 • Arquitectura basada en componentes
-COMMON_MAIN_MENU,Menu Principal,Main Menu,Menú principal
-COMMON_BACK,Voltar,Back,Volver
-PAUSE_TITLE,PAUSADO,PAUSED,EN PAUSA
-PAUSE_SUBTITLE,O jogo está pausado.,The game is paused.,El juego está en pausa.
-PAUSE_RESUME,Retomar,Resume,Continuar
-PAUSE_RESTART,Reiniciar,Restart,Reiniciar
-PAUSE_HINT,Esc / Start para retomar,Esc / Start to resume,Esc / Start para continuar
-GAMEOVER_TITLE,VOCÊ MORREU,YOU DIED,HAS MUERTO
-GAMEOVER_RETRY,Tentar de Novo,Try Again,Intentar de nuevo
-GAMEOVER_CAUSE_ENVIRONMENT,O ambiente venceu.,The environment won.,El entorno venció.
-GAMEOVER_CAUSE_VOID,O vazio o alcançou.,The void took you.,El vacío te alcanzó.
-GAMEOVER_CAUSE_GENERIC,Causa: %s,Cause: %s,Causa: %s
-ENDING_TITLE,FIM,THE END,FIN
-ENDING_RESTART,Recomeçar,Start Over,Empezar de nuevo
-ENDING_FALLBACK,Fim da jornada.,The journey ends.,El viaje termina.
+MENU_TAGLINE,Atmospheric first-person horror template,Template de horror atmosférico em primeira pessoa,Plantilla de terror atmosférico en primera persona
+MENU_NEW_GAME,New Game,Novo Jogo,Nuevo Juego
+MENU_OPTIONS,Options,Opções,Opciones
+MENU_QUIT,Quit,Sair,Salir
+MENU_FOOTER,Godot 4.8 • Component-based architecture,Godot 4.8 • Arquitetura baseada em componentes,Godot 4.8 • Arquitectura basada en componentes
+COMMON_MAIN_MENU,Main Menu,Menu Principal,Menú principal
+COMMON_BACK,Back,Voltar,Volver
+PAUSE_TITLE,PAUSED,PAUSADO,EN PAUSA
+PAUSE_SUBTITLE,The game is paused.,O jogo está pausado.,El juego está en pausa.
+PAUSE_RESUME,Resume,Retomar,Continuar
+PAUSE_RESTART,Restart,Reiniciar,Reiniciar
+PAUSE_HINT,Esc / Start to resume,Esc / Start para retomar,Esc / Start para continuar
+GAMEOVER_TITLE,YOU DIED,VOCÊ MORREU,HAS MUERTO
+GAMEOVER_RETRY,Try Again,Tentar de Novo,Intentar de nuevo
+GAMEOVER_CAUSE_ENVIRONMENT,The environment won.,O ambiente venceu.,El entorno venció.
+GAMEOVER_CAUSE_VOID,The void took you.,O vazio o alcançou.,El vacío te alcanzó.
+GAMEOVER_CAUSE_GENERIC,Cause: %s,Causa: %s,Causa: %s
+ENDING_TITLE,THE END,FIM,FIN
+ENDING_RESTART,Start Over,Recomeçar,Empezar de nuevo
+ENDING_FALLBACK,The journey ends.,Fim da jornada.,El viaje termina.
 ENDING_GENERIC,Ending: %s,Ending: %s,Final: %s
-ENDING_TRUTH_TITLE,A Verdade,The Truth,La Verdad
-HUD_INTERACT_HINT,E / X — Interagir,E / X — Interact,E / X — Interactuar
-HUD_ITEM_COLLECTED_LABEL,Item coletado,Item collected,Objeto recogido
-HUD_ITEM_COLLECTED,Item coletado: %s,Item collected: %s,Objeto recogido: %s
+ENDING_TRUTH_TITLE,The Truth,A Verdade,La Verdad
+HUD_INTERACT_HINT,E / X — Interact,E / X — Interagir,E / X — Interactuar
+HUD_ITEM_COLLECTED_LABEL,Item collected,Item coletado,Objeto recogido
+HUD_ITEM_COLLECTED,Item collected: %s,Item coletado: %s,Objeto recogido: %s
 HUD_STATUS_TITLE,STATUS,STATUS,ESTADO
-HUD_ITEMS,Itens: %d/%d,Items: %d/%d,Objetos: %d/%d
-HUD_ITEMS_EMPTY,Itens: 0/0,Items: 0/0,Objetos: 0/0
+HUD_ITEMS,Items: %d/%d,Itens: %d/%d,Objetos: %d/%d
+HUD_ITEMS_EMPTY,Items: 0/0,Itens: 0/0,Objetos: 0/0
 HUD_LORE,Lore: %d/%d,Lore: %d/%d,Lore: %d/%d
 HUD_LORE_EMPTY,Lore: 0/0,Lore: 0/0,Lore: 0/0
-HUD_SECTOR,Setor: %s,Sector: %s,Sector: %s
-HUD_SECTOR_EMPTY,Setor: —,Sector: —,Sector: —
-HUD_STATUS_CLOSE,T / B para fechar,T / B to close,T / B para cerrar
-HUD_CONTROLS_HINT,T / B — Status   Esc / Start — Pausa,T / B — Status   Esc / Start — Pause,T / B — Estado   Esc / Start — Pausa
-HUD_PROMPT_INTERACT,Interagir,Interact,Interactuar
-HUD_PROMPT_HOLD,Segure E / X — %s,Hold E / X — %s,Mantén E / X — %s
+HUD_SECTOR,Sector: %s,Setor: %s,Sector: %s
+HUD_SECTOR_EMPTY,Sector: —,Setor: —,Sector: —
+HUD_STATUS_CLOSE,T / B to close,T / B para fechar,T / B para cerrar
+HUD_CONTROLS_HINT,T / B — Status   Esc / Start — Pause,T / B — Status   Esc / Start — Pausa,T / B — Estado   Esc / Start — Pausa
+HUD_PROMPT_INTERACT,Interact,Interagir,Interactuar
+HUD_PROMPT_HOLD,Hold E / X — %s,Segure E / X — %s,Mantén E / X — %s
 HUD_PROMPT_ACTION,E / X — %s,E / X — %s,E / X — %s
-LORE_TITLE_PLACEHOLDER,Título,Title,Título
-LORE_CLOSE_HINT,E / Esc / X / B para fechar,E / Esc / X / B to close,E / Esc / X / B para cerrar
-LORE_NARRATION_PREFIX,Narração em áudio —,Audio narration —,Narración de audio —
-LORE_REMAINING,%d restante(s),%d remaining,%d restante(s)
-OPTIONS_TITLE,OPÇÕES,OPTIONS,OPCIONES
-OPTIONS_AUTOSAVE,Ajustes salvos automaticamente.,Settings are saved automatically.,Los ajustes se guardan automáticamente.
-OPTIONS_AUDIO_HINT,0% silencia o canal; os volumes são multiplicadores do mix do projeto.,0% mutes the channel; volumes multiply the project mix.,0% silencia el canal; los volúmenes son multiplicadores de la mezcla del proyecto.
-OPTIONS_CONTROLS_HINT,Clique em Teclado ou Gamepad e pressione a nova entrada. Esc cancela; analógicos e mouse ficam fixos.,Click Keyboard or Gamepad and press the new input. Esc cancels; sticks and mouse stay fixed.,Haz clic en Teclado o Gamepad y pulsa la nueva entrada. Esc cancela; los analógicos y el ratón quedan fijos.
-OPTIONS_ACTION,Ação,Action,Acción
-OPTIONS_KEYBOARD,Teclado,Keyboard,Teclado
+LORE_TITLE_PLACEHOLDER,Title,Título,Título
+LORE_CLOSE_HINT,E / Esc / X / B to close,E / Esc / X / B para fechar,E / Esc / X / B para cerrar
+LORE_NARRATION_PREFIX,Audio narration —,Narração em áudio —,Narración de audio —
+LORE_REMAINING,%d remaining,%d restante(s),%d restante(s)
+OPTIONS_TITLE,OPTIONS,OPÇÕES,OPCIONES
+OPTIONS_AUTOSAVE,Settings are saved automatically.,Ajustes salvos automaticamente.,Los ajustes se guardan automáticamente.
+OPTIONS_AUDIO_HINT,0% mutes the channel; volumes multiply the project mix.,0% silencia o canal; os volumes são multiplicadores do mix do projeto.,0% silencia el canal; los volúmenes son multiplicadores de la mezcla del proyecto.
+OPTIONS_CONTROLS_HINT,Click Keyboard or Gamepad and press the new input. Esc cancels; sticks and mouse stay fixed.,Clique em Teclado ou Gamepad e pressione a nova entrada. Esc cancela; analógicos e mouse ficam fixos.,Haz clic en Teclado o Gamepad y pulsa la nueva entrada. Esc cancela; los analógicos y el ratón quedan fijos.
+OPTIONS_ACTION,Action,Ação,Acción
+OPTIONS_KEYBOARD,Keyboard,Teclado,Teclado
 OPTIONS_GAMEPAD,Gamepad,Gamepad,Gamepad
-OPTIONS_ACCESSIBILITY_HINT,Ajustes de leitura e conforto; não alteram a dificuldade.,Reading and comfort settings; they do not change difficulty.,Ajustes de lectura y comodidad; no cambian la dificultad.
-OPTIONS_RESET,Restaurar padrões,Restore defaults,Restaurar valores predeterminados
-OPTIONS_CAPTURE_WAITING,Pressione...,Press...,Pulsa...
-OPTION_LANGUAGE,Idioma,Language,Idioma
-LANGUAGE_AUTO,Automático (sistema),Automatic (system),Automático (sistema)
+OPTIONS_ACCESSIBILITY_HINT,Reading and comfort settings; they do not change difficulty.,Ajustes de leitura e conforto; não alteram a dificuldade.,Ajustes de lectura y comodidad; no cambian la dificultad.
+OPTIONS_RESET,Restore defaults,Restaurar padrões,Restaurar valores predeterminados
+OPTIONS_CAPTURE_WAITING,Press...,Pressione...,Pulsa...
+OPTION_LANGUAGE,Language,Idioma,Idioma
+LANGUAGE_AUTO,Automatic (system),Automático (sistema),Automático (sistema)
 LANGUAGE_PT_BR,Português (Brasil),Português (Brasil),Português (Brasil)
 LANGUAGE_EN,English,English,English
 LANGUAGE_ES,Español,Español,Español
-TAB_AUDIO,Áudio,Audio,Audio
-TAB_CONTROLS,Controles,Controls,Controles
-TAB_ACCESSIBILITY,Acessibilidade,Accessibility,Accesibilidad
-VOLUME_MASTER,Volume geral,Master volume,Volumen general
-VOLUME_MUSIC,Música,Music,Música
-VOLUME_SFX,Efeitos,Effects,Efectos
+TAB_AUDIO,Audio,Áudio,Audio
+TAB_CONTROLS,Controls,Controles,Controles
+TAB_ACCESSIBILITY,Accessibility,Acessibilidade,Accesibilidad
+VOLUME_MASTER,Master volume,Volume geral,Volumen general
+VOLUME_MUSIC,Music,Música,Música
+VOLUME_SFX,Effects,Efeitos,Efectos
 VOLUME_UI,Interface,Interface,Interfaz
-VOLUME_AMBIENCE,Ambiência,Ambience,Ambiente
-OPTION_SENSITIVITY,Sensibilidade,Sensitivity,Sensibilidad
-OPTION_FOV,Campo de visão,Field of view,Campo de visión
-OPTION_INVERT_Y,Inverter eixo Y,Invert Y axis,Invertir eje Y
-OPTION_TEXT_SCALE,Tamanho do texto,Text size,Tamaño del texto
-OPTION_REDUCE_MOTION,Reduzir movimento (bob e tremor),Reduce motion (bob and shake),Reducir movimiento (balanceo y temblor)
-OPTION_SUBTITLES,Legendas de narração do lore,Lore narration subtitles,Subtítulos de narración del lore
-OPTION_SOUND_CAPTIONS,Legendas de sons,Sound captions,Subtítulos de sonidos
-OPTION_HAPTICS,Vibração do gamepad,Gamepad vibration,Vibración del mando
-CAPTION_SIGNATURE_OPEN,Um zumbido grave; estalos elétricos e uma porta ao longe.,A low hum; electrical crackle and a door far away.,Un zumbido grave; chispas eléctricas y una puerta lejana.
-CAPTION_SIGNATURE_SECOND_BEAT,Metal se acomoda ao longe.,Metal settling in the distance.,Metal que se acomoda a lo lejos.
-ACTION_MOVE_FORWARD,Frente,Forward,Adelante
-ACTION_MOVE_BACKWARD,Trás,Back,Atrás
-ACTION_MOVE_LEFT,Esquerda,Left,Izquierda
-ACTION_MOVE_RIGHT,Direita,Right,Derecha
-ACTION_RUN,Correr,Sprint,Correr
-ACTION_INTERACT,Interagir,Interact,Interactuar
-ACTION_FLASHLIGHT,Lanterna,Flashlight,Linterna
+VOLUME_AMBIENCE,Ambience,Ambiência,Ambiente
+OPTION_SENSITIVITY,Sensitivity,Sensibilidade,Sensibilidad
+OPTION_FOV,Field of view,Campo de visão,Campo de visión
+OPTION_INVERT_Y,Invert Y axis,Inverter eixo Y,Invertir eje Y
+OPTION_TEXT_SCALE,Text size,Tamanho do texto,Tamaño del texto
+OPTION_REDUCE_MOTION,Reduce motion (bob and shake),Reduzir movimento (bob e tremor),Reducir movimiento (balanceo y temblor)
+OPTION_SUBTITLES,Lore narration subtitles,Legendas de narração do lore,Subtítulos de narración del lore
+OPTION_SOUND_CAPTIONS,Sound captions,Legendas de sons,Subtítulos de sonidos
+OPTION_HAPTICS,Gamepad vibration,Vibração do gamepad,Vibración del mando
+CAPTION_SIGNATURE_OPEN,A low hum; electrical crackle and a door far away.,Um zumbido grave; estalos elétricos e uma porta ao longe.,Un zumbido grave; chispas eléctricas y una puerta lejana.
+CAPTION_SIGNATURE_SECOND_BEAT,Metal settling in the distance.,Metal se acomoda ao longe.,Metal que se acomoda a lo lejos.
+ACTION_MOVE_FORWARD,Forward,Frente,Adelante
+ACTION_MOVE_BACKWARD,Back,Trás,Atrás
+ACTION_MOVE_LEFT,Left,Esquerda,Izquierda
+ACTION_MOVE_RIGHT,Right,Direita,Derecha
+ACTION_RUN,Sprint,Correr,Correr
+ACTION_INTERACT,Interact,Interagir,Interactuar
+ACTION_FLASHLIGHT,Flashlight,Lanterna,Linterna
 ACTION_STATUS,Status,Status,Estado
-GAMEPAD_BACK,Voltar,Back,Atrás
-GAMEPAD_GUIDE,Guia,Guide,Guía
+GAMEPAD_BACK,Back,Voltar,Atrás
+GAMEPAD_GUIDE,Guide,Guia,Guía
 GAMEPAD_MISC_1,Misc 1,Misc 1,Misc 1
 GAMEPAD_PADDLE_1,Paddle 1,Paddle 1,Paddle 1
 GAMEPAD_PADDLE_2,Paddle 2,Paddle 2,Paddle 2
 GAMEPAD_PADDLE_3,Paddle 3,Paddle 3,Paddle 3
 GAMEPAD_PADDLE_4,Paddle 4,Paddle 4,Paddle 4
 GAMEPAD_TOUCHPAD,Touchpad,Touchpad,Touchpad
-GAMEPAD_BUTTON_N,Botão %d,Button %d,Botón %d
-PROMPT_PICK_UP,Pegar,Pick up,Recoger
-PROMPT_CROSS,Atravessar,Cross,Cruzar
-PROMPT_PICKUP_CARD,Pegar cartão,Pick up the card,Recoger la tarjeta
-PROMPT_PICKUP_TAPE,Pegar fita,Pick up the tape,Recoger la cinta
-PROMPT_OPEN_DOOR,Abrir a porta,Open the door,Abrir la puerta
-PROMPT_GO_BACK,Voltar,Go back,Volver
-SIGN_EXIT,SAÍDA,EXIT,SALIDA
-SIGN_DO_NOT_STEP,NÃO PISE,DO NOT STEP,NO PISAR
-ITEM_ACCESS_CARD,Cartão de Acesso,Access Card,Tarjeta de Acceso
-ITEM_ACCESS_CARD_DESC,Um cartão magnético gasto. O nome do setor impresso nele já não é legível.,A worn magnetic card. The sector name printed on it is no longer legible.,Una tarjeta magnética desgastada. El nombre del sector impreso en ella ya no es legible.
-ITEM_CASSETTE,Fita Cassete,Cassette Tape,Cinta de Casete
-ITEM_CASSETTE_DESC,"Uma fita sem etiqueta, ainda úmida. O carretel gira um pouco quando você a pega.","An unlabeled tape, still damp. The reel turns a little when you pick it up.","Una cinta sin etiqueta, todavía húmeda. El carrete gira un poco cuando la recoges."
-LORE_A_TITLE,Registro I — A Chegada,Log I — The Arrival,Registro I — La Llegada
-LORE_A_BODY,"A equipe chegou antes do anoitecer. O prédio estava vazio, mas as luzes do corredor continuavam acesas. Ninguém explicou de onde vinha a energia.
+GAMEPAD_BUTTON_N,Button %d,Botão %d,Botón %d
+PROMPT_PICK_UP,Pick up,Pegar,Recoger
+PROMPT_CROSS,Cross,Atravessar,Cruzar
+PROMPT_PICKUP_CARD,Pick up the card,Pegar cartão,Recoger la tarjeta
+PROMPT_PICKUP_TAPE,Pick up the tape,Pegar fita,Recoger la cinta
+PROMPT_OPEN_DOOR,Open the door,Abrir a porta,Abrir la puerta
+PROMPT_GO_BACK,Go back,Voltar,Volver
+SIGN_EXIT,EXIT,SAÍDA,SALIDA
+SIGN_DO_NOT_STEP,DO NOT STEP,NÃO PISE,NO PISAR
+ITEM_ACCESS_CARD,Access Card,Cartão de Acesso,Tarjeta de Acceso
+ITEM_ACCESS_CARD_DESC,A worn magnetic card. The sector name printed on it is no longer legible.,Um cartão magnético gasto. O nome do setor impresso nele já não é legível.,Una tarjeta magnética desgastada. El nombre del sector impreso en ella ya no es legible.
+ITEM_CASSETTE,Cassette Tape,Fita Cassete,Cinta de Casete
+ITEM_CASSETTE_DESC,"An unlabeled tape, still damp. The reel turns a little when you pick it up.","Uma fita sem etiqueta, ainda úmida. O carretel gira um pouco quando você a pega.","Una cinta sin etiqueta, todavía húmeda. El carrete gira un poco cuando la recoges."
+LORE_A_TITLE,Log I — The Arrival,Registro I — A Chegada,Registro I — La Llegada
+LORE_A_BODY,"The team arrived before nightfall. The building was empty, but the hallway lights were still on. No one explained where the power came from.
 
-No quadro de avisos, uma única instrução manuscrita: não desça depois das dezoito horas.","The team arrived before nightfall. The building was empty, but the hallway lights were still on. No one explained where the power came from.
+On the notice board, a single handwritten instruction: do not go down after six in the evening.","A equipe chegou antes do anoitecer. O prédio estava vazio, mas as luzes do corredor continuavam acesas. Ninguém explicou de onde vinha a energia.
 
-On the notice board, a single handwritten instruction: do not go down after six in the evening.","El equipo llegó antes del anochecer. El edificio estaba vacío, pero las luces del pasillo seguían encendidas. Nadie explicó de dónde venía la energía.
+No quadro de avisos, uma única instrução manuscrita: não desça depois das dezoito horas.","El equipo llegó antes del anochecer. El edificio estaba vacío, pero las luces del pasillo seguían encendidas. Nadie explicó de dónde venía la energía.
 
 En el tablón de anuncios, una única instrucción manuscrita: no bajes después de las dieciocho horas."
-LORE_B_TITLE,Registro II — O Que Restou,Log II — What Remains,Registro II — Lo Que Quedó
-LORE_B_BODY,"O cartão de acesso abriu a porta do arquivo sem resistência. As pastas estão fora de ordem, como se alguém tivesse procurado algo às pressas.
-
-Os registros param no mesmo dia. A última entrada é uma frase repetida à mão: ""ele ainda está aqui"".
-
-O corredor atrás de mim ficou escuro.","The access card opened the archive door without resistance. The folders are out of order, as if someone had been searching for something in a hurry.
+LORE_B_TITLE,Log II — What Remains,Registro II — O Que Restou,Registro II — Lo Que Quedó
+LORE_B_BODY,"The access card opened the archive door without resistance. The folders are out of order, as if someone had been searching for something in a hurry.
 
 The records stop on the same day. The last entry is a sentence repeated by hand: ""he is still here.""
 
-The hallway behind me went dark.","La tarjeta de acceso abrió la puerta del archivo sin resistencia. Las carpetas están desordenadas, como si alguien hubiera buscado algo a toda prisa.
+The hallway behind me went dark.","O cartão de acesso abriu a porta do arquivo sem resistência. As pastas estão fora de ordem, como se alguém tivesse procurado algo às pressas.
+
+Os registros param no mesmo dia. A última entrada é uma frase repetida à mão: ""ele ainda está aqui"".
+
+O corredor atrás de mim ficou escuro.","La tarjeta de acceso abrió la puerta del archivo sin resistencia. Las carpetas están desordenadas, como si alguien hubiera buscado algo a toda prisa.
 
 Los registros se detienen el mismo día. La última entrada es una frase repetida a mano: «él sigue aquí».
 
 El pasillo detrás de mí se quedó a oscuras."
-SECTOR_01_NAME,Setor 01 — Arquivo,Sector 01 — Archive,Sector 01 — Archivo
-SECTOR_02_NAME,Setor 02 — Saída,Sector 02 — Exit,Sector 02 — Salida
-CHARACTER_DEFAULT_NAME,Protagonista,Protagonist,Protagonista
-CHARACTER_DEFAULT_DESC,Personagem jogável configurável do template.,Configurable playable character for the template.,Personaje jugable configurable de la plantilla.
+SECTOR_01_NAME,Sector 01 — Archive,Setor 01 — Arquivo,Sector 01 — Archivo
+SECTOR_02_NAME,Sector 02 — Exit,Setor 02 — Saída,Sector 02 — Salida
+CHARACTER_DEFAULT_NAME,Protagonist,Protagonista,Protagonista
+CHARACTER_DEFAULT_DESC,Configurable playable character for the template.,Personagem jogável configurável do template.,Personaje jugable configurable de la plantilla.

@@ -14,7 +14,7 @@ extends SceneTree
 ## Alvo de interação falso: evita instanciar PickupItem no modo --script, onde
 ## scripts que referenciam autoloads não compilam antes dos singletons.
 class FakeTarget extends Node:
-	var interaction_prompt: String = "Pegar"
+	var interaction_prompt: String = "Pick up"
 	var requires_interaction: bool = true
 
 
@@ -30,7 +30,7 @@ var _ending_screen: Node
 func _initialize() -> void:
 	# Textos de cena guardam a chave crua; a tradução acontece na saída. Fixar
 	# pt_BR mantém as asserções independentes do locale da máquina.
-	TranslationServer.set_locale("pt_BR")
+	TranslationServer.set_locale("en")
 	_game_manager = root.get_node_or_null("GameManager")
 	_event_bus = root.get_node_or_null("EventBus")
 	_item_manager = root.get_node_or_null("ItemManager")
@@ -168,7 +168,7 @@ func _check_prompt_visible() -> void:
 	var prompt: Node = hud.get_node_or_null("InteractionPrompt")
 	_check(prompt != null and bool(prompt.get("visible")), "prompt de interação visível")
 	var prompt_text: String = String(prompt.get("text")) if prompt != null else ""
-	_check(prompt_text.contains("Pegar"), "prompt contém o verbo do item")
+	_check(prompt_text.contains("Pick up"), "prompt contém o verbo do item")
 	_check(
 		prompt_text.contains("E / X") and not prompt_text.contains("L3"),
 		"prompt mostra o botão X do gamepad"

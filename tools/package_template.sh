@@ -10,7 +10,7 @@
 #   - documentação interna de produção (production/);
 #   - a própria pasta distribution/ (os READMEs públicos são copiados por cima).
 #
-# O README interno em pt-BR é preservado como README-completo.pt-BR.md e os
+# O README interno em pt-BR é preservado como README-completo.md e os
 # READMEs públicos (inglês principal, pt-BR e espanhol) entram na raiz do zip.
 #
 # Uso:
@@ -87,7 +87,7 @@ rsync -a \
 
 # Preserva o guia completo em pt-BR e coloca os READMEs públicos na raiz.
 [[ -f "$STAGE/README.md" ]] || die "README.md interno não encontrado no staging"
-mv "$STAGE/README.md" "$STAGE/README-completo.pt-BR.md"
+mv "$STAGE/README.md" "$STAGE/README-completo.md"
 for doc in README.md README.pt-BR.md README.es.md; do
 	[[ -f "$DIST_DIR/$doc" ]] || die "distribution/$doc não encontrado"
 	cp "$DIST_DIR/$doc" "$STAGE/$doc"

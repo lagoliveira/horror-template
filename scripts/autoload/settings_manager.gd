@@ -50,8 +50,8 @@ const DEFAULT_SOUND_CAPTIONS := true
 const DEFAULT_HAPTICS := true
 
 ## Idioma da interface. Vazio significa automático (locale do sistema).
-const DEFAULT_LANGUAGE := "pt_BR"
-const SUPPORTED_LANGUAGES: Array[String] = ["pt_BR", "en", "es"]
+const DEFAULT_LANGUAGE := "en"
+const SUPPORTED_LANGUAGES: Array[String] = ["en", "pt_BR", "es"]
 
 ## Ações com tecla remapeável pelo menu. Pausa e zoom ficam fixos.
 const BINDABLE_ACTIONS: Array[StringName] = [

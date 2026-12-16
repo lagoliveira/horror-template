@@ -12,11 +12,11 @@ extends SceneTree
 ## O locale original é restaurado no fim para não contaminar outros testes.
 
 const CSV_PATH := "res://translations/strings.csv"
-const LOCALES: Array[String] = ["pt_BR", "en", "es"]
-const FALLBACK_LOCALE := "pt_BR"
+const LOCALES: Array[String] = ["en", "pt_BR", "es"]
+const FALLBACK_LOCALE := "en"
 
-## Locale usado nas asserções de texto; pt_BR é o idioma-fonte.
-const CHECK_LOCALE := "pt_BR"
+## Locale usado nas asserções de texto; en é o idioma-fonte.
+const CHECK_LOCALE := "en"
 
 ## Cenas cujos textos de UI devem apontar para chaves existentes.
 const SCENE_DIRS: Array[String] = ["res://scenes/ui", "res://scenes/levels"]
@@ -90,7 +90,7 @@ func _load_csv() -> void:
 	for locale in LOCALES:
 		has_columns = has_columns and columns.has(locale)
 
-	_check(has_columns, "CSV tem colunas keys, pt_BR, en e es")
+	_check(has_columns, "CSV tem colunas keys, en, pt_BR e es")
 
 	if not has_columns:
 		return
@@ -206,8 +206,8 @@ func _test_locale_switch() -> void:
 
 	TranslationServer.set_locale("fr")
 	_check(
-		TranslationServer.translate("MENU_NEW_GAME") == "Novo Jogo",
-		"locale não suportado cai no fallback pt_BR"
+		TranslationServer.translate("MENU_NEW_GAME") == "New Game",
+		"locale não suportado cai no fallback en"
 	)
 
 	TranslationServer.set_locale(CHECK_LOCALE)
@@ -314,7 +314,7 @@ func _test_runtime_scene_text() -> void:
 	if title != null:
 		_check(
 			title.atr(title.text) == "HORROR TEMPLATE",
-			"título da cena resolve a chave em pt_BR"
+			"título da cena resolve a chave em en"
 		)
 
 	menu.queue_free()

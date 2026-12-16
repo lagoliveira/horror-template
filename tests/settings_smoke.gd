@@ -200,7 +200,7 @@ func _test_persistence(snapshot: Dictionary) -> void:
 		"reset restaura o volume padrão"
 	)
 	_check(
-		String(_settings.get("language")) == "pt_BR",
+		String(_settings.get("language")) == "en",
 		"reset restaura o idioma padrão"
 	)
 
@@ -252,13 +252,13 @@ func _test_options_scene() -> void:
 		"seletor de idioma tem automático + 3 idiomas"
 	)
 
-	options.call("_on_language_selected", 2)
+	options.call("_on_language_selected", 1)
 	_check(
 		String(_settings.get("language")) == "en",
 		"seletor troca o idioma para en"
 	)
 	_check(TranslationServer.get_locale() == "en", "seletor aplica o locale en")
-	options.call("_on_language_selected", 1)
+	options.call("_on_language_selected", 2)
 
 	var closed := [false]
 	options.closed.connect(func() -> void: closed[0] = true)

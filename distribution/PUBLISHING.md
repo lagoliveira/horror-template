@@ -6,7 +6,7 @@
 > principal com pt-BR e espanhol.
 > **Idioma dos READMEs do zip:** `README.md` (EN), `README.pt-BR.md`,
 > `README.es.md`; o guia completo interno segue em
-> `README-completo.pt-BR.md`.
+> `README-completo.md`.
 
 ## 1. Gerar o pacote
 
