@@ -1,109 +1,109 @@
-# Como derivar um projeto a partir do template
+# How to derive a project from the template
 
-Este guia percorre o caminho de **copiar o template e transformá-lo no seu jogo**:
-renomear, remover a demo, trocar o protagonista e o conteúdo, validar e exportar.
-Siga na ordem; cada etapa assume a anterior concluída.
+This guide walks through the path to **copy the template and turn it into your game**:
+rename it, remove the demo, replace the protagonist and content, validate, and export.
+Follow it in order; each step assumes the previous one is complete.
 
-> O template é uma base de **exploração de horror sem combate**. A demo existe
-> para provar o loop e os sistemas, não para ser o seu jogo.
+> The template is a base for **horror exploration without combat**. The demo exists
+> to prove the loop and the systems, not to be your game.
 
-## 1. Copie e versione
+## 1. Copy and version
 
-1. Copie a pasta do template (ou use “Use this template” no repositório) para o
-   diretório do seu projeto.
-2. Inicialize um repositório próprio:
+1. Copy the template folder (or use "Use this template" in the repository) to your
+   project directory.
+2. Initialize your own repository:
 
 ```bash
 git init -b main
 git add -A
-git commit -m "Base inicial do jogo"
+git commit -m "Initial game base"
 ```
 
-3. Instale o Godot **4.8** e confirme o gate antes de mudar qualquer coisa:
+3. Install Godot **4.8** and confirm the gate before changing anything:
 
 ```bash
-GODOT_BIN=/caminho/para/godot tools/validate.sh
+GODOT_BIN=/path/to/godot tools/validate.sh
 ```
 
-O gate precisa passar no template intacto. Se falhar antes das suas mudanças,
-corrija o ambiente (templates de export, dependências) primeiro.
+The gate must pass on the intact template. If it fails before your changes,
+fix the environment (export templates, dependencies) first.
 
-## 2. Renomeie a identidade
+## 2. Rename the identity
 
-Em `project.godot`, ajuste:
+In `project.godot`, adjust:
 
 ```ini
 [application]
-config/name="Nome do Seu Jogo"
-config/description="Descrição curta do seu jogo."
+config/name="Your Game Name"
+config/description="Short description of your game."
 config/version="0.1.0"
 config/icon="res://icon.svg"
 ```
 
-- Substitua `icon.svg` e `assets/branding/boot_splash.svg` pela sua marca.
-- Atualize o título do `README.md` e o aviso de licença em `LICENSE`.
-- Se o nome do executável mudar, ajuste `export_path` em `export_presets.cfg` e
-  o `OUTPUT` em `tools/export_release.sh` (ou use `OUTPUT_DIR`/`PRESET_NAME`).
+- Replace `icon.svg` and `assets/branding/boot_splash.svg` with your brand.
+- Update the title in `README.md` and the license notice in `LICENSE`.
+- If the executable name changes, adjust `export_path` in `export_presets.cfg` and
+  `OUTPUT` in `tools/export_release.sh` (or use `OUTPUT_DIR`/`PRESET_NAME`).
 
-## 3. Remova o conteúdo de demonstração
+## 3. Remove the demo content
 
-Apague ou substitua, nesta ordem:
+Delete or replace, in this order:
 
-| Conteúdo | Arquivos |
+| Content | Files |
 |---|---|
-| Setores | `scenes/levels/sector_01.tscn`, `sector_02.tscn` e `resources/levels/sector_0*_data.tres` |
-| Itens | `resources/items/item_a.tres`, `item_b.tres` e instâncias em `scenes/levels/` |
+| Sectors | `scenes/levels/sector_01.tscn`, `sector_02.tscn`, and `resources/levels/sector_0*_data.tres` |
+| Items | `resources/items/item_a.tres`, `item_b.tres`, and instances in `scenes/levels/` |
 | Lore | `resources/lore/lore_a.tres`, `lore_b.tres` |
-| Gatilhos | nós `PickupItem`, `SectorGate`, `DeathTrigger`, `EndingTrigger` nas cenas de setor |
-| Textos de exemplo | `display_name` dos `SectorData`, nomes de itens/lore e endings |
+| Triggers | `PickupItem`, `SectorGate`, `DeathTrigger`, `EndingTrigger` nodes in the sector scenes |
+| Sample text | `display_name` of the `SectorData`, item/lore names, and endings |
 
-Depois de remover, registre seus setores no `LevelManager` em
+After removing them, register your sectors in the `LevelManager` in
 `scenes/main/game.tscn`:
 
 ```gdscript
-sectors = Array[Resource]([ExtResource("seu_sector_data")])
+sectors = Array[Resource]([ExtResource("your_sector_data")])
 ```
 
-E ajuste o setor inicial em `scripts/main/game.gd`:
+And set the initial sector in `scripts/main/game.gd`:
 
 ```gdscript
-const INITIAL_SECTOR: StringName = &"seu_setor"
+const INITIAL_SECTOR: StringName = &"your_sector"
 ```
 
-> Não deixe recursos órfãos apontando para cenas apagadas. O gate e o import do
-> editor acusam referências quebradas.
+> Do not leave orphan resources pointing to deleted scenes. The gate and the
+> editor import flag broken references.
 
-## 4. Troque o protagonista
+## 4. Replace the protagonist
 
-1. Edite `resources/character/player_definition.tres` com o `CharacterDefinition`
-   do seu protagonista.
-2. Ajuste `resources/character/movement_data.gd`/valores de movimento se o tom
-   do jogo pedir outro ritmo.
-3. Ajuste a câmera em `scenes/player/player.tscn` (FOV base, altura, bob).
-4. Se o seu jogo tiver outro conjunto de ações, revise `project.godot` e o
-   remapeamento em `SettingsManager` (teclado e gamepad).
+1. Edit `resources/character/player_definition.tres` with your protagonist's
+   `CharacterDefinition`.
+2. Adjust `resources/character/movement_data.gd`/movement values if the game's tone
+   calls for a different pace.
+3. Adjust the camera in `scenes/player/player.tscn` (base FOV, height, bob).
+4. If your game has a different set of actions, review `project.godot` and the
+   remapping in `SettingsManager` (keyboard and gamepad).
 
-## 5. Troque áudio e mix
+## 5. Replace audio and mix
 
-- Substitua os WAVs em `assets/audio/` mantendo os nomes usados pelo
-  `SoundManager`, ou registre novos streams no dicionário.
-- Ajuste volumes-base em `default_bus_layout.tres` (`Music`, `SFX`, `UI`,
+- Replace the WAVs in `assets/audio/` while keeping the names used by the
+  `SoundManager`, or register new streams in the dictionary.
+- Adjust base volumes in `default_bus_layout.tres` (`Music`, `SFX`, `UI`,
   `Ambience`).
-- Atualize `assets/audio/CREDITS.md` com a licença real dos novos assets.
-- Rode `tools/validate.sh`; o smoke de áudio confere streams, loops e buses.
+- Update `assets/audio/CREDITS.md` with the actual license of the new assets.
+- Run `tools/validate.sh`; the audio smoke test checks streams, loops, and buses.
 
-## 6. Ajuste UI e acessibilidade
+## 6. Adjust UI and accessibility
 
-- Textos de UI e conteúdo vivem em `translations/strings.csv` (chaves em
-  `pt_BR`/`en`/`es`). Para o jogo derivado, edite o CSV, reimporte e siga
-  [`localizacao.md`](localizacao.md). Evite voltar a hardcodar texto em cenas ou
-  recursos.
-- O painel de opções é compartilhado entre menu e pausa; mantenha a estrutura de
-  abas, o seletor **Idioma** e o botão “Restaurar padrões”.
-- Preserve a escala de texto, o remapeamento e as legendas: são requisitos de
-  acessibilidade do template.
+- UI and content text live in `translations/strings.csv` (keys in
+  `en`/`pt_BR`/`es`). For the derived game, edit the CSV, reimport, and follow
+  [`localizacao.md`](localizacao.md). Avoid going back to hardcoding text in scenes or
+  resources.
+- The options panel is shared between the menu and pause; keep the tab structure,
+  the **Language** selector, and the "Restore defaults" button.
+- Preserve text scaling, remapping, and subtitles: they are the template's
+  accessibility requirements.
 
-## 7. Valide e exporte
+## 7. Validate and export
 
 ```bash
 tools/validate.sh
@@ -111,18 +111,18 @@ tools/perf_check.sh --headless
 tools/export_release.sh
 ```
 
-- O gate precisa terminar com exit `0` e sem `ERROR`/`WARNING`.
-- Meça a performance depois de trocar arte/luzes; o orçamento é 60 FPS @1080p.
-- O export Linux só inclui o jogo: `addons/godot_ai`, `tests/`, `tools/` e
-  `build/` ficam fora do staging.
+- The gate must end with exit `0` and no `ERROR`/`WARNING`.
+- Measure performance after replacing art/lights; the budget is 60 FPS @1080p.
+- The Linux export includes only the game: `addons/godot_ai`, `tests/`, `tools/`,
+  and `build/` are left out of staging.
 
-## 8. Checklist de derivação
+## 8. Derivation checklist
 
-- [ ] `config/name`, `config/description`, `config/version` e ícone atualizados.
-- [ ] Conteúdo de demonstração removido/substituído.
-- [ ] Setor inicial e setores registrados no `LevelManager`.
-- [ ] Protagonista e movimento ajustados.
-- [ ] Áudio e créditos atualizados.
-- [ ] Gate verde e performance dentro do orçamento.
-- [ ] Export validado com `--release-smoke`.
-- [ ] Licença e créditos do jogo derivado definidos.
+- [ ] `config/name`, `config/description`, `config/version`, and icon updated.
+- [ ] Demo content removed/replaced.
+- [ ] Initial sector and sectors registered in the `LevelManager`.
+- [ ] Protagonist and movement adjusted.
+- [ ] Audio and credits updated.
+- [ ] Gate green and performance within budget.
+- [ ] Export validated with `--release-smoke`.
+- [ ] Derived game's license and credits defined.

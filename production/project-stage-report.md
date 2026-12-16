@@ -1,178 +1,181 @@
-# Análise de Estágio do Projeto — Horror Template
+# Project Stage Analysis — Horror Template
 
-> **Data:** 2026-12-11
-> **Estágio:** Release `v1.0.0` — template completo e usável
-> **Marco de referência:** [Marco 01 — Template de Horror Completo](milestones/milestone-01-template-completo.md)
-> **Pareceres:** Creative Director, Technical Director e Producer
-
----
-
-## 1. Veredito
-
-O projeto **saiu de Production e de Polish**. O loop de demonstração, a
-arquitetura, a suíte headless, o orçamento de performance e o export Linux estão
-concluídos e validados. O marco 01 foi marcado como concluído e o primeiro passe
-de polimento recebeu sign-off.
-
-O baseline **`v1.0.0`** fecha a camada de produtização mínima: versionamento, CI,
-contrato documentado, identidade, brief de referência e guia de derivação.
-
-**Completude como template reutilizável: ~90%.** O que resta (localização,
-presets Windows/macOS e ferramentas de dev) é evolução pós-v1.0, não bloqueio de
-adoção.
+> **Date:** 2026-12-11
+> **Stage:** `v1.0.0` release — complete, usable template
+> **Reference milestone:** [Milestone 01 — Complete Horror Template](milestones/milestone-01-template-completo.md)
+> **Reviews:** Creative Director, Technical Director, and Producer
 
 ---
 
-## 2. Completude por área
+## 1. Verdict
 
-| Área | Completude | Evidências | Lacunas |
+The project **has moved out of Production and Polish**. The demonstration loop,
+architecture, headless suite, performance budget, and Linux export are complete
+and validated. Milestone 01 was marked as completed and the first polish pass
+received sign-off.
+
+The **`v1.0.0`** baseline closes the minimal productization layer: versioning, CI,
+documented contract, identity, reference brief, and derivation guide.
+
+**Completeness as a reusable template: ~90%.** What remains (localization,
+Windows/macOS presets, and dev tools) is post-v1.0 evolution, not an adoption
+blocker.
+
+---
+
+## 2. Completeness by area
+
+| Area | Completeness | Evidence | Gaps |
 |---|---:|---|---|
-| Código e arquitetura | ~95% | 84 scripts GDScript (~9.100 linhas), 12 cenas, 5 autoloads, HSM LimboAI, recursos de dados, 8 ADRs | — |
-| Loop jogável de demonstração | ~85% | Menu → 2 setores → 2 itens/lore → gate → morte/ending; HUD, pausa e restart | Graybox, 2 setores; save/load fora de escopo por design |
-| Testes e qualidade | ~85% | 266+ checks funcionais, gate `tools/validate.sh` verde, 37 checks de performance | CI remoto ainda não executado; sem métrica formal de cobertura |
-| Documentação | ~90% | README, 4 guias, release checklist, ADR-0007, brief de referência e relatórios | — |
-| Reutilização como template | ~80% | Export isolado, licença MIT, áudio CC0, acessibilidade, branding, guia de derivação | Sem i18n, ferramentas de dev e presets Windows/macOS |
-| Gestão de produção | ~90% | Sprint 01, marco, riscos atualizados, git e tag `v1.0.0` | Remote e branch protection pendentes |
+| Code and architecture | ~95% | 84 GDScript scripts (~9,100 lines), 12 scenes, 5 autoloads, LimboAI HSM, data resources, 8 ADRs | — |
+| Playable demo loop | ~85% | Menu → 2 sectors → 2 items/lore → gate → death/ending; HUD, pause, and restart | Graybox, 2 sectors; save/load out of scope by design |
+| Tests and quality | ~85% | 266+ functional checks, `tools/validate.sh` gate green, 37 performance checks | Remote CI not yet executed; no formal coverage metric |
+| Documentation | ~90% | README, 4 guides, release checklist, ADR-0007, reference brief, and reports | — |
+| Reuse as a template | ~80% | Isolated export, MIT license, CC0 audio, accessibility, branding, derivation guide | No i18n, dev tools, or Windows/macOS presets |
+| Production management | ~90% | Sprint 01, milestone, updated risks, git, and `v1.0.0` tag | Remote and branch protection pending |
 
-### Evidências objetivas
+### Objective evidence
 
-- `tools/validate.sh`: 8 etapas, exit `0`, sem `ERROR`/`WARNING`.
-- Suíte: runner 99 + áudio 89 + UI 35 + conteúdo 43 + settings/acessibilidade = **266+ checks**.
-- Performance: 60 FPS @1080p, draw calls, triângulos, RAM/VRAM e carga dentro do orçamento aprovado.
-- Export: `build/linux/HorrorTemplate.x86_64`, validado com `--release-smoke`.
-- Clone limpo da tag `v1.0.0-rc.1`: `tools/validate.sh` e `tools/export_release.sh` verdes.
-- Release `v1.0.0`: gate e export reexecutados com branding e ADR-0007.
-- `production/reports/polish-01-signoff.md`: **APROVADO**.
-
----
-
-## 3. Lacunas identificadas
-
-### L-01 — Reprodutibilidade e versionamento (crítica)
-O projeto não tinha repositório git, tag de baseline nem CI. A regressão dependia
-de execução local manual, e um clone limpo não era validado automaticamente.
-
-**Pergunta:** o v1.0 será publicado em repositório remoto (GitHub/GitLab) ou continuará
-apenas local? Se remoto, qual plataforma?
-
-**Resolução:** S1-18 concluída — `git init` em `main`, workflow de CI e tags
-`v1.0.0-rc.1` e `v1.0.0`. Falta apenas configurar o remote e a proteção de branch.
-
-### L-02 — Localização não scaffoldeada
-Há 14 chamadas `tr()` em scripts, mas textos de `.tscn` (`ending_screen`,
-`game_over_screen`, `hud`) seguem hardcoded em pt-BR. Não existe catálogo CSV/PO,
-locale `en` nem configuração de traduções no `project.godot`.
-
-**Pergunta:** o v1.0 precisa de `pt_BR` + `en`, ou localização fica para o v1.1?
-
-**Resolução:** S1-11 concluída — `translations/strings.csv` com `pt_BR`, `en` e
-`es`, chaves aplicadas em cenas/recursos, seletor de idioma em runtime e
-`tests/localization_smoke.gd` no gate. ADR-0009 e
-`docs/guides/localizacao.md` documentam o pipeline.
-
-### L-03 — Identidade e materiais de adoção
-Ícone e nome ainda são genéricos (`icon.svg` padrão, “Horror Template”). Falta um guia
-“copiar → renomear → limpar demo → criar o primeiro setor”, que é o caminho real de
-adoção do template.
-
-**Pergunta:** qual identidade e nome o template deve ter? Há restrição de licença/marca?
-
-**Resolução:** S1-16 concluída — ícone e splash próprios, `config/name`,
-`description` e `version` atualizados; guia em `docs/guides/derivar-projeto.md`.
-
-### L-04 — Portabilidade
-Apenas o preset Linux/X11 existe e é validado. Não há presets nem smoke tests de
-export para Windows, macOS ou Web.
-
-**Pergunta:** Windows/macOS entram no v1.0 ou o alvo continua Linux?
-
-**Resolução:** presets adicionais no v1.1, salvo necessidade imediata.
-
-### L-05 — Contrato documentado do template
-Falta o ADR-0007 (fluxo de UI/menus/pausa) e um brief de referência de 1 página com
-pilares, anti-pilares e o “momento assinatura” que a demo pretende demonstrar. Isso não
-é um GDD de jogo: é o norte de experiência para quem deriva.
-
-**Pergunta:** o brief de referência deve descrever a demo como “exemplo de horror de
-exploração sem combate” ou apenas listar os sistemas?
-
-**Resolução:** S1-19 concluída — ADR-0007 aceito, ADR-0005 emendado e
-`design/reference-brief.md` publicado.
-
-### L-06 — Ferramentas de desenvolvimento
-Não há overlay F3, teleporte, desbloqueio de lore ou recarga de setor (S1-12). Isso não
-bloqueia o v1.0, mas aumenta o custo de iteração de quem adota.
-
-**Resolução:** v1.1.
-
-### L-07 — Registro de riscos desatualizado
-O `risk-register` está datado de 2026-12-05 e todos os riscos seguem “Aberto”, inclusive
-os já mitigados (R-01, R-02, R-08).
-
-**Resolução:** atualizar junto com a tag do baseline.
-
-### L-08 — Terceiro setor (opcional)
-S1-17 demonstra escala e variação, mas não é requisito do v1.0.
+- `tools/validate.sh`: 8 stages, exit `0`, no `ERROR`/`WARNING`.
+- Suite: runner 99 + audio 89 + UI 35 + content 43 + settings/accessibility = **266+ checks**.
+- Performance: 60 FPS @1080p, draw calls, triangles, RAM/VRAM, and load within the approved budget.
+- Export: `build/linux/HorrorTemplate.x86_64`, validated with `--release-smoke`.
+- Clean clone of tag `v1.0.0-rc.1`: `tools/validate.sh` and `tools/export_release.sh` green.
+- `v1.0.0` release: gate and export rerun with branding and ADR-0007.
+- `production/reports/polish-01-signoff.md`: **APPROVED**.
 
 ---
 
-## 4. Pareceres dos diretores
+## 3. Identified gaps
 
-| Diretor | Veredito | Ênfase |
+### L-01 — Reproducibility and versioning (critical)
+The project had no git repository, baseline tag, or CI. Regression depended on
+manual local execution, and a clean clone was not validated automatically.
+
+**Question:** will v1.0 be published to a remote repository (GitHub/GitLab) or
+remain local only? If remote, which platform?
+
+**Resolution:** S1-18 completed — `git init` on `main`, CI workflow, and tags
+`v1.0.0-rc.1` and `v1.0.0`. Only configuring the remote and branch protection
+remain.
+
+### L-02 — Localization not scaffolded
+There are 14 `tr()` calls in scripts, but `.tscn` texts (`ending_screen`,
+`game_over_screen`, `hud`) remain hardcoded in pt-BR. There is no CSV/PO catalog,
+no `en` locale, and no translation configuration in `project.godot`.
+
+**Question:** does v1.0 need `pt_BR` + `en`, or does localization wait for v1.1?
+
+**Resolution:** S1-11 completed — `translations/strings.csv` with columns
+`keys,en,pt_BR,es`, keys applied in scenes/resources, runtime language selector
+with fallback `en`, and `tests/localization_smoke.gd` in the gate. ADR-0009 and
+`docs/guides/localizacao.md` document the pipeline.
+
+### L-03 — Identity and adoption materials
+Icon and name are still generic (default `icon.svg`, “Horror Template”). A
+“copy → rename → clean demo → create the first sector” guide is missing, which
+is the real template adoption path.
+
+**Question:** what identity and name should the template have? Are there
+license/brand restrictions?
+
+**Resolution:** S1-16 completed — custom icon and splash, `config/name`,
+`description`, and `version` updated; guide at `docs/guides/derivar-projeto.md`.
+
+### L-04 — Portability
+Only the Linux/X11 preset exists and is validated. There are no presets or
+export smoke tests for Windows, macOS, or Web.
+
+**Question:** do Windows/macOS enter v1.0, or does the target remain Linux?
+
+**Resolution:** additional presets in v1.1, unless immediately needed.
+
+### L-05 — Documented template contract
+Missing ADR-0007 (UI/menu/pause flow) and a 1-page reference brief with the
+pillars, anti-pillars, and the “signature moment” the demo intends to
+demonstrate. This is not a game GDD: it is the experience north star for whoever
+derives from the template.
+
+**Question:** should the reference brief describe the demo as an “exploration
+horror example without combat” or just list the systems?
+
+**Resolution:** S1-19 completed — ADR-0007 accepted, ADR-0005 amended, and
+`design/reference-brief.md` published.
+
+### L-06 — Development tools
+There is no F3 overlay, teleport, lore unlock, or sector reload (S1-12). This
+does not block v1.0, but it increases the iteration cost for adopters.
+
+**Resolution:** v1.1.
+
+### L-07 — Outdated risk register
+The `risk-register` is dated 2026-12-05 and all risks are still “Open”, including
+those already mitigated (R-01, R-02, R-08).
+
+**Resolution:** update together with the baseline tag.
+
+### L-08 — Third sector (optional)
+S1-17 demonstrates scale and variation, but is not a v1.0 requirement.
+
+---
+
+## 4. Director reviews
+
+| Director | Verdict | Emphasis |
 |---|---|---|
-| **Producer** | Polish concluído / Pré-Release (RC) | Formalizar baseline: git/CI + tag, ADR-0007, branding e guia de derivação |
-| **Technical Director** | Polish técnico (pré-release Linux) | Reprodutibilidade, portabilidade e i18n são os riscos de reuso |
-| **Creative Director** | Production funcional / Polish inicial | Falta norte de experiência: pilares, anti-pilares e momento assinatura |
+| **Producer** | Polish complete / Pre-Release (RC) | Formalize baseline: git/CI + tag, ADR-0007, branding, and derivation guide |
+| **Technical Director** | Technical polish (Linux pre-release) | Reproducibility, portability, and i18n are the reuse risks |
+| **Creative Director** | Functional Production / Initial Polish | Missing experience north star: pillars, anti-pillars, and signature moment |
 
-### Reconciliação
+### Reconciliation
 
-- **Localização:** crítica para distribuição externa; opcional para uso interno.
-- **Design:** não é necessário um concept de jogo; é necessário um brief de referência
-  do que a demo ensina.
-- **Git/CI:** consenso — é o item que mais separa “template confiável” de “pasta que
-  funciona na máquina do autor”.
+- **Localization:** critical for external distribution; optional for internal use.
+- **Design:** a game concept is not needed; what is needed is a reference brief of
+  what the demo teaches.
+- **Git/CI:** consensus — it is the item that most separates a “trustworthy
+  template” from a “folder that works on the author's machine”.
 
 ---
 
-## 5. Fechamento do v1.0
+## 5. v1.0 closeout
 
-### Entregas antes da tag `v1.0.0` (~1 dia, concluídas)
+### Deliveries before the `v1.0.0` tag (~1 day, completed)
 
-| Ordem | Tarefa | Esforço | Critério de saída |
+| Order | Task | Effort | Exit criterion |
 |---|---|---:|---|
-| 1 | **S1-18** — git, CI e tag de baseline | 4–6 h | **Concluída:** commit inicial, tag `v1.0.0-rc.1` e workflow de gate + export |
-| 2 | **S1-19** — ADR-0007 + notas/limites do v1.0 | 1–2 h | **Concluída:** ADR-0007 aceito, ADR-0005 emendado e brief de referência |
-| 3 | **S1-16** — branding + guia de derivação | 2–3 h | **Concluída:** ícone/splash próprios e `docs/guides/derivar-projeto.md` |
-| 4 | **Brief de referência** | ~1 h | **Concluída:** `design/reference-brief.md` com pilares e momento assinatura |
+| 1 | **S1-18** — git, CI, and baseline tag | 4–6 h | **Completed:** initial commit, `v1.0.0-rc.1` tag, and gate + export workflow |
+| 2 | **S1-19** — ADR-0007 + v1.0 notes/limits | 1–2 h | **Completed:** ADR-0007 accepted, ADR-0005 amended, and reference brief |
+| 3 | **S1-16** — branding + derivation guide | 2–3 h | **Completed:** custom icon/splash and `docs/guides/derivar-projeto.md` |
+| 4 | **Reference brief** | ~1 h | **Completed:** `design/reference-brief.md` with pillars and signature moment |
 
-### Pós-v1.0
+### Post-v1.0
 
-| Tarefa | Prioridade | Observação |
+| Task | Priority | Note |
 |---|---|---|
-| ~~S1-11 — localização (CSV, `pt_BR` + `en` + `es`)~~ | Concluída | `strings.csv`, chaves em `.tscn`/`.tres`, seletor em runtime e ADR-0009 |
-| S1-12 — ferramentas de dev (overlay F3) | Média | Apenas builds de debug |
-| Presets Windows/macOS + smoke tests | Média | Depende de plataformas-alvo |
-| S1-17 — terceiro setor | Baixa/opcional | Não bloqueia o v1.0 |
+| ~~S1-11 — localization (CSV, `en` + `pt_BR` + `es`)~~ | Completed | `strings.csv`, keys in `.tscn`/`.tres`, runtime selector, and ADR-0009 |
+| S1-12 — dev tools (F3 overlay) | Medium | Debug builds only |
+| Windows/macOS presets + smoke tests | Medium | Depends on target platforms |
+| S1-17 — third sector | Low/optional | Does not block v1.0 |
 
 ---
 
-## 6. Definição de pronto do v1.0
+## 6. v1.0 definition of done
 
-- [x] Repositório git com commit inicial e tag `v1.0.0`.
-- [x] Baseline `v1.0.0-rc.1` com CI de validação e export.
-- [x] CI remoto verde em ambiente limpo, com branch protection ativa.
-- [x] ADR-0007 aceito e limitações do template documentadas.
-- [x] Guia de derivação e identidade mínima publicados.
-- [x] Risk register atualizado com status reais.
-- [x] `tools/validate.sh` e `tools/export_release.sh` verdes na tag.
+- [x] Git repository with initial commit and `v1.0.0` tag.
+- [x] `v1.0.0-rc.1` baseline with validation and export CI.
+- [x] Remote CI green in a clean environment, with branch protection active.
+- [x] ADR-0007 accepted and template limitations documented.
+- [x] Derivation guide and minimal identity published.
+- [x] Risk register updated with actual statuses.
+- [x] `tools/validate.sh` and `tools/export_release.sh` green on the tag.
 
 ---
 
-## 7. Próxima ação recomendada
+## 7. Recommended next action
 
-O v1.0 está fechado e publicado (remoto, CI verde e branch protection ativa).
-O S1-11 adicionou localização `pt_BR`/`en`/`es` com seletor em runtime, ADR-0009 e
-guia de localização.
+v1.0 is closed and published (remote, CI green, and branch protection active).
+S1-11 added `pt_BR`/`en`/`es` localization with a runtime selector, ADR-0009, and
+a localization guide.
 
-Próxima evolução: **S1-12** (ferramentas de dev) e presets Windows/macOS.
-**S1-17** (terceiro setor) segue opcional.
+Next evolution: **S1-12** (dev tools) and Windows/macOS presets.
+**S1-17** (third sector) remains optional.

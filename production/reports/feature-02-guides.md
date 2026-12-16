@@ -1,94 +1,94 @@
-# Feature 02 — Guias de Uso e Checklist de Release (S1-09)
+# Feature 02 — Usage Guides and Release Checklist (S1-09)
 
-> **Data:** 2026-12-09
-> **Responsável:** Writer + Producer (execução no agente principal)
-> **Status:** Concluído
+> **Date:** 2026-12-09
+> **Owner:** Writer + Producer (execution in main agent)
+> **Status:** Completed
 
-## 1. Objetivo
+## 1. Objective
 
-Reduzir a curva de adoção do template e fechar o processo de publicação com
-documentação copiável, licença de código definida e créditos de assets
-explícitos.
+Reduce the template's adoption curve and complete the publishing process with
+copyable documentation, a defined code license, and explicit asset credits.
 
-## 2. Entregas
+## 2. Deliverables
 
-| Artefato | Conteúdo |
+| Artifact | Content |
 |---|---|
-| `docs/guides/como-criar-setor.md` | Cena 3D, camadas, orçamento de luzes, spawns, `SectorData`, registro no `LevelManager`, `SectorGate`, testes e erros comuns. |
-| `docs/guides/itens-lore-endings.md` | `ItemDefinition`, `LoreEntry`, `PickupItem`, `DeathTrigger`, `EndingTrigger`, cadeia `required_lore_ids`/`ending_id`, ordem de disparo e testes. |
-| `docs/guides/release-checklist.md` | Congelamento de escopo, licenças/créditos, gate, performance, conteúdo, export, validação da build empacotada, distribuição, limitações e sign-off. |
-| `LICENSE` | MIT para o código do template. |
-| `README.md` | Seção “Guias passo a passo”, seção “Licenciamento” e árvore de diretórios atualizada. |
+| `docs/guides/como-criar-setor.md` | 3D scene, layers, light budget, spawns, `SectorData`, registration in `LevelManager`, `SectorGate`, tests, and common errors. |
+| `docs/guides/itens-lore-endings.md` | `ItemDefinition`, `LoreEntry`, `PickupItem`, `DeathTrigger`, `EndingTrigger`, `required_lore_ids`/`ending_id` chain, trigger order, and tests. |
+| `docs/guides/release-checklist.md` | Scope freeze, licenses/credits, gate, performance, content, export, packaged build validation, distribution, limitations, and sign-off. |
+| `LICENSE` | MIT for the template code. |
+| `README.md` | “Step-by-step guides” section, “Licensing” section, and updated directory tree. |
 
-## 3. Decisões
+## 3. Decisions
 
-- **Licença do código:** MIT, escolhida pelo usuário. Permissiva, curta e
-  compatível com uso comercial em jogos derivados.
-- **Áudio:** mantido em CC0, conforme `assets/audio/CREDITS.md`; o README
-  diferencia código (MIT), áudio placeholder (CC0) e assets substituídos.
-- **Sem alteração de runtime:** S1-09 é documentação e licenciamento; nenhum
-  script, cena ou teste funcional foi modificado.
-- **Guias derivados do código real:** os exemplos usam os mesmos caminhos,
-  campos e contratos de `SectorData`, `ItemDefinition`, `LoreEntry`,
-  `ItemManager` e `GameManager`.
+- **Code license:** MIT, chosen by the user. Permissive, short, and compatible
+  with commercial use in derivative games.
+- **Audio:** kept under CC0, per `assets/audio/CREDITS.md`; the README
+  distinguishes code (MIT), placeholder audio (CC0), and replaced assets.
+- **No runtime changes:** S1-09 is documentation and licensing; no script, scene,
+  or functional test was modified.
+- **Guides derived from the real code:** the examples use the same paths,
+  fields, and contracts of `SectorData`, `ItemDefinition`, `LoreEntry`,
+  `ItemManager`, and `GameManager`.
 
-## 4. Conteúdo dos guias
+## 4. Guide content
 
-### Criar setor
+### Creating a sector
 
-- Checklist de cena (`Node3D`, `StaticBody3D` na camada `world`, sem
+- Scene checklist (`Node3D`, `StaticBody3D` on the `world` layer, no
   `change_scene`).
-- Máximo de 3 luzes com sombra por setor.
-- Exemplo completo de `sector_03_data.tres`.
-- Registro via array `Sectors` do `LevelManager` e via
-  `try_register_sector()` em testes.
-- Gate com `target_sector_id`/`target_spawn_id`, highlight e retorno.
+- Maximum of 3 shadowed lights per sector.
+- Complete example of `sector_03_data.tres`.
+- Registration via the `LevelManager` `Sectors` array and via
+  `try_register_sector()` in tests.
+- Gate with `target_sector_id`/`target_spawn_id`, highlight, and return.
 
-### Itens, lore e endings
+### Items, lore, and endings
 
-- Fluxo `PickupItem → ItemManager → EventBus → GameManager`.
-- Exemplo de `LoreEntry` com `required_lore_ids` e `ending_id`.
-- Exemplo de `ItemDefinition` vinculando lore.
-- Morte narrativa com `DeathTrigger` e ending físico com `EndingTrigger`.
-- Explicação do ending automático por progressão e do caso de pausa do
-  `LoreReader` (ending fica pendente e dispara no resume).
+- Flow `PickupItem → ItemManager → EventBus → GameManager`.
+- Example of `LoreEntry` with `required_lore_ids` and `ending_id`.
+- Example of `ItemDefinition` linking lore.
+- Narrative death with `DeathTrigger` and physical ending with `EndingTrigger`.
+- Explanation of the automatic ending by progression and of the `LoreReader`
+  pause case (ending stays pending and fires on resume).
 
 ### Release
 
-- Orçamento de performance aprovado (16,67 ms, ≤500 draw calls, ≤1M triângulos,
-  ≤300 MB RAM, ≤512 MB VRAM, ≤1.000 ms de carga, ≤3 luzes com sombra).
-- Export com `.tpz`, artefatos esperados e staging limpo.
-- Execução do binário fora da pasta do projeto.
-- Limitação conhecida do `--quit-after` com driver real e mix que exige escuta.
-- Tabela de sign-off por área.
+- Approved performance budget (16.67 ms, ≤500 draw calls, ≤1M triangles,
+  ≤300 MB RAM, ≤512 MB VRAM, ≤1,000 ms load, ≤3 shadowed lights).
+- Export with `.tpz`, expected artifacts, and clean staging.
+- Running the binary outside the project folder.
+- Known limitation of `--quit-after` with a real driver and a mix that requires
+  listening.
+- Sign-off table by area.
 
-## 5. Validação
+## 5. Validation
 
-| Verificação | Resultado |
+| Check | Result |
 |---|---|
-| `tools/validate.sh` | OK — 7 etapas, sem `ERROR`/`WARNING` |
-| Links do README | Guias e `LICENSE` existem nos caminhos citados |
-| Exemplos `.tres` | Carregados em runtime headless e validados (`is_valid()`, campos e vínculo de lore) |
-| Gate de performance | Sem alteração de runtime; última medição segue válida |
+| `tools/validate.sh` | OK — 7 steps, no `ERROR`/`WARNING` |
+| README links | Guides and `LICENSE` exist at the cited paths |
+| `.tres` examples | Loaded at runtime headless and validated (`is_valid()`, fields, and lore link) |
+| Performance gate | No runtime changes; last measurement remains valid |
 
-## 6. Arquivos
+## 6. Files
 
-**Novos:**
+**New:**
 - `docs/guides/como-criar-setor.md`
 - `docs/guides/itens-lore-endings.md`
 - `docs/guides/release-checklist.md`
 - `LICENSE`
-- `production/reports/feature-02-guides.md` (este arquivo)
+- `production/reports/feature-02-guides.md` (this file)
 
-**Alterados:**
-- `README.md` (guias, licenciamento, árvore de diretórios e pendências)
-- `production/sprints/sprint-01.md` (S1-09 concluída)
+**Modified:**
+- `README.md` (guides, licensing, directory tree, and pending items)
+- `production/sprints/sprint-01.md` (S1-09 completed)
 
-## 7. Pendências registradas
+## 7. Recorded pending items
 
-- CI remoto ainda não existe; o gate é local (`tools/validate.sh`).
-- Apenas Linux/X11 configurado no export.
-- Localização e acessibilidade seguem no backlog (S1-10/S1-11). **Atualização:**
-  acessibilidade base concluída no S1-10; localização segue no S1-11.
-- O copyright do `LICENSE` usa “Horror Template contributors”; jogos derivados
-  devem substituir pelo titular real.
+- Remote CI does not exist yet; the gate is local (`tools/validate.sh`).
+- Only Linux/X11 is configured in the export.
+- Localization and accessibility remain in the backlog (S1-10/S1-11). **Update:**
+  base accessibility completed in S1-10; localization remains in S1-11.
+- The `LICENSE` copyright uses “Horror Template contributors”; derivative games
+  should replace it with the actual holder.

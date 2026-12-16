@@ -1,50 +1,52 @@
 extends Node
-## Barramento de sinais globais (ADR-0003).
+## Global signal bus (ADR-0003).
 ##
-## Contém somente declarações de sinais: sem estado, sem lógica e sem
-## dependências de outros autoloads. Convenções: sinais de fato no passado
-## (*_changed, *_collected, *_found, *_died) e intenções no imperativo/passado
-## (*_requested). Payloads preferem IDs StringName a referências de nó.
+## Contains signal declarations only: no state, no logic, and no dependencies
+## on other autoloads. Conventions: fact signals in the past tense
+## (*_changed, *_collected, *_found, *_died) and intent signals in the
+## imperative/past (*_requested). Payloads prefer StringName IDs over node
+## references.
 
 
-## Emitido pelo GameManager em toda transição de estado global. previous é o
-## estado anterior; current é o novo. Consumidores não devem alterar o estado
-## em resposta a ele.
+## Emitted by the GameManager on every global state transition. previous is the
+## previous state; current is the new one. Consumers must not alter state in
+## response to it.
 signal game_state_changed(previous: StringName, current: StringName)
-## Emitido quando o protagonista termina a inicialização e anuncia o spawn.
+## Emitted when the protagonist finishes initialization and announces spawn.
 signal player_spawned(player: Node)
-## Emitido pelo InteractionComponent quando o alvo de foco muda. target pode ser
-## null quando o foco é perdido.
+## Emitted by InteractionComponent when the focus target changes. target may be
+## null when focus is lost.
 signal interaction_focus_changed(target: Node)
-## Emitido por ItemManager.collect() na primeira coleta bem-sucedida do item.
+## Emitted by ItemManager.collect() on the first successful collection of the item.
 signal item_collected(item_id: StringName)
-## Emitido por ItemManager.unlock_lore() quando uma entrada de lore é
-## desbloqueada pela primeira vez.
+## Emitted by ItemManager.unlock_lore() when a lore entry is unlocked for the
+## first time.
 signal lore_unlocked(lore_id: StringName)
-## Emitido por GameManager.trigger_game_over() com a causa narrativa.
+## Emitted by GameManager.trigger_game_over() with the narrative cause.
 signal player_died(cause: StringName)
-## Emitido por GameManager.trigger_ending() com o ending solicitado.
+## Emitted by GameManager.trigger_ending() with the requested ending.
 signal ending_requested(ending_id: StringName)
-## Intenção de pausa publicada pelo CharacterBase a partir do InputState. Quem
-## decide pausar é o GameManager.
+## Pause intent published by CharacterBase from InputState. The GameManager
+## decides whether to pause.
 signal pause_requested()
-## Intenção de retomar o jogo. Consumida pelo GameManager.
+## Intent to resume the game. Consumed by the GameManager.
 signal resume_requested()
-## Intenção de abrir a UI de status/objetivos.
+## Intent to open the status/objectives UI.
 signal status_requested()
-## Pedido de efeito sonoro de UI. Consumido pelo SoundManager (play_ui).
+## UI sound effect request. Consumed by the SoundManager (play_ui).
 signal ui_sound_requested(sound_id: StringName)
-## Pedido de troca de contexto musical. Consumido pelo SoundManager.
+## Music context change request. Consumed by the SoundManager.
 signal music_context_changed(context: StringName)
-## Pedido de troca da camada de ambiência. Consumido pelo SoundManager.
+## Ambience layer change request. Consumed by the SoundManager.
 signal ambience_requested(ambience_id: StringName)
-## Emitido pelo LevelManager após carregar um setor e reposicionar o Player.
+## Emitted by the LevelManager after loading a sector and repositioning the Player.
 signal sector_changed(sector_id: StringName)
-## Pedido de legenda de acessibilidade para um som não verbal. O HUD resolve a
-## chave de tradução e exibe pelo tempo indicado, sem revelar o significado do
-## evento. Consumido pelo HUD; ignorado quando as legendas de sons estão off.
+## Accessibility caption request for a non-verbal sound. The HUD resolves the
+## translation key and displays it for the indicated duration, without revealing
+## the meaning of the event. Consumed by the HUD; ignored when sound captions
+## are off.
 signal caption_requested(caption_key: StringName, duration: float)
-## Pedido de vibração curta no gamepad (weak/strong em 0..1, duração em s).
-## Consumido pelo SettingsManager, que respeita a preferência e os controles
-## conectados. Em headless/teclado não há efeito físico.
+## Short gamepad vibration request (weak/strong in 0..1, duration in s).
+## Consumed by the SettingsManager, which respects the preference and connected
+## controllers. In headless/keyboard there is no physical effect.
 signal haptic_requested(weak: float, strong: float, duration: float)

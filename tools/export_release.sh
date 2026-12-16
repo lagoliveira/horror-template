@@ -1,30 +1,31 @@
 #!/usr/bin/env bash
-# Export de release Linux/X11 com staging isolado (S1-07).
+# Linux/X11 release export with isolated staging (S1-07).
 #
-# O projeto de desenvolvimento contém o addon godot_ai e o autoload
-# _mcp_game_helper. Este script monta um staging limpo, remove essas ferramentas
-# e exporta apenas o jogo. Depois valida o binário exportado com o modo
-# `-- --release-smoke`, embutido no jogo e inerte sem esse argumento.
+# The development project contains the godot_ai addon and the
+# _mcp_game_helper autoload. This script builds a clean staging directory,
+# removes those tools, and exports only the game. It then validates the exported
+# binary with the `-- --release-smoke` mode, built into the game and inert
+# without that argument.
 #
-# Uso:
+# Usage:
 #   tools/export_release.sh
-#   GODOT_BIN=/caminho/para/godot tools/export_release.sh
-#   GODOT_TEMPLATES_TPZ=/caminho/Godot_v4.8-stable_export_templates.tpz \
+#   GODOT_BIN=/path/to/godot tools/export_release.sh
+#   GODOT_TEMPLATES_TPZ=/path/Godot_v4.8-stable_export_templates.tpz \
 #       tools/export_release.sh
 #
-# Saída:
+# Output:
 #   build/linux/HorrorTemplate.x86_64
 #   build/linux/liblimboai.linux.template_release.x86_64.so
 #   build/logs/*.log
 #
-# Variáveis opcionais:
-#   GODOT_BIN            binário do Godot (padrão abaixo)
-#   GODOT_TEMPLATE_DIR   diretório de templates já instalados
-#   GODOT_TEMPLATES_TPZ  .tpz para instalar automaticamente se faltar template
-#   PRESET_NAME          nome do preset (padrão "Linux/X11")
-#   OUTPUT_DIR           diretório de saída (padrão build/linux)
-#   STAGING_DIR          diretório do staging (padrão build/staging)
-#   KEEP_STAGING=1       preserva o staging para inspeção
+# Optional variables:
+#   GODOT_BIN            Godot binary (default below)
+#   GODOT_TEMPLATE_DIR   directory of already-installed templates
+#   GODOT_TEMPLATES_TPZ  .tpz to install automatically if a template is missing
+#   PRESET_NAME          preset name (default "Linux/X11")
+#   OUTPUT_DIR           output directory (default build/linux)
+#   STAGING_DIR          staging directory (default build/staging)
+#   KEEP_STAGING=1       keep staging for inspection
 
 set -uo pipefail
 
@@ -40,71 +41,71 @@ KEEP_STAGING="${KEEP_STAGING:-0}"
 ulimit -c 0 2>/dev/null || true
 
 die() {
-	echo "ERRO: $*" >&2
+	echo "ERROR: $*" >&2
 	exit 1
 }
 
-[[ -x "$GODOT_BIN" ]] || die "Binário do Godot não encontrado: $GODOT_BIN"
-[[ -f "$ROOT/project.godot" ]] || die "project.godot não encontrado em $ROOT"
-[[ -f "$ROOT/export_presets.cfg" ]] || die "export_presets.cfg não encontrado em $ROOT"
+[[ -x "$GODOT_BIN" ]] || die "Godot binary not found: $GODOT_BIN"
+[[ -f "$ROOT/project.godot" ]] || die "project.godot not found in $ROOT"
+[[ -f "$ROOT/export_presets.cfg" ]] || die "export_presets.cfg not found in $ROOT"
 
 GODOT_VERSION="$("$GODOT_BIN" --version 2>/dev/null | head -n1 | tr -d '\r')"
 GODOT_VERSION="${GODOT_VERSION#Godot Engine v}"
-# O sufixo varia entre releases: 4.7.2.stable.official.<hash> e
-# 4.8.stable.official.<hash>. A pasta de templates usa apenas
-# <major>.<minor>[.<patch>].<status>, então descartamos tudo depois do status.
+# The suffix varies between releases: 4.7.2.stable.official.<hash> and
+# 4.8.stable.official.<hash>. The templates folder uses only
+# <major>.<minor>[.<patch>].<status>, so we discard everything after the status.
 TEMPLATE_VERSION="$(printf '%s' "$GODOT_VERSION" | sed -E \
 	's/^([0-9]+\.[0-9]+(\.[0-9]+)?\.(stable|rc[0-9]*|beta[0-9]*|alpha[0-9]*|dev))(\..*)?$/\1/')"
 RELEASE_TAG="${TEMPLATE_VERSION%.*}-${TEMPLATE_VERSION##*.}"
-[[ -n "$TEMPLATE_VERSION" ]] || die "Não foi possível detectar a versão do Godot"
+[[ -n "$TEMPLATE_VERSION" ]] || die "Could not detect the Godot version"
 
 TEMPLATE_DIR="${GODOT_TEMPLATE_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}/godot/export_templates/$TEMPLATE_VERSION}"
 
 if [[ ! -f "$TEMPLATE_DIR/linux_release.x86_64" && -n "${GODOT_TEMPLATES_TPZ:-}" ]]; then
-	[[ -f "$GODOT_TEMPLATES_TPZ" ]] || die "GODOT_TEMPLATES_TPZ não encontrado: $GODOT_TEMPLATES_TPZ"
-	command -v unzip >/dev/null 2>&1 || die "unzip é necessário para instalar os templates"
-	echo "Instalando templates Linux em $TEMPLATE_DIR ..."
+	[[ -f "$GODOT_TEMPLATES_TPZ" ]] || die "GODOT_TEMPLATES_TPZ not found: $GODOT_TEMPLATES_TPZ"
+	command -v unzip >/dev/null 2>&1 || die "unzip is required to install the templates"
+	echo "Installing Linux templates into $TEMPLATE_DIR ..."
 	mkdir -p "$TEMPLATE_DIR"
 	unzip -j -o "$GODOT_TEMPLATES_TPZ" \
 		"templates/linux_release.x86_64" \
 		"templates/linux_debug.x86_64" \
-		-d "$TEMPLATE_DIR" >/dev/null || die "Falha ao extrair os templates do .tpz"
+		-d "$TEMPLATE_DIR" >/dev/null || die "Failed to extract the templates from the .tpz"
 	chmod +x "$TEMPLATE_DIR/linux_release.x86_64" "$TEMPLATE_DIR/linux_debug.x86_64" 2>/dev/null || true
 fi
 
 if [[ ! -f "$TEMPLATE_DIR/linux_release.x86_64" ]]; then
 	cat >&2 <<EOF
-ERRO: templates de export do Godot $TEMPLATE_VERSION não encontrados.
-Esperado: $TEMPLATE_DIR/linux_release.x86_64
+ERROR: Godot $TEMPLATE_VERSION export templates not found.
+Expected: $TEMPLATE_DIR/linux_release.x86_64
 
-Baixe o arquivo oficial:
+Download the official file:
   https://github.com/godotengine/godot/releases/download/$RELEASE_TAG/Godot_v$RELEASE_TAG-export_templates.tpz
 
-Instale com:
+Install with:
   mkdir -p "$TEMPLATE_DIR"
   unzip -j -o Godot_v$RELEASE_TAG-export_templates.tpz \\
     "templates/linux_release.x86_64" "templates/linux_debug.x86_64" -d "$TEMPLATE_DIR"
 
-Ou passe o .tpz direto:
-  GODOT_TEMPLATES_TPZ=/caminho/Godot_v$RELEASE_TAG-export_templates.tpz tools/export_release.sh
+Or pass the .tpz directly:
+  GODOT_TEMPLATES_TPZ=/path/Godot_v$RELEASE_TAG-export_templates.tpz tools/export_release.sh
 EOF
 	exit 1
 fi
 
-echo "Projeto:  $ROOT"
+echo "Project:  $ROOT"
 echo "Godot:    $GODOT_BIN"
-echo "Versão:   $GODOT_VERSION"
+echo "Version:  $GODOT_VERSION"
 echo "Templates:$TEMPLATE_DIR"
-echo "Saída:    $OUTPUT"
+echo "Output:   $OUTPUT"
 echo ""
 
-[[ -n "$STAGING_DIR" && "$STAGING_DIR" != "/" ]] || die "STAGING_DIR inválido: '$STAGING_DIR'"
+[[ -n "$STAGING_DIR" && "$STAGING_DIR" != "/" ]] || die "Invalid STAGING_DIR: '$STAGING_DIR'"
 
 rm -rf "$STAGING_DIR"
 mkdir -p "$STAGING_DIR" "$OUTPUT_DIR" "$LOG_DIR"
 touch "$ROOT/build/.gdignore"
 
-echo "1/3 Montando staging limpo ..."
+echo "1/3 Building clean staging ..."
 rsync -a \
 	--exclude='/.godot/' \
 	--exclude='/build/' \
@@ -114,12 +115,12 @@ rsync -a \
 	--exclude='/addons/godot_ai/' \
 	--exclude='*.log' \
 	--exclude='*.tmp' \
-	"$ROOT/" "$STAGING_DIR/" || die "Falha ao copiar o projeto para o staging"
+	"$ROOT/" "$STAGING_DIR/" || die "Failed to copy the project to staging"
 
-# Remove o autoload do helper MCP e a entrada do plugin de editor. O staging
-# também não tem o addon, então o export não pode registrar nem carregar nada
-# de godot_ai.
-python3 - "$STAGING_DIR/project.godot" <<'PY' || die "Falha ao limpar project.godot do staging"
+# Remove the MCP helper autoload and the editor plugin entry. The staging
+# directory also has no addon, so the export cannot register or load anything
+# from godot_ai.
+python3 - "$STAGING_DIR/project.godot" <<'PY' || die "Failed to clean project.godot in staging"
 import re
 import sys
 
@@ -154,15 +155,15 @@ with open(path, "w", encoding="utf-8") as handle:
 PY
 
 if grep -qiE 'godot_ai|_mcp_game_helper|editor_plugins' "$STAGING_DIR/project.godot"; then
-	die "project.godot do staging ainda referencia ferramentas de dev"
+	die "staging project.godot still references dev tools"
 fi
 
-[[ ! -e "$STAGING_DIR/addons/godot_ai" ]] || die "addons/godot_ai ainda está no staging"
-[[ ! -e "$STAGING_DIR/tests" ]] || die "tests/ ainda está no staging"
-[[ ! -e "$STAGING_DIR/tools" ]] || die "tools/ ainda está no staging"
-[[ ! -e "$STAGING_DIR/.godot" ]] || die ".godot/ ainda está no staging"
+[[ ! -e "$STAGING_DIR/addons/godot_ai" ]] || die "addons/godot_ai is still in staging"
+[[ ! -e "$STAGING_DIR/tests" ]] || die "tests/ is still in staging"
+[[ ! -e "$STAGING_DIR/tools" ]] || die "tools/ is still in staging"
+[[ ! -e "$STAGING_DIR/.godot" ]] || die ".godot/ is still in staging"
 
-echo "2/3 Exportando preset '$PRESET_NAME' ..."
+echo "2/3 Exporting preset '$PRESET_NAME' ..."
 
 run_export() {
 	rm -f "$OUTPUT" "$OUTPUT.pck"
@@ -173,45 +174,45 @@ run_export() {
 run_export
 EXPORT_CODE=$?
 
-# Em um cache .godot recém-criado, o editor headless pode abortar no shutdown
-# depois de concluir o pack (teardown do GDExtension do LimboAI). O artefato já
-# está completo; repetimos uma vez com o cache existente para exigir exit 0.
+# On a freshly created .godot cache, the headless editor may abort on shutdown
+# after finishing the pack (LimboAI GDExtension teardown). The artifact is
+# already complete; we retry once with the existing cache to require exit 0.
 if [[ $EXPORT_CODE -ne 0 ]] && [[ -f "$OUTPUT" ]] \
 	&& grep -q 'DONE.*savepack' "$LOG_DIR/export.log"; then
-	echo "Aviso: editor abortou no shutdown (exit $EXPORT_CODE) após concluir o pack; repetindo."
+	echo "Warning: editor aborted on shutdown (exit $EXPORT_CODE) after finishing the pack; retrying."
 	run_export
 	EXPORT_CODE=$?
 fi
 
 if [[ $EXPORT_CODE -ne 0 ]]; then
 	tail -20 "$LOG_DIR/export.log" >&2
-	die "Falha no export (exit $EXPORT_CODE)"
+	die "Export failed (exit $EXPORT_CODE)"
 fi
 
-[[ -f "$OUTPUT" ]] || die "Binário exportado não existe: $OUTPUT"
+[[ -f "$OUTPUT" ]] || die "Exported binary does not exist: $OUTPUT"
 chmod +x "$OUTPUT" 2>/dev/null || true
-[[ -x "$OUTPUT" ]] || die "Binário exportado não é executável: $OUTPUT"
+[[ -x "$OUTPUT" ]] || die "Exported binary is not executable: $OUTPUT"
 
 if command -v strings >/dev/null 2>&1; then
 	STRINGS_FILE="$LOG_DIR/.export_strings.tmp"
 	strings "$OUTPUT" >"$STRINGS_FILE" 2>/dev/null || true
 	if grep -qE 'addons/godot_ai|_mcp_game_helper|tests/runner\.gd|tests/ui_smoke\.gd' "$STRINGS_FILE"; then
 		rm -f "$STRINGS_FILE"
-		die "Binário exportado contém caminhos de ferramentas de dev"
+		die "Exported binary contains dev tool paths"
 	fi
 	rm -f "$STRINGS_FILE"
 fi
 
-echo "3/3 Validando o binário exportado ..."
+echo "3/3 Validating the exported binary ..."
 "$OUTPUT" --headless --quit-after 3 >"$LOG_DIR/export_boot.log" 2>&1
 BOOT_CODE=$?
-[[ $BOOT_CODE -eq 0 ]] || die "Binário exportado falhou no boot (exit $BOOT_CODE)"
+[[ $BOOT_CODE -eq 0 ]] || die "Exported binary failed to boot (exit $BOOT_CODE)"
 if grep -qiE 'godot_ai|_mcp_game_helper' "$LOG_DIR/export_boot.log"; then
-	die "Boot do binário referencia godot_ai/_mcp_game_helper"
+	die "Exported binary boot references godot_ai/_mcp_game_helper"
 fi
 if grep -qE 'ERROR|WARNING' "$LOG_DIR/export_boot.log"; then
 	grep -nE 'ERROR|WARNING' "$LOG_DIR/export_boot.log" | head -10 >&2
-	die "Boot do binário exportado emitiu ERROR/WARNING"
+	die "Exported binary boot emitted ERROR/WARNING"
 fi
 
 "$OUTPUT" --headless -- --release-smoke >"$LOG_DIR/export_smoke.log" 2>&1
@@ -220,18 +221,18 @@ if [[ $SMOKE_CODE -ne 0 ]] \
 	|| ! grep -q 'RELEASE_SMOKE_MENU' "$LOG_DIR/export_smoke.log" \
 	|| ! grep -q 'RELEASE_SMOKE_OK' "$LOG_DIR/export_smoke.log"; then
 	tail -30 "$LOG_DIR/export_smoke.log" >&2
-	die "Smoke test do binário exportado falhou (exit $SMOKE_CODE)"
+	die "Smoke test of the exported binary failed (exit $SMOKE_CODE)"
 fi
 if grep -qiE 'godot_ai|_mcp_game_helper' "$LOG_DIR/export_smoke.log"; then
-	die "Smoke test do binário referencia godot_ai/_mcp_game_helper"
+	die "Smoke test of the exported binary references godot_ai/_mcp_game_helper"
 fi
 if grep -qE 'ERROR|WARNING' "$LOG_DIR/export_smoke.log"; then
 	grep -nE 'ERROR|WARNING' "$LOG_DIR/export_smoke.log" | head -10 >&2
-	die "Smoke test do binário exportado emitiu ERROR/WARNING"
+	die "Smoke test of the exported binary emitted ERROR/WARNING"
 fi
 
 if [[ "$KEEP_STAGING" == "1" ]]; then
-	echo "Staging preservado em $STAGING_DIR"
+	echo "Staging kept at $STAGING_DIR"
 else
 	rm -rf "$STAGING_DIR"
 fi
@@ -239,4 +240,4 @@ fi
 echo ""
 echo "Export OK: $OUTPUT"
 echo "Logs:      $LOG_DIR"
-echo "Smoke:     menu + sector_01 validados via --release-smoke"
+echo "Smoke:     menu + sector_01 validated via --release-smoke"

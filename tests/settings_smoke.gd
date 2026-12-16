@@ -1,16 +1,16 @@
 extends SceneTree
-## Smoke test das preferências e do painel de opções (S1-08).
+## Smoke test for preferences and the options panel (S1-08).
 ##
-## Executar com:
+## Run with:
 ##   godot --headless --path . --script res://tests/settings_smoke.gd
 ##
-## Cobre: valores padrão e limites, aplicação de volume nos buses, sinal de
-## mudança, persistência em user://settings.cfg, restauração de padrões e a cena
-## reutilizável de opções (sliders construídos, abrir/fechar). Sai com código 0
-## em sucesso e 1 na primeira falha.
+## Covers: default values and limits, volume application on buses, change
+## signal, persistence in user://settings.cfg, restoring defaults, and the
+## reusable options scene (constructed sliders, open/close). Exits with code 0
+## on success and 1 on the first failure.
 ##
-## O teste salva e restaura os valores originais para não contaminar sessões
-## reais nem outros testes.
+## The test saves and restores the original values so it doesn't contaminate
+## real sessions or other tests.
 
 const OPTIONS_SCENE := "res://scenes/ui/options_menu.tscn"
 const MUSIC_BUS := &"Music"
@@ -22,7 +22,7 @@ var _changed_count: int = 0
 
 func _initialize() -> void:
 	_settings = root.get_node_or_null("SettingsManager")
-	_check(_settings != null, "SettingsManager disponível")
+	_check(_settings != null, "SettingsManager available")
 
 	if _settings == null:
 		_finish()
@@ -33,7 +33,7 @@ func _initialize() -> void:
 
 
 func _run() -> void:
-	# Um frame garante que o _ready do autoload já capturou os volumes do layout.
+	# One frame ensures autoload _ready has already captured volumes from the layout.
 	await process_frame
 
 	var snapshot := _snapshot()
@@ -50,11 +50,11 @@ func _run() -> void:
 		quit(1)
 		return
 
-	print("OK: preferências S1-08 validadas")
+	print("OK: settings S1-08 validated")
 	quit(0)
 
 
-## Guarda todos os valores atuais para restaurar no fim do teste.
+## Stores all current values for restore at the end of the test.
 func _snapshot() -> Dictionary:
 	return {
 		"look_sensitivity": float(_settings.get("look_sensitivity")),
@@ -66,7 +66,7 @@ func _snapshot() -> Dictionary:
 	}
 
 
-## Restaura o snapshot e grava, deixando o arquivo de usuário como estava.
+## Restores the snapshot and saves, leaving the user file as it was.
 func _restore(snapshot: Dictionary) -> void:
 	_settings.call("set_look_sensitivity", snapshot["look_sensitivity"])
 	_settings.call("set_invert_y", snapshot["invert_y"])
@@ -77,42 +77,42 @@ func _restore(snapshot: Dictionary) -> void:
 	_settings.call("save_settings")
 
 
-## Confere que os setters respeitam os limites e emitem `changed`.
+## Checks that setters respect limits and emit `changed`.
 func _test_limits(snapshot: Dictionary) -> void:
 	_changed_count = 0
 	_settings.call("set_look_sensitivity", 99.0)
 	_check(
 		is_equal_approx(float(_settings.get("look_sensitivity")), 3.0),
-		"sensibilidade acima do máximo é limitada"
+		"sensitivity above the maximum is clamped"
 	)
 	_settings.call("set_look_sensitivity", 0.0)
 	_check(
 		is_equal_approx(float(_settings.get("look_sensitivity")), 0.25),
-		"sensibilidade abaixo do mínimo é limitada"
+		"sensitivity below the minimum is clamped"
 	)
 	_settings.call("set_field_of_view", 500.0)
 	_check(
 		is_equal_approx(float(_settings.get("field_of_view")), 100.0),
-		"FOV acima do máximo é limitado"
+		"FOV above the maximum is clamped"
 	)
 	_settings.call("set_field_of_view", 1.0)
 	_check(
 		is_equal_approx(float(_settings.get("field_of_view")), 60.0),
-		"FOV abaixo do mínimo é limitado"
+		"FOV below the minimum is clamped"
 	)
 	_settings.call("set_invert_y", true)
-	_check(bool(_settings.get("invert_y")), "inverter Y liga a preferência")
-	_check(_changed_count > 0, "mudanças emitem o sinal changed")
+	_check(bool(_settings.get("invert_y")), "invert Y turns on the preference")
+	_check(_changed_count > 0, "changes emit the changed signal")
 
 	_settings.call("set_look_sensitivity", snapshot["look_sensitivity"])
 	_settings.call("set_field_of_view", snapshot["field_of_view"])
 	_settings.call("set_invert_y", snapshot["invert_y"])
 
 
-## Confere que o volume linear vira dB sobre o layout e que 0% silencia o bus.
+## Checks that linear volume becomes dB on top of the layout and that 0% mutes the bus.
 func _test_bus_apply(snapshot: Dictionary) -> void:
 	var index := AudioServer.get_bus_index(MUSIC_BUS)
-	_check(index >= 0, "bus Music existe para o teste de volume")
+	_check(index >= 0, "Music bus exists for the volume test")
 
 	if index < 0:
 		return
@@ -122,37 +122,37 @@ func _test_bus_apply(snapshot: Dictionary) -> void:
 	var half_db := AudioServer.get_bus_volume_db(index)
 	_check(
 		is_equal_approx(half_db, base_db + linear_to_db(0.5)),
-		"50% aplica -6 dB sobre o volume do layout"
+		"50% applies -6 dB on top of the layout volume"
 	)
-	_check(not AudioServer.is_bus_mute(index), "50% não silencia o bus")
+	_check(not AudioServer.is_bus_mute(index), "50% does not mute the bus")
 
 	_settings.call("set_bus_volume", MUSIC_BUS, 0.0)
-	_check(AudioServer.is_bus_mute(index), "0% silencia o bus")
+	_check(AudioServer.is_bus_mute(index), "0% mutes the bus")
 
 	_settings.call("set_bus_volume", MUSIC_BUS, snapshot["music"])
-	_check(not AudioServer.is_bus_mute(index), "restaurar volume reativa o bus")
+	_check(not AudioServer.is_bus_mute(index), "restoring volume re-enables the bus")
 
 
-## Confere a troca de idioma, a lista suportada e a recusa de códigos inválidos.
+## Checks language switching, the supported list, and rejection of invalid codes.
 func _test_language() -> void:
 	_check(
 		_settings.call("get_supported_languages").size() == 3,
-		"três idiomas suportados"
+		"three supported languages"
 	)
-	_check(bool(_settings.call("set_language", "en")), "set_language aceita en")
-	_check(TranslationServer.get_locale() == "en", "locale en é aplicado")
+	_check(bool(_settings.call("set_language", "en")), "set_language accepts en")
+	_check(TranslationServer.get_locale() == "en", "en locale is applied")
 	_check(
 		not bool(_settings.call("set_language", "xx")),
-		"set_language recusa locale não suportado"
+		"set_language rejects unsupported locale"
 	)
 	_check(
 		String(_settings.get("language")) == "en",
-		"locale inválido não altera o idioma atual"
+		"invalid locale does not change the current language"
 	)
 	_settings.call("set_language", "pt_BR")
 
 
-## Grava valores, altera a memória e recarrega do arquivo para provar persistência.
+## Saves values, alters memory, and reloads from file to prove persistence.
 func _test_persistence(snapshot: Dictionary) -> void:
 	_settings.call("set_look_sensitivity", 1.5)
 	_settings.call("set_invert_y", true)
@@ -171,47 +171,47 @@ func _test_persistence(snapshot: Dictionary) -> void:
 
 	_check(
 		is_equal_approx(float(_settings.get("look_sensitivity")), 1.5),
-		"persistência restaura a sensibilidade"
+		"persistence restores sensitivity"
 	)
-	_check(bool(_settings.get("invert_y")), "persistência restaura a inversão de Y")
+	_check(bool(_settings.get("invert_y")), "persistence restores Y inversion")
 	_check(
 		is_equal_approx(float(_settings.get("field_of_view")), 82.0),
-		"persistência restaura o FOV"
+		"persistence restores FOV"
 	)
 	_check(
 		is_equal_approx(float(_settings.call("get_bus_volume", MUSIC_BUS)), 0.42),
-		"persistência restaura o volume do bus"
+		"persistence restores bus volume"
 	)
 	_check(
 		String(_settings.get("language")) == "es",
-		"persistência restaura o idioma"
+		"persistence restores language"
 	)
-	_check(TranslationServer.get_locale() == "es", "load_settings aplica o idioma")
+	_check(TranslationServer.get_locale() == "es", "load_settings applies the language")
 
 	_settings.call("reset_defaults")
 	_check(
 		is_equal_approx(float(_settings.get("look_sensitivity")), 1.0)
 		and is_equal_approx(float(_settings.get("field_of_view")), 75.0)
 		and not bool(_settings.get("invert_y")),
-		"reset restaura os padrões de input/câmera"
+		"reset restores input/camera defaults"
 	)
 	_check(
 		is_equal_approx(float(_settings.call("get_bus_volume", MUSIC_BUS)), 1.0),
-		"reset restaura o volume padrão"
+		"reset restores default volume"
 	)
 	_check(
 		String(_settings.get("language")) == "en",
-		"reset restaura o idioma padrão"
+		"reset restores default language"
 	)
 
 	_restore(snapshot)
 	await process_frame
 
 
-## Instancia a cena de opções, confere os controles construídos e o abrir/fechar.
+## Instantiates the options scene, checks constructed controls and open/close.
 func _test_options_scene() -> void:
 	var packed := load(OPTIONS_SCENE) as PackedScene
-	_check(packed != null, "options_menu.tscn carrega")
+	_check(packed != null, "options_menu.tscn loads")
 
 	if packed == null:
 		return
@@ -223,11 +223,11 @@ func _test_options_scene() -> void:
 	var audio_rows := options.get_node_or_null("%AudioRows") as VBoxContainer
 	var controls_rows := options.get_node_or_null("%ControlsRows") as VBoxContainer
 	var accessibility_rows := options.get_node_or_null("%AccessibilityRows") as VBoxContainer
-	_check(audio_rows != null, "aba de áudio existe")
-	_check(audio_rows != null and audio_rows.get_child_count() == 8, "8 controles de áudio")
+	_check(audio_rows != null, "audio tab exists")
+	_check(audio_rows != null and audio_rows.get_child_count() == 8, "8 audio controls")
 	_check(
 		controls_rows != null and controls_rows.get_child_count() == 8,
-		"8 ações remapeáveis"
+		"8 remappable actions"
 	)
 
 	var first_control_row: HBoxContainer = null
@@ -235,41 +235,41 @@ func _test_options_scene() -> void:
 	if controls_rows != null:
 		first_control_row = controls_rows.get_child(0) as HBoxContainer
 
-	_check(first_control_row != null, "linha de controle existe")
+	_check(first_control_row != null, "control row exists")
 	_check(
 		first_control_row != null and first_control_row.get_child_count() == 3,
-		"linha de controle tem ação, teclado e gamepad"
+		"control row has action, keyboard, and gamepad"
 	)
 	_check(
 		accessibility_rows != null and accessibility_rows.get_child_count() == 5,
-		"5 controles de acessibilidade"
+		"5 accessibility controls"
 	)
 
 	var language_option := options.get_node_or_null("%LanguageOption") as OptionButton
-	_check(language_option != null, "seletor de idioma existe")
+	_check(language_option != null, "language selector exists")
 	_check(
 		language_option != null and language_option.item_count == 4,
-		"seletor de idioma tem automático + 3 idiomas"
+		"language selector has automatic + 3 languages"
 	)
 
 	options.call("_on_language_selected", 1)
 	_check(
 		String(_settings.get("language")) == "en",
-		"seletor troca o idioma para en"
+		"selector switches language to en"
 	)
-	_check(TranslationServer.get_locale() == "en", "seletor aplica o locale en")
+	_check(TranslationServer.get_locale() == "en", "selector applies en locale")
 	options.call("_on_language_selected", 2)
 
 	var closed := [false]
 	options.closed.connect(func() -> void: closed[0] = true)
 
-	_check(not options.visible, "painel começa oculto")
+	_check(not options.visible, "panel starts hidden")
 	options.call("open")
-	_check(options.visible, "open mostra o painel")
+	_check(options.visible, "open shows the panel")
 
 	options.call("close")
-	_check(not options.visible, "close oculta o painel")
-	_check(closed[0], "close emite sinal closed")
+	_check(not options.visible, "close hides the panel")
+	_check(closed[0], "close emits closed signal")
 
 	options.queue_free()
 	await process_frame
@@ -279,12 +279,12 @@ func _on_changed() -> void:
 	_changed_count += 1
 
 
-## Encerra quando o autoload não existe (falha de instalação).
+## Exits when the autoload does not exist (installation failure).
 func _finish() -> void:
 	quit(1)
 
 
-## Registra o resultado; falhas usam push_error para aparecerem no log do runner.
+## Records the result; failures use push_error to appear in the runner log.
 func _check(condition: bool, message: String) -> void:
 	if condition:
 		print("OK: ", message)

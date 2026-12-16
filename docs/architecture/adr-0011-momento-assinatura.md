@@ -1,269 +1,268 @@
-# ADR-0011: Momento assinatura e espera do ending
+# ADR-0011: Signature moment and ending delay
 
 ## Status
-Aceito (estendido no P2: assets próprios, coleta como evidência, captions e
+Accepted (extended in P2: own assets, collection as evidence, captions and
 haptics)
 
 ## Date
-2026-12-12 (P2 em 2026-12-14)
+2026-12-12 (P2 on 2026-12-14)
 
 ## Context
 
 ### Problem Statement
 
-O brief de referência define o **momento assinatura**: ao coletar o segundo item,
-a ambiência muda, a luz do corredor falha e a passagem se abre com um som
-distante, sem popup de objetivo. A demo não implementava essa reação.
+The reference brief defines the **signature moment**: upon collecting the second item,
+the ambience changes, the corridor light fails, and the passage opens with a
+distant sound, without an objective popup. The demo did not implement this reaction.
 
-A implementação esbarra em um conflito de fluxo: o `lore_b` declara
-`ending_id = &"ending_truth"` e o `GameManager` dispara o ending assim que o
-leitor de lore fecha (ADR-0006). Se o momento rodasse apenas na coleta, ele
-aconteceria atrás do leitor e a tela de ending cobriria a cena logo depois — o
-jogador nunca veria a porta abrir.
+The implementation runs into a flow conflict: `lore_b` declares
+`ending_id = &"ending_truth"` and `GameManager` fires the ending as soon as the
+lore reader closes (ADR-0006). If the moment ran only on collection, it
+would happen behind the reader and the ending screen would cover the scene right after —
+the player would never see the door open.
 
-Travar o `SectorGate` até o segundo item também não serve: o setor 02 e o
-`EndingTrigger` de `ending_escape` deixariam de ser alcançáveis no fluxo normal.
+Locking `SectorGate` until the second item also does not work: sector 02 and the
+`EndingTrigger` for `ending_escape` would become unreachable in the normal flow.
 
 ### Constraints
 
-- Godot 4.8; `tools/validate.sh` sem `ERROR`/`WARNING`.
-- Gate continua interativo; setor 02 e `ending_escape` preservados.
-- Sem combate, sem popup de objetivo, sem susto isolado (anti-pilares).
-- Sem novo estado global, sem acoplar `SignatureMoment` a `LevelManager`.
-- Orçamento de 60 FPS @1080p e export Linux inalterados.
-- Custo de áudio e de animação restrito a um setor por vez.
+- Godot 4.8; `tools/validate.sh` without `ERROR`/`WARNING`.
+- Gate remains interactive; sector 02 and `ending_escape` preserved.
+- No combat, no objective popup, no isolated jump scare (anti-pillars).
+- No new global state, no coupling `SignatureMoment` to `LevelManager`.
+- 60 FPS @1080p budget and Linux export unchanged.
+- Audio and animation cost restricted to one sector at a time.
 
 ### Requirements
 
-- Reação única por sessão, reaplicada sem áudio ao recarregar o setor.
-- Porta, luz, ambiência e som distante sincronizados.
-- Ending automático visível depois da reação; endings explícitos não esperam.
-- Comportamento determinístico no gate headless.
+- Single reaction per session, reapplied without audio when reloading the sector.
+- Door, light, ambience, and distant sound synchronized.
+- Automatic ending visible after the reaction; explicit endings do not wait.
+- Deterministic behavior in the headless gate.
 
 ## Decision
 
-### 1. Nó de conteúdo, sem bloquear o gate
+### 1. Content node, without blocking the gate
 
-`scripts/environment/signature_moment.gd` (`SignatureMoment`) é um nó de cena
-configurado por exports. Ele escuta `EventBus.item_collected`, compara
-`ItemManager.get_collected_item_count()` com `required_item_count` e, na primeira
-vez que a condição é cumprida:
+`scripts/environment/signature_moment.gd` (`SignatureMoment`) is a scene node
+configured via exports. It listens to `EventBus.item_collected`, compares
+`ItemManager.get_collected_item_count()` with `required_item_count` and, the first
+time the condition is met:
 
-- desliza o `DoorPanel` por `door_open_offset` em `door_open_seconds`;
-- pisca e apaga a `LightCold` (desligando o `LightFlicker`, se houver; luzes sem
-  o script recebem apenas o tween de energia);
-- pede a troca de ambiência (vazio desliga a camada);
-- toca um `AudioStreamPlayer3D` posicionado na passagem.
+- slides the `DoorPanel` by `door_open_offset` over `door_open_seconds`;
+- flickers and turns off the `LightCold` (turning off `LightFlicker`, if present; lights without
+  the script only get the power tween);
+- requests the ambience change (empty turns off the layer);
+- plays an `AudioStreamPlayer3D` positioned at the passage.
 
-O `SectorGate` não é alterado: continua interativo e independente da contagem de
-itens. Assim, o setor 02 e o `ending_escape` permanecem alcançáveis, e a
-passagem aberta é uma leitura visual do estado do mundo, não uma trava.
+`SectorGate` is not changed: it remains interactive and independent of the item
+count. Thus sector 02 and `ending_escape` remain reachable, and the open
+passage is a visual reading of the world state, not a lock.
 
-### 2. Início na retomada, não durante a pausa
+### 2. Start on resume, not during pause
 
-A coleta do segundo item também abre o leitor de lore e pausa a árvore no mesmo
-frame. Por isso o `SignatureMoment`:
+Collecting the second item also opens the lore reader and pauses the tree in the same
+frame. Therefore `SignatureMoment`:
 
-- arma a reação na coleta e adia a checagem com `call_deferred`;
-- inicia a animação só quando `GameManager.get_state() == &"RUNNING"`,
-  escutando `EventBus.game_state_changed`.
+- arms the reaction on collection and defers the check with `call_deferred`;
+- starts the animation only when `GameManager.get_state() == &"RUNNING"`,
+  listening to `EventBus.game_state_changed`.
 
-Se a coleta ocorrer sem leitor de lore (`auto_open_on_unlock = false`), a reação
-começa no frame seguinte, sem pausa. Se o jogador voltar ao setor com a condição
-já cumprida, o estado final (porta aberta, luz apagada) é reaplicado sem animação
-nem áudio.
+If collection occurs without the lore reader (`auto_open_on_unlock = false`), the reaction
+starts on the next frame, without pause. If the player returns to the sector with the condition
+already met, the final state (door open, light off) is reapplied without animation
+or audio.
 
-Como a árvore fica pausada durante a leitura, tanto o tween da porta quanto o da
-luz usam `TWEEN_PAUSE_PROCESS` e o nó usa `PROCESS_MODE_ALWAYS`.
+Since the tree is paused during reading, both the door and light tweens use
+`TWEEN_PAUSE_PROCESS` and the node uses `PROCESS_MODE_ALWAYS`.
 
-### 3. Espera do ending no GameManager
+### 3. Ending delay in GameManager
 
-`GameManager.hold_next_ending(seconds)` registra a espera máxima pedida por uma
-reação ambiental. O ending automático passa por `_request_ending()`:
+`GameManager.hold_next_ending(seconds)` records the maximum delay requested by an
+environmental reaction. The automatic ending goes through `_request_ending()`:
 
-- sem espera, dispara na hora (comportamento anterior);
-- com espera, agenda `_trigger_ending_after()` e só então chama
+- without a delay, it fires immediately (previous behavior);
+- with a delay, it schedules `_trigger_ending_after()` and only then calls
   `trigger_ending()`;
-- endings explícitos (`EndingTrigger`) continuam imediatos.
+- explicit endings (`EndingTrigger`) remain immediate.
 
-A espera é consumida uma única vez e zerada em `start_new_game()`,
-`enter_menu_state()`, `trigger_game_over()` e `trigger_ending()`. Se o jogador
-pausar durante a espera, o ending volta a ficar pendente e é disparado no próximo
-`resume_game()`. O `SignatureMoment` usa `ending_hold_seconds = 3.2`, acima dos
-1,4 s da falha de luz, para que a reação seja percebida antes do desfecho.
+The delay is consumed once and zeroed in `start_new_game()`,
+`enter_menu_state()`, `trigger_game_over()`, and `trigger_ending()`. If the player
+pauses during the delay, the ending becomes pending again and is fired on the next
+`resume_game()`. `SignatureMoment` uses `ending_hold_seconds = 3.2`, above the
+1.4 s light failure, so the reaction is perceived before the outcome.
 
-### 4. Invalidação da espera em voo
+### 4. Invalidation of in-flight delay
 
-`_trigger_ending_after()` é uma corrotina que aguarda um `SceneTreeTimer`. Zerar
-`_pending_ending_id` e `_ending_hold_seconds` não cancela o timer já agendado:
-sem uma geração, reiniciar/morrer dentro da espera faria o ending disparar na
-sessão nova (QA-S1-21-01). Por isso o `GameManager` mantém `_ending_epoch`:
+`_trigger_ending_after()` is a coroutine that awaits a `SceneTreeTimer`. Zeroing
+`_pending_ending_id` and `_ending_hold_seconds` does not cancel the already scheduled timer:
+without a generation, restarting/dying during the delay would cause the ending to fire in the
+new session (QA-S1-21-01). Therefore `GameManager` keeps `_ending_epoch`:
 
-- `_request_ending()` incrementa a geração ao agendar;
-- `_reset_ending_hold()` incrementa a geração ao iniciar sessão, voltar ao menu,
-  morrer ou encerrar;
-- `_trigger_ending_after()` captura a geração e aborta se ela mudou.
+- `_request_ending()` increments the generation when scheduling;
+- `_reset_ending_hold()` increments the generation when starting a session, returning to the menu,
+  dying, or ending;
+- `_trigger_ending_after()` captures the generation and aborts if it changed.
 
-Isso cobre restart e game over durante a espera sem alterar o comportamento de
-pausa/resume (o ending pausado continua pendente e retorna no resume).
+This covers restart and game over during the delay without changing pause/resume
+behavior (the paused ending remains pending and returns on resume).
 
-### 5. Ambiência pelo EventBus
+### 5. Ambience through EventBus
 
-`EventBus.ambience_requested(ambience_id)` é uma intenção nova, consumida pelo
-`SoundManager` com `set_ambience()`. ID vazio faz fade-out da camada, o que
-transforma o corte de ambiência em parte da reação sem criar um caminho paralelo
-de áudio. A conexão existente via `sector_changed` continua valendo para trocas
-de setor.
+`EventBus.ambience_requested(ambience_id)` is a new intent, consumed by
+`SoundManager` with `set_ambience()`. An empty ID fades out the layer, which
+turns the ambience cut into part of the reaction without creating a parallel
+audio path. The existing connection via `sector_changed` remains valid for sector
+changes.
 
-### 6. Reforço do beat e legibilidade de costas (P1)
+### 6. Beat reinforcement and behind-the-back legibility (P1)
 
-O playtest mostrou que a reação visual nasce atrás do jogador (a passagem fica a
-~157° da pose de coleta de B) e que o som posicional sozinho não garante a
-leitura. A direção de áudio do graybox
-(`docs/guides/direcao-audio-graybox.md`) propôs duas batidas; a implementação
-manteve o contrato de `EventBus`/`SoundManager`/`AudioComponent`:
+The playtest showed that the visual reaction begins behind the player (the passage is at
+~157° from B's collection pose) and that positional sound alone does not guarantee
+legibility. The graybox audio direction
+(`docs/guides/direcao-audio-graybox.md`) proposed two beats; the implementation
+kept the `EventBus`/`SoundManager`/`AudioComponent` contract:
 
-- **L1 — pressão não posicional:** `SignaturePressure` toca no `t=0`, no bus
-  `SFX`, para o corpo perceber a mudança mesmo de costas.
-- **L5 — segunda batida:** `SignatureSecondBeat` (3D, na passagem) e
-  `SignatureSecondPulse` (não posicional) tocam aos `1,8 s`, entre o fim da
-  reação visual e o ending.
-- **Corte rápido:** `set_ambience(&"")` usa `0,2 s`; o crossfade de setor
-  continua em `0,8 s`.
-- **Duck de música:** `SoundManager.duck_music(-10 dB, 2,8 s)` abre espaço para
-  o sub e o corte, sem parar/reiniciar a trilha.
-- **Sem blip de menu:** `ui_resume` não toca quando a pausa anterior era
-  `lore`; a retomada do menu mantém o som.
+- **L1 — non-positional pressure:** `SignaturePressure` plays at `t=0`, on the `SFX`
+  bus, so the body perceives the change even from behind.
+- **L5 — second beat:** `SignatureSecondBeat` (3D, at the passage) and
+  `SignatureSecondPulse` (non-positional) play at `1.8 s`, between the end of the
+  visual reaction and the ending.
+- **Fast cut:** `set_ambience(&"")` uses `0.2 s`; sector crossfade
+  remains `0.8 s`.
+- **Music duck:** `SoundManager.duck_music(-10 dB, 2.8 s)` makes room for
+  the sub and the cut, without stopping/restarting the track.
+- **No menu blip:** `ui_resume` does not play when the previous pause was
+  `lore`; resuming the menu keeps the sound.
 
-O `SignatureMoment` cancela a segunda batida e o duck ao sair da árvore, para
-não vazarem para um setor/sessão novos. Em headless o playback continua
-suprimido; os testes verificam a fiação e os flags de diagnóstico.
+`SignatureMoment` cancels the second beat and the duck when leaving the tree, so they
+do not leak into a new sector/session. In headless, playback remains suppressed;
+tests verify wiring and diagnostic flags.
 
-### 7. Listener 3D na câmera do Player
+### 7. 3D listener on the Player camera
 
-A escuta técnica do P1 (2026-12-13) encontrou um `AudioListener3D` fixo em
-`(0, 1.6, 0)`, com `current = true`, herdado do baseline em `game.tscn`. Com
-ele, todo som 3D era ouvido da origem do mapa: a porta ficava a 11,85 m fixos,
-não seguia o jogador e não girava com a câmera. A captura do Master tinha L/R
-idênticos em 100% dos frames.
+The technical listening session for P1 (2026-12-13) found a fixed `AudioListener3D` at
+`(0, 1.6, 0)`, with `current = true`, inherited from the baseline in `game.tscn`. With
+it, all 3D sound was heard from the map origin: the door was at a fixed 11.85 m,
+did not follow the player, and did not rotate with the camera. The Master capture had identical L/R
+in 100% of frames.
 
-Decisão: remover o nó e deixar a `Camera3D` do Player como listener, o padrão do
-Godot 4. A distância da porta volta aos 17,0 m previstos no P0.1 e o panning
-passa a existir (controle de 3 m à direita: +6 dB). O panning de amplitude
-continua sem distinguir frente/trás; a direção fina é visual. A regressão em
-`tests/audio_smoke.gd` falha se um `AudioListener3D` fixo voltar ao `game.tscn`
-ou se a câmera do Player deixar de ser `current`.
+Decision: remove the node and leave the Player's `Camera3D` as the listener, the Godot 4
+default. The door distance returns to the 17.0 m predicted in P0.1 and panning
+now exists (3 m control to the right: +6 dB). Amplitude panning still does not distinguish
+front/back; fine direction is visual. The regression in `tests/audio_smoke.gd` fails if a fixed
+`AudioListener3D` returns to `game.tscn` or if the Player camera stops being `current`.
 
-### 8. P2: assets próprios, evidência e redundância de canais
+### 8. P2: own assets, evidence, and channel redundancy
 
-A escuta técnica do P1 mostrou que a porta ainda usava o `gate_transition`
-reaproveitado e que não havia falha elétrica audível; a captura do P2 mostrou
-que a porta e a segunda batida ficavam abaixo do bed duckado na janela do beat.
-O P2 fechou essas lacunas sem novo autoload e sem tocar no fluxo:
+The technical listening session for P1 showed that the door was still using the reused
+`gate_transition` and that there was no audible electrical failure; the P2 capture showed that
+the door and second beat were below the ducked bed in the beat window. P2 closed these gaps
+without a new autoload and without touching the flow:
 
-- **L2 — porta distante:** `sfx_signature_distant_door_01.wav` substitui o
-  `gate_transition` em `SignatureDistant`; `+1 dB` na cena e modos de médio
-  (145–330 Hz) no asset, para não depender de sub.
-- **L3 — falha elétrica:** `sfx_signature_light_failure_01.wav` em um
-  `AudioStreamPlayer` em `SignatureMoment`, disparado no mesmo ponto do
+- **L2 — distant door:** `sfx_signature_distant_door_01.wav` replaces
+  `gate_transition` in `SignatureDistant`; `+1 dB` in the scene and mid-range modes
+  (145–330 Hz) in the asset, so it does not depend on sub.
+- **L3 — electrical failure:** `sfx_signature_light_failure_01.wav` in an
+  `AudioStreamPlayer` in `SignatureMoment`, triggered at the same point as
   `_fail_light()`; export `light_failure_player_path`.
-- **Coleta como evidência:** o ID `item_pickup` e o bus `SFX` continuam iguais;
-  só o stream padrão passa a `sfx_item_evidence_01.wav` (papel/fita, sem chime
-  de recompensa).
-- **Mix:** `Music -16` / `Ambience -14` aplicado como provisório medido; o bed
-  duckado caiu ~4 dB e as camadas do evento ficaram 12–13 dB acima dele.
-- **Captions:** `EventBus.caption_requested(caption_key, duration)` alimenta um
-  painel com fila no HUD, opcional em `sound_captions_enabled`. As chaves
-  descrevem som, não significado.
-- **Haptics:** `EventBus.haptic_requested(weak, strong, duration)` é consumido
-  pelo `SettingsManager`, que chama `Input.start_joy_vibration` apenas com
-  `haptics_enabled` e gamepad conectado. As duas batidas pedem pulsos; headless
-  não tem gamepad, então os testes verificam a contagem.
+- **Collection as evidence:** the `item_pickup` ID and the `SFX` bus remain the same;
+  only the default stream changes to `sfx_item_evidence_01.wav` (paper/tape, no reward
+  chime).
+- **Mix:** `Music -16` / `Ambience -14` applied as a measured provisional setting; the ducked bed
+  dropped ~4 dB and the event layers were 12–13 dB above it.
+- **Captions:** `EventBus.caption_requested(caption_key, duration)` feeds a
+  queued panel in the HUD, optional via `sound_captions_enabled`. Keys
+  describe sound, not meaning.
+- **Haptics:** `EventBus.haptic_requested(weak, strong, duration)` is consumed
+  by `SettingsManager`, which calls `Input.start_joy_vibration` only with
+  `haptics_enabled` and a connected gamepad. Both beats request pulses; headless
+  has no gamepad, so tests verify the count.
 
-O `content_smoke` cobre os sinais, `_light_failure_fired` e o stream de L2; o
-`accessibility_smoke` cobre persistência, checkbox, fila de legendas e contagem
-de vibração; o `audio_smoke` cobre o stream de evidência.
+`content_smoke` covers the signals, `_light_failure_fired`, and the L2 stream;
+`accessibility_smoke` covers persistence, checkbox, caption queue, and vibration
+count; `audio_smoke` covers the evidence stream.
 
 ## Consequences
 
 ### Positive
 
-- O momento assinatura fica visível, com ordem clara: coleta → leitura → reação
+- The signature moment is visible, with a clear order: collection → reading → reaction
   → ending.
-- O gate e os dois endings continuam demonstráveis no mesmo percurso.
-- Nenhum estado global novo: a espera é um campo interno do `GameManager`.
-- A reação é opcional por cena; setores sem `SignatureMoment` não mudam.
-- `content_smoke.gd` cobre porta aberta, luz apagada, espera, duas batidas,
-  duck de música, supressão do `ui_resume` e ending.
-- A legibilidade de costas melhora sem UI: pressão não posicional + corte de
-  ambiência + segunda batida.
-- O P2 dá a L2/L3 assets próprios e uma coleta diegética; o momento deixa de
-  depender de um som de porta reaproveitado.
-- Legendas de sons e vibração cobrem o beat sem popup de objetivo e são
-  desligáveis nas opções.
+- The gate and both endings remain demonstrable on the same path.
+- No new global state: the delay is an internal field of `GameManager`.
+- The reaction is optional per scene; sectors without `SignatureMoment` do not change.
+- `content_smoke.gd` covers door open, light off, delay, two beats,
+  music duck, `ui_resume` suppression, and ending.
+- Behind-the-back legibility improves without UI: non-positional pressure + ambience cut
+  + second beat.
+- P2 gives L2/L3 their own assets and a diegetic collection; the moment no longer
+  depends on a reused door sound.
+- Sound captions and vibration cover the beat without an objective popup and can be
+  turned off in the options.
 
 ### Negative
 
-- O ending automático atrasa ~3,2 s; testes que o aguardavam no frame seguinte
-  precisam esperar a reação.
-- A espera é invalidada por geração; um restart/morte durante a janela não deixa
-  ending fantasma na sessão nova (regressão coberta por `content_smoke.gd`).
-- Um segundo ending automático durante a espera é ignorado se já houver um
-  pendente (comportamento já existente para múltiplos lore no mesmo frame).
-- O jogador pode continuar atravessando o gate antes de coletar o segundo item;
-  a passagem aberta é feedback, não progressão bloqueante.
-- O template ganha três players e três WAVs de assinatura; continuam sendo
-  placeholders CC0 e podem ser substituídos sem mudar o contrato.
-- O P2 acrescenta mais três WAVs (porta, falha elétrica, evidência) e duas
-  preferências novas em `settings.cfg`; o custo de runtime continua sendo um
-  player por camada e nenhum processamento por frame.
-- O rebalanceamento `Music -16` / `Ambience -14` é provisório até a escuta
-  humana; números em `production/reports/listening-signature-p2.md`.
-- O duck de música e o corte rápido são perceptíveis e pedem validação por
-  escuta; o guia de áudio registra os alvos de produção.
+- The automatic ending is delayed ~3.2 s; tests that awaited it on the next frame
+  need to wait for the reaction.
+- The delay is invalidated by generation; a restart/death during the window leaves no
+  ghost ending in the new session (regression covered by `content_smoke.gd`).
+- A second automatic ending during the delay is ignored if one is already
+  pending (behavior already existing for multiple lore in the same frame).
+- The player can keep crossing the gate before collecting the second item;
+  the open passage is feedback, not blocking progression.
+- The template gains three players and three signature WAVs; they remain
+  CC0 placeholders and can be replaced without changing the contract.
+- P2 adds three more WAVs (door, electrical failure, evidence) and two new
+  preferences in `settings.cfg`; runtime cost remains one player per layer and no
+  per-frame processing.
+- The `Music -16` / `Ambience -14` rebalance is provisional until human listening;
+  numbers in `production/reports/listening-signature-p2.md`.
+- The music duck and fast cut are perceptible and need listening validation;
+  the audio guide records the production targets.
 
 ### Neutral
 
-- `SignatureMoment` é conteúdo de demo, não contrato do template; quem deriva
-  pode remover o nó ou trocar os exports.
-- O `SoundManager` não decide quando a ambiência muda; apenas executa a
-  intenção publicada.
+- `SignatureMoment` is demo content, not a template contract; anyone deriving
+  can remove the node or change the exports.
+- `SoundManager` does not decide when the ambience changes; it only executes the
+  published intent.
 
 ## Validation
 
-- `content_smoke.gd` cobre porta aberta, luz apagada, espera, ending e restart
-  durante a espera sem ending fantasma (QA-S1-21-01).
-- O playtest de S1-21 (2026-12-12) confirmou o caminho principal e apontou dois
-  riscos: a janela de 2,4 s era curta para virar ~157° e a reação visual podia
-  nascer fora do campo de visão. A espera subiu para 3,2 s.
-- A direção de áudio do graybox (2026-12-13) definiu duas batidas e camadas
-  não posicionais. O P1 foi implementado: `content_smoke.gd` verifica pressão,
-  segunda batida, duck e ausência de `ui_resume` ao fechar o lore; o áudio-only
-  e o vídeo-only ainda pedem playtest com 5–8 jogadores.
-- A escuta técnica do P1 (2026-12-13) mediu o Master real, corrigiu o listener
-  3D fixo e adicionou regressão em `audio_smoke.gd`; os números e as pendências
-  estão em `production/reports/listening-signature-p1.md`.
-- O P2 (2026-12-14) mediu o mix com dois presets de bus e cada camada isolada.
-  A porta e a segunda batida estavam mascaradas; subiram ~6,4 e ~6,9 dB e o bed
-  duckado caiu ~4 dB. Os números estão em
-  `production/reports/listening-signature-p2.md`. A escuta humana continua
-  pendente.
+- `content_smoke.gd` covers door open, light off, delay, ending, and restart
+  during the delay without a ghost ending (QA-S1-21-01).
+- The S1-21 playtest (2026-12-12) confirmed the main path and flagged two
+  risks: the 2.4 s window was short to turn ~157° and the visual reaction could
+  start outside the field of view. The delay was raised to 3.2 s.
+- The graybox audio direction (2026-12-13) defined two beats and non-positional
+  layers. P1 was implemented: `content_smoke.gd` verifies pressure,
+  second beat, duck, and absence of `ui_resume` when closing lore; audio-only
+  and video-only still need a playtest with 5–8 players.
+- The P1 technical listening session (2026-12-13) measured the actual Master, fixed the fixed
+  3D listener, and added a regression in `audio_smoke.gd`; the numbers and pending items
+  are in `production/reports/listening-signature-p1.md`.
+- P2 (2026-12-14) measured the mix with two bus presets and each layer in isolation.
+  The door and second beat were masked; they rose ~6.4 and ~6.9 dB and the ducked bed
+  dropped ~4 dB. The numbers are in
+  `production/reports/listening-signature-p2.md`. Human listening is still
+  pending.
 
 ## Alternatives Considered
 
-1. **Travar o gate até o segundo item.** Rejeitado: torna o setor 02 e o
-   `ending_escape` inalcançáveis no fluxo normal, porque o ending automático
-   aparece antes da travessia.
-2. **Mover o ending automático para o setor 02.** Rejeitado: mudaria o contrato
-   de conteúdo do ADR-0006 e o gatilho explícito já existente no setor 02.
-3. **Deixar a reação atrás do leitor de lore, sem espera.** Rejeitado: a
-   mudança de porta/luz não seria percebida e o momento assinatura ficaria só
-   como estado de fundo.
-4. **Popup ou texto de objetivo anunciando a mudança.** Rejeitado pelo brief:
-   a reação deve ser lida no ambiente, sem UI.
-5. **Guardar o `SceneTreeTimer` e cancelá-lo no restart.** Possível, mas o timer
-   não expõe cancelamento direto e a corrotina continuaria viva; a geração
-   (`_ending_epoch`) é mais simples e cobre restart, menu, morte e ending.
-6. **Uma batida contínua (porta estendida) em vez de duas.** Mais simples, mas
-   perde a separação “primeiro eu percebo, depois eu viro”; a segunda batida
-   usa melhor a janela de 3,2 s e foi a direção escolhida.
+1. **Lock the gate until the second item.** Rejected: makes sector 02 and
+   `ending_escape` unreachable in the normal flow, because the automatic ending
+   appears before the crossing.
+2. **Move the automatic ending to sector 02.** Rejected: would change the content
+   contract of ADR-0006 and the explicit trigger already existing in sector 02.
+3. **Leave the reaction behind the lore reader, with no delay.** Rejected: the
+   door/light change would not be perceived and the signature moment would remain only
+   as background state.
+4. **Popup or objective text announcing the change.** Rejected by the brief:
+   the reaction must be read in the environment, without UI.
+5. **Store the `SceneTreeTimer` and cancel it on restart.** Possible, but the timer
+   exposes no direct cancellation and the coroutine would remain alive; the generation
+   (`_ending_epoch`) is simpler and covers restart, menu, death, and ending.
+6. **One continuous beat (extended door) instead of two.** Simpler, but
+   loses the separation “first I perceive, then I turn”; the second beat
+   makes better use of the 3.2 s window and was the chosen direction.

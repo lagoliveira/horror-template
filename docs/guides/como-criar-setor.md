@@ -1,57 +1,58 @@
-# Como criar um setor
+# How to create a sector
 
-Este guia mostra o caminho completo para adicionar uma área jogável ao template:
-montar a cena 3D, descrever o setor em um `SectorData`, registrar no
-`LevelManager` e ligar as portas de entrada/saída.
+This guide walks through the complete path to add a playable area to the template:
+build the 3D scene, describe the sector in a `SectorData`, register it in the
+`LevelManager`, and wire the entrance/exit doors.
 
-> Referências de código: `resources/levels/sector_data.gd`,
+> Code references: `resources/levels/sector_data.gd`,
 > `scripts/main/level_manager.gd`, `scripts/environment/sector_gate.gd`.
-> Exemplos prontos: `scenes/levels/sector_01.tscn` e `sector_02.tscn`.
+> Ready-made examples: `scenes/levels/sector_01.tscn` and `sector_02.tscn`.
 
-## 1. Crie a cena do setor
+## 1. Create the sector scene
 
-1. Duplique `scenes/levels/sector_01.tscn` e renomeie para
+1. Duplicate `scenes/levels/sector_01.tscn` and rename it to
    `scenes/levels/sector_03.tscn`.
-2. Renomeie o nó raiz para algo único, por exemplo `Sector03`.
-3. Ajuste geometria, colisões, materiais e luzes.
+2. Rename the root node to something unique, for example `Sector03`.
+3. Adjust geometry, collisions, materials, and lights.
 
-Regras que a cena precisa cumprir:
+Rules the scene must follow:
 
-- A raiz é um `Node3D` e a cena é autossuficiente: o `LevelManager` a instancia
-  dentro de `LevelContainer`, sem passar referências.
-- Paredes e piso são `StaticBody3D` na camada `world` (bit 1). Copie a
-  configuração dos `StaticBody3D` existentes em vez de definir números soltos.
-- Nada de `change_scene()` dentro da cena. Trocas passam por `SectorGate` →
+- The root is a `Node3D` and the scene is self-contained: the `LevelManager`
+  instantiates it inside `LevelContainer`, without passing references.
+- Walls and floor are `StaticBody3D` on the `world` layer (bit 1). Copy the
+  settings from existing `StaticBody3D` nodes instead of defining loose numbers.
+- No `change_scene()` inside the scene. Transitions go through `SectorGate` →
   `LevelManager` → `GameManager` (ADR-0005).
-- Mantenha no máximo **3 luzes com sombra** por setor e use `shadow_enabled =
-  false` em luzes de preenchimento. O orçamento é 60 FPS @1080p
+- Keep at most **3 shadow-casting lights** per sector and use `shadow_enabled =
+  false` on fill lights. The budget is 60 FPS @1080p
   (`production/reports/polish-01-performance.md`).
-- A origem do setor é o ponto de referência dos spawns. Posicione o conteúdo em
-  torno de `(0, 0, 0)` para facilitar o ajuste de `spawn_points`.
+- The sector origin is the reference point for spawns. Place content around
+  `(0, 0, 0)` to make `spawn_points` easier to adjust.
 
-## 2. Declare os spawns
+## 2. Declare the spawns
 
-Spawn é o ponto onde o Player aparece ao entrar no setor. Você pode usar um
-`Vector3` explícito (mais simples) ou um nó `Node3D` da cena (mais visual).
+A spawn is the point where the Player appears when entering the sector. You can
+use an explicit `Vector3` (simpler) or a `Node3D` node in the scene (more visual).
 
 ```gdscript
-# resources/levels/sector_03_data.tres (campo spawn_points)
+# resources/levels/sector_03_data.tres (spawn_points field)
 spawn_points = {
 	&"default": Vector3(0, 0.1, 8),
 	&"from_sector_02": Vector3(0, 0.1, -10),
 }
 ```
 
-- `default` é usado quando o gate não especifica outro spawn.
-- Sempre inclua `default`; se o ID pedido não existir, o `LevelManager` cai para
-  o primeiro spawn do dicionário e depois para o `PlayerSpawn` do `game.tscn`.
-- O Y do spawn deve ficar acima do piso (o Player tem colisão e gravidade).
-- Se preferir nós, adicione `Marker3D` na cena e aponte o valor do dicionário
-  para o caminho do nó.
+- `default` is used when the gate does not specify another spawn.
+- Always include `default`; if the requested ID does not exist, the `LevelManager`
+  falls back to the first spawn in the dictionary and then to the `PlayerSpawn` in
+  `game.tscn`.
+- The spawn Y must be above the floor (the Player has collision and gravity).
+- If you prefer nodes, add a `Marker3D` to the scene and point the dictionary
+  value to the node path.
 
-## 3. Crie o `SectorData`
+## 3. Create the `SectorData`
 
-Crie `resources/levels/sector_03_data.tres` com o script
+Create `resources/levels/sector_03_data.tres` with the script
 `res://resources/levels/sector_data.gd`:
 
 ```gdscript
@@ -64,7 +65,7 @@ Crie `resources/levels/sector_03_data.tres` com o script
 script = ExtResource("2_data")
 id = &"sector_03"
 scene = ExtResource("1_scene")
-display_name = "Setor 03 — Subsolo"
+display_name = "Sector 03 — Basement"
 music_context = &"gameplay"
 spawn_points = {
 &"default": Vector3(0, 0.1, 8),
@@ -73,29 +74,29 @@ spawn_points = {
 next_sectors = Array[StringName]([&"sector_02"])
 ```
 
-Campos:
+Fields:
 
-| Campo | Obrigatório | Uso |
+| Field | Required | Use |
 |---|---|---|
-| `id` | Sim | ID estável em `snake_case`; é a chave usada por gates e saves. |
-| `scene` | Sim | `PackedScene` do setor. |
-| `display_name` | Não | Nome para UI/transições. |
-| `music_context` | Não | Contexto enviado ao `SoundManager` ao entrar (padrão `gameplay`). |
-| `spawn_points` | Recomendado | Mapa `spawn_id -> Vector3` ou `Node3D`. |
-| `next_sectors` | Não | Metadado de progressão; não carrega nada sozinho. |
+| `id` | Yes | Stable `snake_case` ID; this is the key used by gates and saves. |
+| `scene` | Yes | Sector `PackedScene`. |
+| `display_name` | No | Name for UI/transitions. |
+| `music_context` | No | Context sent to the `SoundManager` on entry (default `gameplay`). |
+| `spawn_points` | Recommended | Map `spawn_id -> Vector3` or `Node3D`. |
+| `next_sectors` | No | Progression metadata; does not load anything by itself. |
 
-`id` e `scene` precisam estar preenchidos para `SectorData.is_valid()` aceitar o
-registro.
+`id` and `scene` must be filled for `SectorData.is_valid()` to accept the
+registration.
 
-## 4. Registre no `LevelManager`
+## 4. Register in the `LevelManager`
 
-Abra `scenes/main/game.tscn`, selecione o nó `LevelManager` e adicione o novo
-`.tres` ao array `Sectors`, ao lado de `sector_01_data.tres` e
+Open `scenes/main/game.tscn`, select the `LevelManager` node, and add the new
+`.tres` to the `Sectors` array, alongside `sector_01_data.tres` and
 `sector_02_data.tres`.
 
-O `LevelManager` valida cada `SectorData` no `_ready()`; recurso inválido ou ID
-duplicado é recusado com erro. Se preferir registrar por código (por exemplo em
-uma cena de teste):
+The `LevelManager` validates each `SectorData` in `_ready()`; an invalid resource
+or duplicate ID is refused with an error. If you prefer to register in code (for
+example in a test scene):
 
 ```gdscript
 @onready var level_manager: Node = $LevelManager
@@ -103,16 +104,16 @@ uma cena de teste):
 func _ready() -> void:
 	var data := load("res://resources/levels/sector_03_data.tres") as SectorData
 	if not level_manager.try_register_sector(data):
-		push_error("SectorData inválido ou duplicado.")
+		push_error("Invalid or duplicate SectorData.")
 ```
 
-Use `try_register_sector()` em testes para não emitir erro esperado; o gate
-`tools/validate.sh` falha em qualquer `ERROR`.
+Use `try_register_sector()` in tests to avoid an expected error; the
+`tools/validate.sh` gate fails on any `ERROR`.
 
-## 5. Ligue as portas
+## 5. Wire the doors
 
-Adicione um `Area3D` com o script `scripts/environment/sector_gate.gd` na cena
-do setor de origem:
+Add an `Area3D` with the script `scripts/environment/sector_gate.gd` to the
+source sector scene:
 
 ```gdscript
 [node name="GateToSector03" type="Area3D" parent="."]
@@ -122,46 +123,46 @@ metadata/highlight_mesh = NodePath("../DoorPanel")
 target_sector_id = &"sector_03"
 target_spawn_id = &"from_sector_02"
 requires_interaction = true
-interaction_prompt = "Descer"
+interaction_prompt = "Go down"
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="GateToSector03"]
 shape = SubResource("BoxShape3D_gate")
 ```
 
-- `target_sector_id` precisa existir no `LevelManager`.
-- `target_spawn_id` precisa existir em `spawn_points` do setor de destino.
-- `requires_interaction = true` mostra o prompt e exige `interact()`; `false`
-  troca ao encostar.
-- `metadata/highlight_mesh` é opcional: aponta para a malha que recebe o
-  destaque visual do componente de interação.
-- Coloque também um gate de volta no setor novo, apontando para o setor anterior
-  e para um spawn adequado.
+- `target_sector_id` must exist in the `LevelManager`.
+- `target_spawn_id` must exist in the target sector's `spawn_points`.
+- `requires_interaction = true` shows the prompt and requires `interact()`; `false`
+  transitions on touch.
+- `metadata/highlight_mesh` is optional: it points to the mesh that receives the
+  visual highlight from the interaction component.
+- Also place a return gate in the new sector, pointing to the previous sector
+  and to a suitable spawn.
 
-## 6. Teste
+## 6. Test
 
 ```bash
-# Gate completo (importa, inicia, roda testes; falha em ERROR/WARNING)
+# Full gate (imports, boots, runs tests; fails on ERROR/WARNING)
 tools/validate.sh
 
-# Se você adicionou cobertura em tests/content_smoke.gd
+# If you added coverage in tests/content_smoke.gd
 godot --headless --path . --script res://tests/content_smoke.gd
 ```
 
-Checklist manual no jogo:
+Manual checklist in the game:
 
-1. `Novo Jogo` carrega `sector_01` sem erro no console.
-2. Caminhe até o gate, veja o prompt e interaja.
-3. O fade acontece, o setor novo carrega e o Player aparece no spawn correto.
-4. Volte pelo gate de retorno e confirme que o setor anterior foi descarregado
-   (nenhum nó duplicado em `LevelContainer`).
-5. Abra a pausa e retome: a troca de setor não deve ficar “presa”.
+1. `New Game` loads `sector_01` with no console errors.
+2. Walk to the gate, see the prompt, and interact.
+3. The fade happens, the new sector loads, and the Player appears at the correct spawn.
+4. Go back through the return gate and confirm that the previous sector was unloaded
+   (no duplicate nodes in `LevelContainer`).
+5. Open pause and resume: the sector transition must not stay "stuck".
 
-## Erros comuns
+## Common errors
 
-| Sintoma | Causa provável |
+| Symptom | Probable cause |
 |---|---|
-| `SectorData inválido` no boot | `id` vazio ou `scene` não definida. |
-| Player cai pelo chão | Spawn abaixo do piso ou piso sem colisão na camada `world`. |
-| Gate não responde | `target_sector_id` não registrado ou máscara de colisão errada. |
-| Player aparece no lugar errado | `target_spawn_id` inexistente; o fallback usou outro spawn. |
-| FPS baixo no setor | Muitas luzes com sombra ou malhas densas; revise o orçamento. |
+| `Invalid SectorData` on boot | Empty `id` or undefined `scene`. |
+| Player falls through the floor | Spawn below the floor or floor without collision on the `world` layer. |
+| Gate does not respond | `target_sector_id` not registered or wrong collision mask. |
+| Player appears in the wrong place | Nonexistent `target_spawn_id`; the fallback used another spawn. |
+| Low FPS in the sector | Too many shadow-casting lights or dense meshes; review the budget. |

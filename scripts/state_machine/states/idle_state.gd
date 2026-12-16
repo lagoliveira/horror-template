@@ -1,19 +1,19 @@
 class_name IdleState
 extends CharacterLimboState
-## Estado ocioso: apenas observa a intenção de movimento (ADR-0002).
+## Idle state: only observes movement intent (ADR-0002).
 ##
-## Não executa física nem lê input diretamente; consome o InputState publicado
-## pelo InputComponent e despacha a transição para MoveState quando há intenção.
+## Does not run physics or read input directly; consumes the InputState published
+## by InputComponent and dispatches the transition to MoveState when there is intent.
 
 
-## Ao entrar, garante move_intent zerado para o MovementComponent desacelerar.
+## On entry, ensures move_intent is zeroed so MovementComponent decelerates.
 func _enter() -> void:
 	if character_context != null:
 		character_context.move_intent = Vector2.ZERO
 
 
-## Sem intenção de movimento, permanece ocioso; com intenção, dispara to_move.
-## O estado não aplica velocidade; apenas escreve move_intent/transição.
+## Without movement intent, stays idle; with intent, dispatches to_move.
+## The state does not apply velocity; it only writes move_intent/transition.
 func _update(_delta: float) -> void:
 	if character_context == null:
 		return

@@ -1,24 +1,25 @@
 class_name ItemComponent
 extends Component
-## Apresenta o item equipado na mão (ADR-0006).
+## Presents the equipped item in the hand (ADR-0006).
 ##
-## Não decide coleta nem inventário: apenas instancia/remove a cena visual do
-## ItemDefinition em um anchor fornecido pela cena. A coleta e o estado de itens
-## pertencem ao ItemManager; a decisão de equipar é de quem chama equip().
+## Does not decide collection or inventory: it only instantiates/removes the
+## ItemDefinition's visual scene at an anchor provided by the scene. Collection
+## and item state belong to the ItemManager; the decision to equip belongs to
+## whoever calls equip().
 
 
-## Emitido após um item ser equipado com sucesso (com a definição do item).
+## Emitted after an item is equipped successfully (with the item definition).
 signal item_equipped(item: ItemDefinition)
-## Emitido após o item ser removido, mesmo que não houvesse item equipado.
+## Emitted after the item is removed, even if no item was equipped.
 signal item_unequipped()
 
 
-## Node3D que recebe o visual do item na mão. Ausente, o item é equipado
-## logicamente mas sem representação visual (apenas warning).
+## Node3D that receives the item visual in the hand. If absent, the item is
+## equipped logically but without visual representation (warning only).
 @export var hand_anchor_path: NodePath
 
 
-## Definição do item atualmente equipado, ou null.
+## Definition of the currently equipped item, or null.
 var equipped_item: ItemDefinition
 var _hand_anchor: Node3D
 var _visual: Node3D
@@ -28,21 +29,21 @@ func component_id() -> StringName:
 	return &"Item"
 
 
-## Resolve o anchor da mão e avisa se ele não existe. Não equipa nada por conta
-## própria; equip() é sempre explícito.
+## Resolves the hand anchor and warns if it does not exist. Does not equip
+## anything on its own; equip() is always explicit.
 func on_initialized() -> void:
 	_hand_anchor = get_node_or_null(hand_anchor_path) as Node3D
 
 	if _hand_anchor == null:
-		push_warning("ItemComponent sem hand_anchor; o item não terá representação visual.")
+		push_warning("ItemComponent has no hand_anchor; the item will have no visual representation.")
 
 
-## Equipa item, substituindo qualquer item atual. Item nulo gera erro e não
-## altera o estado. A cena visual é instanciada apenas se houver anchor e
-## world_scene; emite item_equipped ao final.
+## Equips an item, replacing any current item. A null item logs an error and
+## does not alter state. The visual scene is instantiated only if there is an
+## anchor and world_scene; emits item_equipped at the end.
 func equip(item: ItemDefinition) -> void:
 	if item == null:
-		push_error("ItemComponent.equip recebeu um item nulo.")
+		push_error("ItemComponent.equip received a null item.")
 		return
 
 	unequip()
@@ -58,8 +59,8 @@ func equip(item: ItemDefinition) -> void:
 	item_equipped.emit(item)
 
 
-## Remove o visual atual e limpa a definição equipada. Idempotente: sempre emite
-## item_unequipped, mesmo sem item equipado.
+## Removes the current visual and clears the equipped definition. Idempotent:
+## always emits item_unequipped, even without an equipped item.
 func unequip() -> void:
 	if _visual != null and is_instance_valid(_visual):
 		_visual.queue_free()

@@ -1,27 +1,28 @@
 #!/usr/bin/env bash
-# Empacota o template-fonte para distribuição (itch.io e afins).
+# Packages the source template for distribution (itch.io and similar).
 #
-# Diferente de tools/export_release.sh, este script não gera um binário: ele
-# empacota o projeto-fonte que abre no Godot em Linux, Windows ou macOS.
+# Unlike tools/export_release.sh, this script does not build a binary: it
+# packages the source project that opens in Godot on Linux, Windows, or macOS.
 #
-# O staging remove:
-#   - ferramentas de desenvolvimento (addons/godot_ai e o autoload MCP);
-#   - caches e artefatos (.git, .godot, build);
-#   - documentação interna de produção (production/);
-#   - a própria pasta distribution/ (os READMEs públicos são copiados por cima).
+# Staging removes:
+#   - development tools (addons/godot_ai and the MCP autoload);
+#   - caches and artifacts (.git, .godot, build);
+#   - internal production documentation (production/);
+#   - the distribution/ folder itself (public READMEs are copied over it).
 #
-# O README interno em pt-BR é preservado como README-completo.md e os
-# READMEs públicos (inglês principal, pt-BR e espanhol) entram na raiz do zip.
+# The root internal README (the full development guide in English) is kept as
+# README-completo.md, and the public READMEs (primary English, pt-BR, and
+# Spanish) go into the zip root.
 #
-# Uso:
+# Usage:
 #   tools/package_template.sh
-#   GODOT_BIN=/caminho/para/godot tools/package_template.sh
+#   GODOT_BIN=/path/to/godot tools/package_template.sh
 #   SKIP_CLEAN_TEST=1 tools/package_template.sh
 #   KEEP_STAGING=1 tools/package_template.sh
 #
-# Saída:
-#   build/dist/HorrorTemplate-<versão>-source.zip
-#   build/dist/HorrorTemplate-<versão>-source.zip.sha256
+# Output:
+#   build/dist/HorrorTemplate-<version>-source.zip
+#   build/dist/HorrorTemplate-<version>-source.zip.sha256
 #   build/logs/package_clean_test.log
 
 set -uo pipefail
@@ -35,26 +36,26 @@ KEEP_STAGING="${KEEP_STAGING:-0}"
 SKIP_CLEAN_TEST="${SKIP_CLEAN_TEST:-0}"
 
 die() {
-	echo "ERRO: $*" >&2
+	echo "ERROR: $*" >&2
 	exit 1
 }
 
-[[ -f "$ROOT/project.godot" ]] || die "project.godot não encontrado em $ROOT"
-[[ -d "$DIST_DIR" ]] || die "pasta distribution/ não encontrada em $ROOT"
-command -v rsync >/dev/null 2>&1 || die "rsync é necessário"
-command -v sha256sum >/dev/null 2>&1 || die "sha256sum é necessário"
-command -v unzip >/dev/null 2>&1 || die "unzip é necessário para o teste do pacote"
+[[ -f "$ROOT/project.godot" ]] || die "project.godot not found in $ROOT"
+[[ -d "$DIST_DIR" ]] || die "distribution/ folder not found in $ROOT"
+command -v rsync >/dev/null 2>&1 || die "rsync is required"
+command -v sha256sum >/dev/null 2>&1 || die "sha256sum is required"
+command -v unzip >/dev/null 2>&1 || die "unzip is required for the package test"
 
 if command -v 7z >/dev/null 2>&1; then
 	ZIP_TOOL="7z"
 elif command -v bsdtar >/dev/null 2>&1; then
 	ZIP_TOOL="bsdtar"
 else
-	die "7z ou bsdtar é necessário para criar o zip"
+	die "7z or bsdtar is required to create the zip"
 fi
 
 VERSION="$(sed -n 's/^config\/version="\(.*\)"/\1/p' "$ROOT/project.godot" | head -n1)"
-[[ -n "$VERSION" ]] || die "config/version não encontrado em project.godot"
+[[ -n "$VERSION" ]] || die "config/version not found in project.godot"
 
 NAME="HorrorTemplate-$VERSION-source"
 ZIP="$OUT_DIR/$NAME.zip"
@@ -62,17 +63,17 @@ STAGE="$OUT_DIR/$NAME"
 VERIFY_DIR="$OUT_DIR/verify-$VERSION"
 LOG="$LOG_DIR/package_clean_test.log"
 
-[[ -n "$OUT_DIR" && "$OUT_DIR" != "/" ]] || die "OUT_DIR inválido: '$OUT_DIR'"
+[[ -n "$OUT_DIR" && "$OUT_DIR" != "/" ]] || die "Invalid OUT_DIR: '$OUT_DIR'"
 
 mkdir -p "$OUT_DIR" "$LOG_DIR"
 rm -rf "$STAGE" "$VERIFY_DIR" "$ZIP" "$ZIP.sha256"
 
-echo "Projeto: $ROOT"
-echo "Versão:  $VERSION"
-echo "Saída:   $ZIP"
+echo "Project: $ROOT"
+echo "Version: $VERSION"
+echo "Output:  $ZIP"
 echo ""
 
-echo "1/4 Montando staging do template-fonte ..."
+echo "1/4 Building source-template staging ..."
 rsync -a \
 	--exclude='/.git/' \
 	--exclude='/.godot/' \
@@ -83,20 +84,21 @@ rsync -a \
 	--exclude='/addons/.godot_ai_update/' \
 	--exclude='*.log' \
 	--exclude='*.tmp' \
-	"$ROOT/" "$STAGE/" || die "Falha ao copiar o projeto para o staging"
+	"$ROOT/" "$STAGE/" || die "Failed to copy the project to staging"
 
-# Preserva o guia completo em pt-BR e coloca os READMEs públicos na raiz.
-[[ -f "$STAGE/README.md" ]] || die "README.md interno não encontrado no staging"
+# Keep the full internal development guide as README-completo.md and put the
+# public READMEs in the root.
+[[ -f "$STAGE/README.md" ]] || die "Internal README.md not found in staging"
 mv "$STAGE/README.md" "$STAGE/README-completo.md"
 for doc in README.md README.pt-BR.md README.es.md; do
-	[[ -f "$DIST_DIR/$doc" ]] || die "distribution/$doc não encontrado"
+	[[ -f "$DIST_DIR/$doc" ]] || die "distribution/$doc not found"
 	cp "$DIST_DIR/$doc" "$STAGE/$doc"
 done
 
-# Remove o autoload do helper MCP e a entrada do plugin de editor. É a mesma
-# limpeza do staging de export, para o template distribuído não depender de
-# ferramentas de desenvolvimento.
-python3 - "$STAGE/project.godot" <<'PY' || die "Falha ao limpar project.godot do staging"
+# Remove the MCP helper autoload and the editor plugin entry. This is the same
+# staging cleanup as the export, so the distributed template does not depend on
+# development tools.
+python3 - "$STAGE/project.godot" <<'PY' || die "Failed to clean staging project.godot"
 import re
 import sys
 
@@ -131,46 +133,46 @@ with open(path, "w", encoding="utf-8") as handle:
 PY
 
 grep -qiE 'godot_ai|_mcp_game_helper|editor_plugins' "$STAGE/project.godot" \
-	&& die "project.godot do staging ainda referencia ferramentas de dev"
-[[ ! -e "$STAGE/addons/godot_ai" ]] || die "addons/godot_ai ainda está no staging"
-[[ ! -e "$STAGE/addons/.godot_ai_update" ]] || die "backup do godot_ai ainda está no staging"
-[[ ! -e "$STAGE/production" ]] || die "production/ ainda está no staging"
-[[ ! -e "$STAGE/distribution" ]] || die "distribution/ ainda está no staging"
-[[ ! -e "$STAGE/.godot" ]] || die ".godot/ ainda está no staging"
-[[ ! -e "$STAGE/.git" ]] || die ".git/ ainda está no staging"
-[[ ! -e "$STAGE/build" ]] || die "build/ ainda está no staging"
-[[ -x "$STAGE/tools/validate.sh" ]] || die "tools/validate.sh perdeu a permissão de execução"
+	&& die "staging project.godot still references dev tools"
+[[ ! -e "$STAGE/addons/godot_ai" ]] || die "addons/godot_ai is still in staging"
+[[ ! -e "$STAGE/addons/.godot_ai_update" ]] || die "godot_ai backup is still in staging"
+[[ ! -e "$STAGE/production" ]] || die "production/ is still in staging"
+[[ ! -e "$STAGE/distribution" ]] || die "distribution/ is still in staging"
+[[ ! -e "$STAGE/.godot" ]] || die ".godot/ is still in staging"
+[[ ! -e "$STAGE/.git" ]] || die ".git/ is still in staging"
+[[ ! -e "$STAGE/build" ]] || die "build/ is still in staging"
+[[ -x "$STAGE/tools/validate.sh" ]] || die "tools/validate.sh lost its execute permission"
 
-echo "2/4 Criando $NAME.zip ..."
+echo "2/4 Creating $NAME.zip ..."
 if [[ "$ZIP_TOOL" == "7z" ]]; then
 	(cd "$STAGE" && 7z a -tzip -mx=9 -bso0 -bsp0 "$ZIP" .) \
-		|| die "Falha ao criar o zip com 7z"
+		|| die "Failed to create the zip with 7z"
 else
 	(cd "$STAGE" && bsdtar -a -cf "$ZIP" .) \
-		|| die "Falha ao criar o zip com bsdtar"
+		|| die "Failed to create the zip with bsdtar"
 fi
-[[ -f "$ZIP" ]] || die "zip não foi criado: $ZIP"
+[[ -f "$ZIP" ]] || die "zip was not created: $ZIP"
 if unzip -l "$ZIP" | grep -qiE 'godot_ai|_mcp_game_helper|production/'; then
-	die "zip contém caminhos de ferramentas de dev ou produção"
+	die "zip contains dev tool or production paths"
 fi
 
-echo "3/4 Gerando SHA-256 ..."
+echo "3/4 Generating SHA-256 ..."
 (cd "$OUT_DIR" && sha256sum "$NAME.zip" >"$NAME.zip.sha256") \
-	|| die "Falha ao gerar o SHA-256"
+	|| die "Failed to generate SHA-256"
 SHA="$(cut -d' ' -f1 "$ZIP.sha256")"
 echo "SHA-256: $SHA"
 
-echo "4/4 Testando o zip em diretório limpo ..."
+echo "4/4 Testing the zip in a clean directory ..."
 if [[ "$SKIP_CLEAN_TEST" == "1" ]]; then
-	echo "Teste limpo ignorado (SKIP_CLEAN_TEST=1)."
+	echo "Clean test skipped (SKIP_CLEAN_TEST=1)."
 else
 	mkdir -p "$VERIFY_DIR"
-	unzip -q "$ZIP" -d "$VERIFY_DIR" || die "Falha ao extrair o zip para o teste"
-	[[ -x "$VERIFY_DIR/tools/validate.sh" ]] || die "validate.sh não é executável após extrair"
-	[[ ! -e "$VERIFY_DIR/addons/godot_ai" ]] || die "zip contém addons/godot_ai"
-	[[ ! -e "$VERIFY_DIR/addons/.godot_ai_update" ]] || die "zip contém backup do godot_ai"
-	[[ ! -e "$VERIFY_DIR/production" ]] || die "zip contém production/"
-	[[ ! -e "$VERIFY_DIR/.godot" ]] || die "zip contém .godot/"
+	unzip -q "$ZIP" -d "$VERIFY_DIR" || die "Failed to extract the zip for testing"
+	[[ -x "$VERIFY_DIR/tools/validate.sh" ]] || die "validate.sh is not executable after extraction"
+	[[ ! -e "$VERIFY_DIR/addons/godot_ai" ]] || die "zip contains addons/godot_ai"
+	[[ ! -e "$VERIFY_DIR/addons/.godot_ai_update" ]] || die "zip contains godot_ai backup"
+	[[ ! -e "$VERIFY_DIR/production" ]] || die "zip contains production/"
+	[[ ! -e "$VERIFY_DIR/.godot" ]] || die "zip contains .godot/"
 
 	(
 		cd "$VERIFY_DIR" || exit 1
@@ -180,25 +182,25 @@ else
 
 	if [[ $CLEAN_CODE -ne 0 ]]; then
 		tail -40 "$LOG" >&2
-		die "Validação do zip extraído falhou (exit $CLEAN_CODE); log: $LOG"
+		die "Validation of the extracted zip failed (exit $CLEAN_CODE); log: $LOG"
 	fi
 
 	tail -12 "$LOG"
-	echo "Teste limpo: OK"
+	echo "Clean test: OK"
 	if [[ "$KEEP_STAGING" != "1" ]]; then
 		rm -rf "$VERIFY_DIR"
 	fi
 fi
 
 if [[ "$KEEP_STAGING" == "1" ]]; then
-	echo "Staging preservado em $STAGE"
+	echo "Staging kept at $STAGE"
 else
 	rm -rf "$STAGE"
 fi
 
 SIZE="$(du -h "$ZIP" | cut -f1)"
 echo ""
-echo "Pacote OK: $ZIP ($SIZE)"
-echo "SHA-256:   $SHA"
-echo "Checksum:  $ZIP.sha256"
-echo "Log:       $LOG"
+echo "Package OK: $ZIP ($SIZE)"
+echo "SHA-256:    $SHA"
+echo "Checksum:   $ZIP.sha256"
+echo "Log:        $LOG"

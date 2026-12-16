@@ -1,11 +1,11 @@
 extends Control
-## Tela de game over.
+## Game over screen.
 ##
-## Escuta EventBus.player_died, exibe a causa narrativa e oferece reiniciar ou
-## voltar ao menu. Não altera o estado global; apenas publica intenções.
+## Listens to EventBus.player_died, displays the narrative cause, and offers restart or
+## return to menu. Does not change global state; only publishes intents.
 
 
-## Causas narrativas com texto próprio; demais usam o formato genérico.
+## Narrative causes with their own text; others use the generic format.
 const CAUSE_KEYS := {
 	&"environment": "GAMEOVER_CAUSE_ENVIRONMENT",
 	&"void": "GAMEOVER_CAUSE_VOID",
@@ -16,7 +16,7 @@ const CAUSE_KEYS := {
 @onready var menu_button: Button = get_node_or_null("%MenuButton") as Button
 
 
-## Configura o processamento em pausa, começa oculto e liga botões e sinais.
+## Configures processing during pause, starts hidden, and wires buttons and signals.
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	visible = false
@@ -28,7 +28,7 @@ func _ready() -> void:
 	EventBus.game_state_changed.connect(_on_game_state_changed)
 
 
-## Desconecta os sinais ao sair da árvore.
+## Disconnects signals when leaving the tree.
 func _exit_tree() -> void:
 	if EventBus.player_died.is_connected(_on_player_died):
 		EventBus.player_died.disconnect(_on_player_died)
@@ -37,7 +37,7 @@ func _exit_tree() -> void:
 		EventBus.game_state_changed.disconnect(_on_game_state_changed)
 
 
-## Exibe a tela com a causa recebida e foca em Tentar de Novo.
+## Displays the screen with the received cause and focuses Try Again.
 func _on_player_died(cause: StringName) -> void:
 	if cause.is_empty():
 		cause_label.text = tr("GAMEOVER_CAUSE_ENVIRONMENT")
@@ -50,19 +50,19 @@ func _on_player_died(cause: StringName) -> void:
 	restart_button.grab_focus()
 
 
-## Oculta a tela quando o estado deixa de ser GAME_OVER.
+## Hides the screen when the state leaves GAME_OVER.
 func _on_game_state_changed(_previous: StringName, current: StringName) -> void:
 	if current != &"GAME_OVER":
 		visible = false
 
 
-## Reinicia a sessão a partir do game over.
+## Restarts the session from game over.
 func _on_restart_pressed() -> void:
 	EventBus.ui_sound_requested.emit(&"ui_confirm")
 	GameManager.start_new_game()
 
 
-## Volta ao menu principal.
+## Returns to the main menu.
 func _on_menu_pressed() -> void:
 	EventBus.ui_sound_requested.emit(&"ui_cancel")
 	GameManager.go_to_menu()

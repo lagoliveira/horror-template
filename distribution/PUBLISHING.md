@@ -1,84 +1,85 @@
-# Publicação na itch.io — checklist operacional
+# Publishing on itch.io — operational checklist
 
-> **Escopo:** distribuir o **template-fonte** (não um jogo exportado) como build
-> de validação fechada. O pacote abre no Godot 4.8 em Linux, Windows ou macOS.
-> **Página:** o texto público fica em [`ITCH_PAGE.md`](ITCH_PAGE.md), em inglês
-> principal com pt-BR e espanhol.
-> **Idioma dos READMEs do zip:** `README.md` (EN), `README.pt-BR.md`,
-> `README.es.md`; o guia completo interno segue em
+> **Scope:** distribute the **source template** (not an exported game) as a
+> closed-validation build. The package opens in Godot 4.8 on Linux, Windows, or macOS.
+> **Page:** the public text lives in [`ITCH_PAGE.md`](ITCH_PAGE.md), primarily in
+> English with pt-BR and Spanish.
+> **Zip README languages:** `README.md` (EN), `README.pt-BR.md`,
+> `README.es.md`; the full internal guide stays in
 > `README-completo.md`.
 
-## 1. Gerar o pacote
+## 1. Generate the package
 
 ```bash
 tools/package_template.sh
 ```
 
-Saídas:
+Outputs:
 
 - `build/dist/HorrorTemplate-1.0.0-source.zip` (~33 MB);
 - `build/dist/HorrorTemplate-1.0.0-source.zip.sha256`;
 - `build/logs/package_clean_test.log`.
 
-O script já faz o staging limpo (sem `.git`, `.godot`, `build/`, `production/`,
-`addons/godot_ai`), remove o autoload MCP, sobrepõe os READMEs públicos e roda
-`tools/validate.sh` no zip extraído em diretório limpo. **Não pule essa etapa.**
+The script already performs clean staging (no `.git`, `.godot`, `build/`, `production/`,
+`addons/godot_ai`), removes the MCP autoload, overlays the public READMEs, and runs
+`tools/validate.sh` on the zip extracted into a clean directory. **Do not skip this step.**
 
-Para conferir o checksum:
+To verify the checksum:
 
 ```bash
 cd build/dist && sha256sum -c HorrorTemplate-1.0.0-source.zip.sha256
 ```
 
-## 2. Criar o projeto na itch.io
+## 2. Create the project on itch.io
 
-- **Tipo:** Tool / Game development (não “Game”).
-- **Título:** `Horror Template — Godot 4.8 First-Person Horror Starter`.
-- **Classificação:** gratuito ou “pay what you want”; sem preço fixo na validação.
-- **Tags sugeridas:** `godot`, `godot-engine`, `template`, `horror`, `first-person`, `game-development`.
-- **Plataformas:** marcar **Windows, Linux e macOS** (o projeto-fonte abre nos
-  três), mesmo que o preset de export incluso seja só Linux/X11.
-- **Visibilidade inicial:** **Restricted / unlisted** (link oculto) ou protegido
-  por senha. Não publicar como página pública antes do feedback dos testers.
+- **Type:** Tool / Game development (not "Game").
+- **Title:** `Horror Template — Godot 4.8 First-Person Horror Starter`.
+- **Pricing:** free or "pay what you want"; no fixed price during validation.
+- **Suggested tags:** `godot`, `godot-engine`, `template`, `horror`, `first-person`, `game-development`.
+- **Platforms:** check **Windows, Linux, and macOS** (the source project opens on
+  all three), even though the included export preset is Linux/X11 only.
+- **Initial visibility:** **Restricted / unlisted** (hidden link) or password-
+  protected. Do not publish as a public page before tester feedback.
 
 ## 3. Upload
 
-- Envie `HorrorTemplate-1.0.0-source.zip` como **download**; desmarque “This file
-  will be played in the browser”.
-- Preencha o campo de versão com `1.0.0` e o changelog com uma linha: “Initial
-  source template release; Godot 4.8; demo content is placeholder.”
-- Cole a descrição de `distribution/ITCH_PAGE.md` (a seção inglesa primeiro;
-  pt-BR e espanhol já vêm abaixo).
-- Inclua 3–5 screenshots reais do build (menu, exploração, leitor de lore,
-  opções de acessibilidade). Ainda não há screenshots versionadas; capture do
-  jogo em execução.
+- Upload `HorrorTemplate-1.0.0-source.zip` as a **download**; uncheck "This file
+  will be played in the browser".
+- Fill in the version field with `1.0.0` and the changelog with one line: "Initial
+  source template release; Godot 4.8; demo content is placeholder."
+- Paste the description from `distribution/ITCH_PAGE.md` (the English section first;
+  pt-BR and Spanish already follow below).
+- Include 3–5 real screenshots of the build (menu, exploration, lore reader,
+  accessibility options). There are no versioned screenshots yet; capture them from
+  the game while it is running.
 
-## 4. Teste antes de liberar
+## 4. Test before releasing
 
-1. Baixe o zip da própria página da itch (testa o arquivo publicado, não o
-   local).
-2. Extraia em uma pasta limpa e abra `project.godot` no Godot 4.8.
-3. Rode `F5` e percorra: menu → novo jogo → coletar os dois itens → ler o lore →
-   ver o momento assinatura → ending.
-4. Abra **Opções** e confira áudio, controles e acessibilidade (escala de texto,
-   legendas, vibração).
-5. Rode `GODOT_BIN=/caminho/para/godot tools/validate.sh` no projeto extraído.
-6. Confira o SHA-256 baixado contra o `.sha256` gerado.
+1. Download the zip from the itch page itself (tests the published file, not the
+   local one).
+2. Extract it into a clean folder and open `project.godot` in Godot 4.8.
+3. Press `F5` and walk through: menu → new game → collect the two items → read the lore →
+   see the signature moment → ending.
+4. Open **Options** and check Audio, Controls, and Accessibility (text scale,
+   subtitles, haptics).
+5. Run `GODOT_BIN=/path/to/godot tools/validate.sh` in the extracted project.
+6. Compare the downloaded SHA-256 against the generated `.sha256`.
 
-## 5. Feedback dos testers
+## 5. Tester feedback
 
-- A validação é feita por **devs/jogadores da itch.io**; não há playtest interno
-  de 5–8 pessoas como gate desta entrega.
-- Peça, no comentário fixado ou formulário: versão do Godot, sistema, o que
-  abriu/falhou e a saída de `tools/validate.sh`.
-- O que observar no momento assinatura: percebeu a mudança de costas? virou antes
-  do ending? a porta/luz foram lidas? o áudio sumiu em notebook/TV?
-- A escuta em notebook/TV sem sub foi **confirmada pelo responsável** em
-  2026-12-14; registre qualquer novo achado no relatório de escuta.
+- Validation is performed by **itch.io devs/players**; there is no internal
+  playtest of 5–8 people as a gate for this delivery.
+- Ask in the pinned comment or form for: Godot version, OS, what opened/failed,
+  and the output of `tools/validate.sh`.
+- What to observe at the signature moment: did they notice the change from behind?
+  did they turn before the ending? were the door/light readable? did the audio
+  disappear on a laptop/TV?
+- Laptop/TV listening without a subwoofer was **confirmed by the person in charge** on
+  2026-12-14; log any new findings in the listening report.
 
-## 6. Só depois do feedback
+## 6. Only after feedback
 
-- Corrigir blockers, atualizar `config/version` e regenerar o pacote.
-- Promover a página para pública quando o fluxo estiver estável.
-- Publicar uma build exportada (Linux e, se houver demanda, Windows/macOS) só
-  quando houver presets e templates configurados para cada plataforma.
+- Fix blockers, update `config/version`, and regenerate the package.
+- Promote the page to public once the flow is stable.
+- Publish an exported build (Linux and, if there is demand, Windows/macOS) only
+  when presets and templates are configured for each platform.

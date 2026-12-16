@@ -1,11 +1,11 @@
-# ADR-0005: Fluxo de cenas e setores
+# ADR-0005: Scene and sector flow
 
 ## Status
-Aceito
+Accepted
 
-> **Emenda 2026-12-11:** a cena inicial passou a ser
-> `scenes/ui/main_menu.tscn`; a composição de `game.tscn` e o fluxo de setores
-> descritos abaixo permanecem. Ver ADR-0007.
+> **Amendment 2026-12-11:** the initial scene became
+> `scenes/ui/main_menu.tscn`; the composition of `game.tscn` and the sector flow
+> described below remain. See ADR-0007.
 
 ## Date
 2026-11-26
@@ -14,49 +14,49 @@ Aceito
 
 ### Problem Statement
 
-O escopo pede 3–4 setores conectados, mas o README não define `run/main_scene`, não explica como o player persiste entre setores, não define loading/transição e cita um `environment.tscn` sem função clara. Também não há dono do estado de progressão em sessão (setores visitados, itens e lore).
+The scope asks for 3–4 connected sectors, but the README does not define `run/main_scene`, does not explain how the player persists between sectors, does not define loading/transition, and mentions an `environment.tscn` with no clear function. There is also no owner for session progression state (visited sectors, items, and lore).
 
 ### Constraints
 
-- 3–4 setores, 20–30 min, um protagonista.
-- Sem save, sem respawn, sem retry.
-- Sem combate; a ameaça é o ambiente e o vazio.
+- 3–4 sectors, 20–30 min, one protagonist.
+- No save, no respawn, no retry.
+- No combat; the threat is the environment and the void.
 - Godot 4.7, Forward+, Jolt.
-- Escopo pequeno: evitar streaming de mundo aberto.
+- Small scope: avoid open-world streaming.
 
 ### Requirements
 
-- Um composition root claro (`game.tscn`).
-- Player persistente entre setores.
-- Carregamento/descarregamento de setor sem perder estado de sessão.
-- Transições com fade e spawn points.
-- Morte/ending interrompem o fluxo de setores.
-- Nenhum setor conhece o próximo diretamente; a progressão é data-driven.
+- A clear composition root (`game.tscn`).
+- Player persists between sectors.
+- Sector loading/unloading without losing session state.
+- Transitions with fade and spawn points.
+- Death/ending interrupt the sector flow.
+- No sector knows the next one directly; progression is data-driven.
 
 ## Decision
 
 ### 1. Composition root
 
-`scenes/main/game.tscn` é a cena principal (`run/main_scene`) e contém:
+`scenes/main/game.tscn` is the main scene (`run/main_scene`) and contains:
 
 ```
 Game (Node) [game.gd]
 ├── WorldEnvironment
 ├── LevelContainer (Node3D)
 ├── PlayerSpawn (Node3D)
-├── Player (instância de scenes/player/player.tscn)
+├── Player (instance of scenes/player/player.tscn)
 └── UILayer (CanvasLayer)
 ```
 
-- `Game`/`LevelManager` é o composition root da cena.
-- `GameManager` (autoload) orquestra estado global e transições; `LevelManager` cuida do carregamento de setores.
-- `Player` é instanciado uma vez e reposicionado nos spawn points; não é recriado a cada setor.
-- O listener 3D é a `Camera3D` do Player (`current = true`). Não há `AudioListener3D` fixo na cena: um listener na origem prenderia todo som posicional ao mapa e impediria o panning de seguir a câmera.
+- `Game`/`LevelManager` is the scene's composition root.
+- `GameManager` (autoload) orchestrates global state and transitions; `LevelManager` handles sector loading.
+- `Player` is instantiated once and repositioned at spawn points; it is not recreated for each sector.
+- The 3D listener is the Player's `Camera3D` (`current = true`). There is no fixed `AudioListener3D` in the scene: a listener at the origin would pin all positional sound to the map and prevent panning from following the camera.
 
-### 2. Setores
+### 2. Sectors
 
-- Cada setor é uma `PackedScene` em `scenes/levels/sector_01.tscn`, `sector_02.tscn`, etc.
-- `SectorData` (Resource) descreve o setor:
+- Each sector is a `PackedScene` in `scenes/levels/sector_01.tscn`, `sector_02.tscn`, etc.
+- `SectorData` (Resource) describes the sector:
 
 ```gdscript
 class_name SectorData
@@ -70,75 +70,75 @@ extends Resource
 @export var next_sectors: Array[StringName] = []
 ```
 
-- `LevelManager` mantém um registro de `SectorData` (carregado de `resources/levels/` ou de um `LevelDatabase`).
-- `SectorGate` (Interactable) chama `LevelManager.request_sector_change(sector_id, spawn_id)`.
-- Nenhum setor chama `change_scene_to_file` diretamente.
+- `LevelManager` keeps a registry of `SectorData` (loaded from `resources/levels/` or from a `LevelDatabase`).
+- `SectorGate` (Interactable) calls `LevelManager.request_sector_change(sector_id, spawn_id)`.
+- No sector calls `change_scene_to_file` directly.
 
-### 3. Carregamento e transição
+### 3. Loading and transition
 
 ```
 SectorGate → LevelManager.request_sector_change(id, spawn)
   ├── fade out (UI)
   ├── ResourceLoader.load_threaded_request(sector.scene)
-  ├── aguarda load_threaded_get_status == LOADED
-  ├── remove setor atual de LevelContainer
-  ├── instancia novo setor
-  ├── reposiciona Player no spawn
+  ├── wait for load_threaded_get_status == LOADED
+  ├── remove current sector from LevelContainer
+  ├── instantiate new sector
+  ├── reposition Player at spawn
   ├── fade in (UI)
-  └── emite EventBus.sector_changed(id)
+  └── emits EventBus.sector_changed(id)
 ```
 
-- Carregamento assíncrono para evitar hitch.
-- Fade via `UILayer`/`TransitionOverlay`; não bloquear a thread principal.
-- Se o carregamento falhar, manter o setor atual e logar erro; não deixar o jogo em estado quebrado.
+- Asynchronous loading to avoid hitching.
+- Fade via `UILayer`/`TransitionOverlay`; does not block the main thread.
+- If loading fails, keep the current sector and log an error; do not leave the game in a broken state.
 
-### 4. Estado de sessão
+### 4. Session state
 
-Cada dado tem um único dono; nenhum autoload duplica o estado de outro.
+Each piece of data has a single owner; no autoload duplicates another's state.
 
-| Dado | Dono | Observação |
+| Data | Owner | Note |
 |---|---|---|
-| `current_sector_id`, `current_spawn_id` | `LevelManager` | estado de fluxo da cena |
-| `visited_sectors: Array[StringName]` | `LevelManager` | histórico de setores |
-| itens coletados | `ItemManager` | ADR-0006 |
-| lore desbloqueado | `ItemManager` | ADR-0006 |
-| `found_testimonies` | `GameManager` | progressão e condição de ending |
-| estado global (`RUNNING`, `PAUSED`, …) | `GameManager` | ADR-0003 |
+| `current_sector_id`, `current_spawn_id` | `LevelManager` | scene flow state |
+| `visited_sectors: Array[StringName]` | `LevelManager` | sector history |
+| collected items | `ItemManager` | ADR-0006 |
+| unlocked lore | `ItemManager` | ADR-0006 |
+| `found_testimonies` | `GameManager` | progression and ending condition |
+| global state (`RUNNING`, `PAUSED`, …) | `GameManager` | ADR-0003 |
 
-- `GameManager` **não** guarda setor atual, itens ou lore; quando precisa de dados, consulta o `ItemManager` (autoload). O setor é responsabilidade exclusiva do `LevelManager`; a comunicação entre os dois é por `EventBus`.
-- `LevelManager` **não** decide morte/ending nem guarda progressão narrativa.
-- `ItemManager` **não** conhece setores nem estado global.
+- `GameManager` **does not** store the current sector, items, or lore; when it needs data, it queries `ItemManager` (autoload). The sector is the exclusive responsibility of `LevelManager`; communication between the two is via `EventBus`.
+- `LevelManager` **does not** decide death/ending or store narrative progression.
+- `ItemManager` **does not** know sectors or global state.
 
-Não há save em disco. Ao morrer ou terminar, o estado é descartado; o jogo volta ao menu (ou fecha).
+There is no save on disk. On death or ending, the state is discarded; the game returns to the menu (or exits).
 
-### 5. Morte/ending
+### 5. Death/ending
 
-- `GameManager.trigger_game_over()`/`trigger_ending()` mudam o estado global; o `CharacterBase` reage via `EventBus.game_state_changed` e para o gameplay (ADR-0002).
-- `LevelManager` assina `EventBus.game_state_changed` e recusa `request_sector_change()` quando o estado não é `RUNNING`; não é chamado diretamente pelo `GameManager`.
-- `LevelManager` não decide morte/ending; apenas carrega setores.
-- A sequência de morte/ending pode descarregar o setor atual para liberar memória, se necessário.
+- `GameManager.trigger_game_over()`/`trigger_ending()` change global state; `CharacterBase` reacts via `EventBus.game_state_changed` and stops gameplay (ADR-0002).
+- `LevelManager` subscribes to `EventBus.game_state_changed` and refuses `request_sector_change()` when the state is not `RUNNING`; it is not called directly by `GameManager`.
+- `LevelManager` does not decide death/ending; it only loads sectors.
+- The death/ending sequence may unload the current sector to free memory, if necessary.
 
 ### 6. `environment.tscn`
 
-- Não haverá `environment.tscn` genérico. O ambiente global fica em `game.tscn` (`WorldEnvironment`) e o ambiente específico de cada setor fica na cena do setor.
-- Se um dia houver um “base environment” reutilizável, ele deve ser um `PackedScene` de setor, não um caso especial.
+- There will be no generic `environment.tscn`. The global environment lives in `game.tscn` (`WorldEnvironment`) and the specific environment of each sector lives in the sector scene.
+- If there is ever a reusable “base environment”, it should be a sector `PackedScene`, not a special case.
 
 ### Architecture Diagram
 
 ```
 GameManager (autoload)
-  ├── estado global (BOOT/MENU/RUNNING/PAUSED/GAME_OVER/ENDING)
-  ├── carrega menu.tscn / game.tscn (transição de alto nível)
-  └── emite EventBus.game_state_changed
+  ├── global state (BOOT/MENU/RUNNING/PAUSED/GAME_OVER/ENDING)
+  ├── loads menu.tscn / game.tscn (high-level transition)
+  └── emits EventBus.game_state_changed
 
 Game (game.tscn)
   ├── LevelManager
-  │     ├── registra SectorData
-  │     ├── assina game_state_changed (só troca setor em RUNNING)
-  │     ├── carrega/descarrega setor
-  │     └── reposiciona Player
-  ├── Player (persistente)
-  ├── UILayer (HUD, fade, leitor, morte, ending)
+  │     ├── registers SectorData
+  │     ├── subscribes to game_state_changed (only changes sector in RUNNING)
+  │     ├── loads/unloads sector
+  │     └── repositions Player
+  ├── Player (persistent)
+  ├── UILayer (HUD, fade, reader, death, ending)
   └── WorldEnvironment
 ```
 
@@ -160,86 +160,86 @@ func go_to_menu() -> void
 
 ## Alternatives Considered
 
-### Alternative 1: Uma única cena gigante
+### Alternative 1: A single giant scene
 
-- **Description**: todos os setores em `game.tscn`.
-- **Pros**: sem loading; transições triviais.
-- **Cons**: cena enorme, difícil de editar, carrega tudo no boot, pior iteração.
-- **Rejection Reason**: 3–4 setores já justificam separação; o custo de uma cena gigante é maior.
+- **Description**: all sectors in `game.tscn`.
+- **Pros**: no loading; trivial transitions.
+- **Cons**: huge scene, hard to edit, loads everything at boot, worse iteration.
+- **Rejection Reason**: 3–4 sectors already justify separation; the cost of a giant scene is higher.
 
-### Alternative 2: `change_scene_to_file` por setor
+### Alternative 2: `change_scene_to_file` per sector
 
-- **Description**: cada setor é uma cena principal; o player é recriado.
-- **Pros**: simples; isolamento total.
-- **Cons**: perde estado do player, HUD e áudio; transições ficam caras e visíveis.
-- **Rejection Reason**: o player precisa persistir e o estado de sessão é importante.
+- **Description**: each sector is a main scene; the player is recreated.
+- **Pros**: simple; total isolation.
+- **Cons**: loses player state, HUD, and audio; transitions become expensive and visible.
+- **Rejection Reason**: the player must persist and session state matters.
 
-### Alternative 3: Streaming de mundo aberto
+### Alternative 3: Open-world streaming
 
-- **Description**: carregar/descarregar chunks conforme o player se move.
-- **Pros**: mundo contínuo.
-- **Cons**: complexidade desproporcional ao escopo; sem combate, não há necessidade.
-- **Rejection Reason**: 3–4 setores conectados não exigem streaming.
+- **Description**: load/unload chunks as the player moves.
+- **Pros**: continuous world.
+- **Cons**: complexity disproportionate to the scope; with no combat, there is no need.
+- **Rejection Reason**: 3–4 connected sectors do not require streaming.
 
-### Alternative 4: Save/load em disco
+### Alternative 4: Save/load on disk
 
-- **Description**: persistir progresso entre sessões.
-- **Pros**: retomada; menos frustração.
-- **Cons**: contradiz “sem retry” e adiciona sistema de save.
-- **Rejection Reason**: decisão de escopo: sessão única.
+- **Description**: persist progress between sessions.
+- **Pros**: resume; less frustration.
+- **Cons**: contradicts “no retry” and adds a save system.
+- **Rejection Reason**: scope decision: single session.
 
 ## Consequences
 
 ### Positive
 
-- Player e estado de sessão persistem entre setores.
-- Setores isolados e data-driven.
-- Transições controladas com fade e spawn points.
-- `game.tscn` tem um composition root claro.
+- Player and session state persist between sectors.
+- Isolated, data-driven sectors.
+- Controlled transitions with fade and spawn points.
+- `game.tscn` has a clear composition root.
 
 ### Negative
 
-- `LevelManager` adiciona complexidade e precisa de testes.
-- Carregamento assíncrono exige tratamento de erro/estado.
-- O `Game`/`LevelManager` precisa coordenar com `GameManager` sem duplicar estado.
+- `LevelManager` adds complexity and needs tests.
+- Asynchronous loading requires error/state handling.
+- `Game`/`LevelManager` needs to coordinate with `GameManager` without duplicating state.
 
 ### Risks
 
-- **Risco**: hitch de carregamento.
-  - **Mitigação**: `load_threaded_request` + fade; medir com profiler.
-- **Risco**: spawn point ausente/inválido.
-  - **Mitigação**: validação de `SectorData` no registro; fallback para o spawn padrão.
-- **Risco**: setor antigo não ser descarregado e vazar memória.
-  - **Mitigação**: `queue_free()` do setor anterior e teste de memória.
-- **Risco**: `LevelManager` não reagir à mudança de estado e continuar carregando setores durante a morte/ending.
-  - **Mitigação**: guarda de estado em `request_sector_change()` + teste de integração que tenta trocar de setor em `GAME_OVER`.
+- **Risk**: loading hitch.
+  - **Mitigation**: `load_threaded_request` + fade; measure with profiler.
+- **Risk**: missing/invalid spawn point.
+  - **Mitigation**: validate `SectorData` on registration; fall back to the default spawn.
+- **Risk**: old sector not unloaded and leaking memory.
+  - **Mitigation**: `queue_free()` the previous sector and memory test.
+- **Risk**: `LevelManager` does not react to the state change and keeps loading sectors during death/ending.
+  - **Mitigation**: state guard in `request_sector_change()` + integration test that tries to change sector in `GAME_OVER`.
 
 ## Performance Implications
 
-- **CPU**: carregamento assíncrono; custo concentrado na transição.
-- **Memory**: apenas um setor ativo por vez; descarregar o anterior.
-- **Load Time**: depende do tamanho do setor; fade cobre o carregamento.
-- **Network**: não aplicável.
+- **CPU**: asynchronous loading; cost concentrated in the transition.
+- **Memory**: only one active sector at a time; unload the previous one.
+- **Load Time**: depends on sector size; fade covers loading.
+- **Network**: not applicable.
 
 ## Migration Plan
 
-1. Criar `scenes/main/game.tscn` e `scripts/main/game.gd`/`level_manager.gd`.
-2. Definir `SectorData` e o registro de setores.
-3. Criar `scenes/levels/sector_01.tscn` (vertical slice) e `SectorGate`.
-4. Configurar `run/main_scene` para `res://scenes/main/game.tscn`.
-5. Implementar fade/transition overlay no `UILayer`.
-6. Remover `environment.tscn` do README/árvore.
+1. Create `scenes/main/game.tscn` and `scripts/main/game.gd`/`level_manager.gd`.
+2. Define `SectorData` and the sector registry.
+3. Create `scenes/levels/sector_01.tscn` (vertical slice) and `SectorGate`.
+4. Set `run/main_scene` to `res://scenes/main/game.tscn`.
+5. Implement fade/transition overlay in `UILayer`.
+6. Remove `environment.tscn` from the README/tree.
 
 ## Validation Criteria
 
-- Teste de integração: `game.tscn` inicia, carrega `sector_01` e posiciona o player no spawn.
-- Teste de integração: `request_sector_change` troca de setor sem recriar o player.
-- Teste de memória: setor anterior é liberado.
-- Teste de erro: setor inválido mantém o atual e loga erro.
-- Playtest: transições não quebram o ritmo e não mostram hitch.
+- Integration test: `game.tscn` starts, loads `sector_01`, and positions the player at the spawn.
+- Integration test: `request_sector_change` changes sector without recreating the player.
+- Memory test: previous sector is freed.
+- Error test: invalid sector keeps the current one and logs an error.
+- Playtest: transitions do not break the pace and show no hitch.
 
 ## Related Decisions
 
 - `docs/architecture/adr-0003-fronteiras-dos-autoloads.md`
 - `docs/architecture/adr-0004-morte-e-ending-sem-combate.md`
-- `README.md` — seções “Escopo da Demo” e “Hierarquia de Diretórios”.
+- `README.md` — “Demo Scope” and “Directory Hierarchy” sections.

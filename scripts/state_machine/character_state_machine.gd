@@ -1,17 +1,17 @@
 class_name CharacterStateMachine
 extends LimboHSM
-## HSM de locomoção do personagem (ADR-0001).
+## Character locomotion HSM (ADR-0001).
 ##
-## Não sobrescreve _update(): o HSM é atualizado manualmente pelo pipeline do
-## CharacterBase com update_mode = MANUAL. A lógica vive nos estados-folha
-## (IdleState/MoveState), que decidem intenção e disparam eventos de transição.
+## Does not override _update(): the HSM is updated manually by the CharacterBase
+## pipeline with update_mode = MANUAL. Logic lives in the leaf states
+## (IdleState/MoveState), which decide intent and dispatch transition events.
 
 
 var character_context: CharacterContext
 
 
-## Configura a HSM para atualização manual e guarda o contexto que será lido
-## pelos estados. Deve ser chamado antes de initialize()/set_active().
+## Configures the HSM for manual updates and stores the context that will be read
+## by the states. Must be called before initialize()/set_active().
 func setup(p_context: CharacterContext) -> void:
 	character_context = p_context
 	update_mode = LimboHSM.UpdateMode.MANUAL

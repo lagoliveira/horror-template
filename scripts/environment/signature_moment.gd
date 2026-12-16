@@ -1,53 +1,53 @@
 class_name SignatureMoment
 extends Node
-## Reação ambiental única ao completar uma condição de exploração (S1-21).
+## One-time environmental reaction when an exploration condition is completed (S1-21).
 ##
-## Não bloqueia portas nem altera o fluxo de setores: quando o número de itens
-## coletados atinge o limite, abre visualmente o painel da passagem, apaga a luz
-## de corredor, silencia a ambiência e toca um som distante. O início é adiado
-## até o jogo voltar a RUNNING, para que a reação aconteça à vista do jogador em
-## vez de ficar atrás do leitor de lore.
+## It does not block doors or change sector flow: when the number of collected
+## items reaches the threshold, it visually opens the passage panel, turns off the
+## corridor light, silences the ambience, and plays a distant sound. The start is deferred
+## until the game returns to RUNNING, so the reaction happens in view of the player
+## instead of behind the lore reader.
 ##
-## O estado final é reaplicado se o setor for recarregado com a condição já
-## cumprida (por exemplo, ao voltar do setor 02), sem repetir áudio nem sinais.
+## The final state is reapplied if the sector is reloaded with the condition already
+## met (for example, when returning from sector 02), without repeating audio or signals.
 
-## Quantidade de itens coletados que dispara o momento.
+## Number of collected items that triggers the moment.
 @export var required_item_count: int = 2
-## Painel visual da passagem que desliza para abrir.
+## Visual passage panel that slides open.
 @export var door_panel_path: NodePath
-## Deslocamento local aplicado ao painel ao abrir.
+## Local offset applied to the panel when opening.
 @export var door_open_offset: Vector3 = Vector3(2.0, 0.0, 0.0)
-## Duração do deslizamento do painel.
+## Duration of the panel slide.
 @export var door_open_seconds: float = 1.2
-## Luz de corredor que falha e apaga.
+## Corridor light that flickers and goes out.
 @export var light_path: NodePath
-## Duração total da sequência de falha da luz.
+## Total duration of the light failure sequence.
 @export var light_failure_seconds: float = 1.4
-## Player posicional do som distante da passagem.
+## Positional player for the distant passage sound.
 @export var distant_player_path: NodePath
-## Player da falha elétrica do corredor (L3).
+## Corridor electrical failure player (L3).
 @export var light_failure_player_path: NodePath
-## Camada não posicional de pressão: funciona com o jogador de costas.
+## Non-positional pressure layer: works when the player's back is turned.
 @export var pressure_player_path: NodePath
-## Segunda batida posicional, aos ~1,8 s, para recompensar quem vira.
+## Second positional beat, at ~1.8 s, to reward players who turn around.
 @export var second_beat_player_path: NodePath
-## Pulso não posicional curto que confirma a segunda batida de costas.
+## Short non-positional pulse that confirms the second beat from behind.
 @export var second_pulse_player_path: NodePath
-## Ambiência pedida ao SoundManager; vazio desliga a camada.
+## Ambience requested from SoundManager; empty disables the layer.
 @export var ambience_id: StringName = &""
-## Quanto o ending automático espera a reação terminar antes de aparecer. O QA
-## de S1-21 mediu 2,4 s como curto para o jogador virar (~157°); 3,2 s mantém a
-## porta/luz legíveis sem alongar demais o silêncio.
+## How long the automatic ending waits for the reaction to finish before appearing. The S1-21 QA
+## measured 2.4 s as too short for the player to turn (~157°); 3.2 s keeps the
+## door/light readable without dragging out the silence too much.
 @export var ending_hold_seconds: float = 3.2
-## Atraso da segunda batida dentro da janela do ending.
+## Delay of the second beat within the ending window.
 @export var second_beat_delay_seconds: float = 1.8
-## Duck aplicado à música durante a janela; 0 desliga.
+## Duck applied to music during the window; 0 disables it.
 @export var music_duck_db: float = -10.0
-## Duração total do duck (ataque + espera + retorno).
+## Total duration of the duck (attack + hold + return).
 @export var music_duck_seconds: float = 2.8
 
-## Chaves de legenda de som. O HUD traduz e enfileira uma por vez; o texto
-## descreve o som, não o significado, para não estragar a leitura do jogador.
+## Sound caption keys. The HUD translates and queues them one at a time; the text
+## describes the sound, not its meaning, so as not to spoil the player's reading.
 const CAPTION_OPEN_KEY: StringName = &"CAPTION_SIGNATURE_OPEN"
 const CAPTION_SECOND_BEAT_KEY: StringName = &"CAPTION_SIGNATURE_SECOND_BEAT"
 const CAPTION_OPEN_SECONDS: float = 2.0
@@ -64,14 +64,14 @@ var _second_beat_player: AudioStreamPlayer3D
 var _second_pulse_player: AudioStreamPlayer
 var _door_start: Vector3
 var _second_beat_tween: Tween
-## Flags de diagnóstico para o smoke test; o playback real é omitido headless.
+## Diagnostic flags for the smoke test; actual playback is skipped headless.
 var _pressure_fired: bool = false
 var _second_beat_fired: bool = false
 var _light_failure_fired: bool = false
 
 
 func _ready() -> void:
-	# A árvore pausa quando o leitor de lore abre; o momento precisa continuar.
+	# The tree pauses when the lore reader opens; the moment must continue.
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_door_panel = get_node_or_null(door_panel_path) as Node3D
 	_light = get_node_or_null(light_path) as Light3D
@@ -98,8 +98,8 @@ func _ready() -> void:
 		_apply_final_state()
 
 
-## Desconecta os sinais globais ao sair da árvore (setor recarregado) e cancela
-## a segunda batida/duck pendentes para não vazarem para a sessão nova.
+## Disconnects global signals when leaving the tree (reloaded sector) and cancels
+## the pending second beat/duck so they do not leak into the new session.
 func _exit_tree() -> void:
 	if EventBus.item_collected.is_connected(_on_item_collected):
 		EventBus.item_collected.disconnect(_on_item_collected)
@@ -116,10 +116,10 @@ func _exit_tree() -> void:
 		SoundManager.stop_music_duck()
 
 
-## Arma a reação na coleta. O início efetivo é adiado porque a mesma coleta abre
-## o leitor de lore e pausa a árvore no fim do frame. A espera do ending só é
-## pedida quando há um ending automático pronto, evitando que ela vaze para um
-## desfecho futuro sem relação com a reação.
+## Arms the reaction on collection. The actual start is deferred because the same collection opens
+## the lore reader and pauses the tree at the end of the frame. The ending hold is only
+## requested when an automatic ending is ready, preventing it from leaking into an
+## unrelated future ending.
 func _on_item_collected(_item_id: StringName) -> void:
 	if _armed or _triggered or not _is_condition_met():
 		return
@@ -129,7 +129,7 @@ func _on_item_collected(_item_id: StringName) -> void:
 	_start_if_running.call_deferred()
 
 
-## Pede ao GameManager a espera do ending apenas se a progressão liberou um.
+## Asks GameManager for the ending hold only if progression has unlocked one.
 func _arm_ending_hold() -> void:
 	if not _armed or _triggered:
 		return
@@ -138,7 +138,7 @@ func _arm_ending_hold() -> void:
 		GameManager.hold_next_ending(ending_hold_seconds)
 
 
-## Inicia a reação quando o jogo está em RUNNING (coleta sem leitor de lore).
+## Starts the reaction when the game is RUNNING (collection without the lore reader).
 func _start_if_running() -> void:
 	if not _armed or _triggered:
 		return
@@ -147,7 +147,7 @@ func _start_if_running() -> void:
 		_start()
 
 
-## Retomada após o leitor de lore: o jogador vê a reação antes do ending.
+## Resume after the lore reader: the player sees the reaction before the ending.
 func _on_game_state_changed(_previous: StringName, current: StringName) -> void:
 	if not _armed or _triggered or current != &"RUNNING":
 		return
@@ -155,12 +155,12 @@ func _on_game_state_changed(_previous: StringName, current: StringName) -> void:
 	_start()
 
 
-## Retorna true quando a sessão já coletou itens suficientes.
+## Returns true when the session has already collected enough items.
 func _is_condition_met() -> bool:
 	return ItemManager.get_collected_item_count() >= required_item_count
 
 
-## Marca a reação como executada e dispara a resposta audiovisual única.
+## Marks the reaction as executed and triggers the one-time audiovisual response.
 func _start() -> void:
 	if _triggered:
 		return
@@ -169,8 +169,8 @@ func _start() -> void:
 	_play_moment()
 
 
-## Executa a resposta audiovisual única: pressão, porta, luz, ambiência e som
-## distante; agenda a segunda batida para preencher a janela do ending.
+## Executes the one-time audiovisual response: pressure, door, light, ambience, and distant
+## sound; schedules the second beat to fill the ending window.
 func _play_moment() -> void:
 	_play_pressure()
 	_emit_caption(CAPTION_OPEN_KEY, CAPTION_OPEN_SECONDS)
@@ -182,15 +182,15 @@ func _play_moment() -> void:
 	_schedule_second_beat()
 
 
-## Toca a camada não posicional que funciona com o jogador de costas e pede o
-## primeiro pulso de vibração (batida grave).
+## Plays the non-positional layer that works when the player's back is turned and requests
+## the first vibration pulse (low beat).
 func _play_pressure() -> void:
 	_pressure_fired = true
 	_play_if_audible(_pressure_player)
 	EventBus.haptic_requested.emit(0.20, 0.55, 0.40)
 
 
-## Abaixa a música para o silêncio escuro não competir com o beat.
+## Lowers the music so the dark silence does not compete with the beat.
 func _duck_music() -> void:
 	if music_duck_db >= 0.0 or music_duck_seconds <= 0.0:
 		return
@@ -199,7 +199,7 @@ func _duck_music() -> void:
 		SoundManager.duck_music(music_duck_db, music_duck_seconds)
 
 
-## Agenda a segunda batida dentro da janela; o tween morre com o nó/setor.
+## Schedules the second beat within the window; the tween is killed with the node/sector.
 func _schedule_second_beat() -> void:
 	if second_beat_delay_seconds <= 0.0:
 		_play_second_beat()
@@ -214,7 +214,7 @@ func _schedule_second_beat() -> void:
 	_second_beat_tween.tween_callback(_play_second_beat)
 
 
-## Segunda batida: metal no corredor + pulso não posicional de confirmação.
+## Second beat: metal in the corridor + non-positional confirmation pulse.
 func _play_second_beat() -> void:
 	if not _triggered:
 		return
@@ -226,13 +226,13 @@ func _play_second_beat() -> void:
 	EventBus.haptic_requested.emit(0.15, 0.28, 0.22)
 
 
-## Envia uma legenda de som para o HUD; a preferência é checada no HUD.
+## Sends a sound caption to the HUD; the preference is checked in the HUD.
 func _emit_caption(caption_key: StringName, duration: float) -> void:
 	EventBus.caption_requested.emit(caption_key, duration)
 
 
-## Inicia playback apenas em runtime com áudio real; headless só exercita a
-## fiação para não deixar streams vivos no teardown.
+## Starts playback only at runtime with real audio; headless only exercises the
+## wiring so it does not leave live streams on teardown.
 func _play_if_audible(player: Node) -> void:
 	if player == null or DisplayServer.get_name() == "headless":
 		return
@@ -243,7 +243,7 @@ func _play_if_audible(player: Node) -> void:
 		(player as AudioStreamPlayer3D).play()
 
 
-## Desliza o painel da passagem para fora do vão.
+## Slides the passage panel out of the opening.
 func _open_door() -> void:
 	if _door_panel == null:
 		return
@@ -259,8 +259,8 @@ func _open_door() -> void:
 	)
 
 
-## Pisca e apaga a luz do corredor. Se a luz usar LightFlicker, desliga o
-## flicker procedural para o tween controlar a energia até o apagão.
+## Flickers and turns off the corridor light. If the light uses LightFlicker, disables the
+## procedural flicker so the tween can control the energy until blackout.
 func _fail_light() -> void:
 	_light_failure_fired = true
 	_play_if_audible(_light_failure_player)
@@ -284,7 +284,7 @@ func _fail_light() -> void:
 	tween.tween_property(_light, "light_energy", 0.0, 0.25)
 
 
-## Aplica o estado final sem animação nem áudio (setor recarregado).
+## Applies the final state without animation or audio (reloaded sector).
 func _apply_final_state() -> void:
 	if _door_panel != null:
 		_door_panel.position = _door_start + door_open_offset

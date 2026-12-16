@@ -1,441 +1,442 @@
-# Playtest — Momento Assinatura (S1-21)
+# Playtest — Signature Moment (S1-21)
 
-> **Data:** 2026-12-12
-> **Responsável:** QA Lead
-> **Build/commit:** `96b1f0e` — *Implementa momento assinatura no setor 01*
-> **Escopo:** validar em jogo o momento assinatura do setor 01 — reação
-> audiovisual ao coletar o segundo item, espera de 2,4 s antes do ending
-> automático, legibilidade espacial, compreensão do desfecho, acessibilidade e
-> regressões do fluxo de pausa/reinício.
-> **Veredito:** **CONCERNS** — o caminho principal funciona e o gate está
-> verde, mas há **1 bug S2** (ending fantasma após reiniciar durante a espera) e
-> **2 riscos de legibilidade P1** que precisam ser tratados antes do milestone.
-
----
-
-> **Follow-up (2026-12-13):** este playtest foi feito antes do P1 e antes da
-> escuta técnica. O P1 adicionou pressão não posicional, segunda batida, corte de
-> 0,2 s, duck e supressão do `ui_resume`. A escuta técnica encontrou e corrigiu
-> um `AudioListener3D` fixo que prendia todo som 3D à origem; as conclusões
-> deste relatório sobre “direção” do som devem ser relidas com
-> `production/reports/listening-signature-p1.md`. O roteiro humano atualizado
-> está em `production/playtests/signature-p1/`.
+> **Date:** 2026-12-12
+> **Owner:** QA Lead
+> **Build/commit:** `96b1f0e` — *Implements signature moment in sector 01*
+> **Scope:** validate the sector 01 signature moment in-game — audiovisual
+> reaction on collecting the second item, 2.4 s hold before the automatic ending,
+> spatial legibility, understanding of the outcome, accessibility, and
+> pause/restart flow regressions.
+> **Verdict:** **CONCERNS** — the main path works and the gate is green, but there
+> is **1 S2 bug** (ghost ending after restarting during the hold) and **2 P1
+> legibility risks** that need to be addressed before the milestone.
 
 ---
 
-## 1. Objetivo
+> **Follow-up (2026-12-13):** this playtest was done before P1 and before the
+> technical listening session. P1 added non-positional pressure, a second beat, a
+> 0.2 s cut, ducking, and suppression of `ui_resume`. Technical listening found
+> and fixed a fixed `AudioListener3D` that pinned all 3D sound to the origin;
+> this report's conclusions about sound “direction” should be reread with
+> `production/reports/listening-signature-p1.md`. The updated human script is in
+> `production/playtests/signature-p1/`.
 
-Validar, com evidência reproduzível, que o jogador percebe que **sua exploração
-alterou o lugar** ao coletar o segundo item, sem popup de objetivo, conforme o
-contrato do momento assinatura em `design/reference-brief.md`:
+---
 
-> "Ao coletar o segundo item, o ambiente responde: a ambiência muda, a luz do
-> corredor falha e a passagem se abre com um som distante. O jogador percebe que
-> sua exploração alterou o lugar, sem popup de objetivo."
+## 1. Objective
 
-Perguntas de validação:
+Validate, with reproducible evidence, that the player perceives that **their
+exploration changed the place** when collecting the second item, without an
+objective popup, per the signature moment contract in `design/reference-brief.md`:
 
-1. A reação começa **depois** de fechar o leitor de `lore_b`, à vista do jogador?
-2. A espera de **2,4 s** é suficiente para a reação ser lida antes do ending?
-3. O gate continua interativo **sem os dois itens** e ainda entrega
+> "When collecting the second item, the environment responds: the ambience
+> changes, the corridor light fails, and the passage opens with a distant sound.
+> The player perceives that their exploration changed the place, without an
+> objective popup."
+
+Validation questions:
+
+1. Does the reaction start **after** closing the `lore_b` reader, in the player's
+   view?
+2. Is the **2.4 s** hold enough for the reaction to be read before the ending?
+3. Does the gate remain interactive **without the two items** and still deliver
    `ending_escape`?
-4. A relação espacial **item_b (6, 1, 4) → porta (z ≈ -11,9)** e a `LightCold`
-   é legível na posição em que o jogador fecha o lore?
-5. O jogador entende **por que** o ending apareceu (pilar 3)?
-6. A reação tem canais redundantes para acessibilidade (áudio/visual/texto) e o
-   modo de redução de movimento não quebra a leitura?
-7. Regressões: a espera vaza para endings explícitos? Pausar durante a espera
-   devolve o ending no resume? Reiniciar zera itens e espera?
+4. Is the spatial relationship **item_b (6, 1, 4) → door (z ≈ -11.9)** and
+   `LightCold` legible from the position where the player closes the lore?
+5. Does the player understand **why** the ending appeared (pillar 3)?
+6. Does the reaction have redundant channels for accessibility
+   (audio/visual/text), and does the motion reduction mode not break the reading?
+7. Regressions: does the hold leak into explicit endings? Does pausing during the
+   hold return the ending on resume? Does restarting zero items and hold?
 
 ---
 
-## 2. Método
+## 2. Method
 
-| Frente | Técnica | Objetivo |
+| Track | Technique | Objective |
 |---|---|---|
-| Revisão estática | Leitura de `signature_moment.gd`, `game_manager.gd`, `item_manager.gd`, `sector_01.tscn`, `content_smoke.gd`, ADR-0011 | Confirmar contrato, estados e caminhos de borda |
-| Gate oficial | `tools/validate.sh` | Regressão completa do projeto |
-| Testes automatizados | `tests/runner.gd`, `tests/content_smoke.gd` | Cobertura funcional e de conteúdo |
-| Sondas de runtime | Scripts `SceneTree` temporários em `/tmp/opencode/` (sem alterar o projeto) | Medir tempos, estados, áudio e vazamentos de espera |
-| Captura windowed | Godot Vulkan + screenshots em marcos de tempo + métricas de luminância (ImageMagick) | Evidência quantitativa da falha de luz/abertura da porta |
-| Build exportado | `build/linux/HorrorTemplate.x86_64` headless e windowed | Confirmar que a feature está no binário distribuível |
-| Playtest humano | Roteiro de 5–10 min (seção 5) | Validar percepção e compreensão com jogador real |
+| Static review | Reading `signature_moment.gd`, `game_manager.gd`, `item_manager.gd`, `sector_01.tscn`, `content_smoke.gd`, ADR-0011 | Confirm contract, states, and edge paths |
+| Official gate | `tools/validate.sh` | Full project regression |
+| Automated tests | `tests/runner.gd`, `tests/content_smoke.gd` | Functional and content coverage |
+| Runtime probes | Temporary `SceneTree` scripts in `/tmp/opencode/` (without modifying the project) | Measure timings, states, audio, and hold leaks |
+| Windowed capture | Godot Vulkan + screenshots at time marks + luminance metrics (ImageMagick) | Quantitative evidence of light failure/door opening |
+| Exported build | `build/linux/HorrorTemplate.x86_64` headless and windowed | Confirm the feature is in the distributable binary |
+| Human playtest | 5–10 min script (section 5) | Validate perception and understanding with a real player |
 
-**Não foram alterados código, cenas ou balanceamento.** Todas as sondas são
-arquivos temporários fora do repositório (`/tmp/opencode/`). O único arquivo
-novo no repositório é este relatório.
+**No code, scenes, or balance were changed.** All probes are temporary files
+outside the repository (`/tmp/opencode/`). The only new file in the repository
+is this report.
 
 ---
 
-## 3. Ambiente
+## 3. Environment
 
-| Item | Valor |
+| Item | Value |
 |---|---|
 | Engine | Godot **4.8.stable** (`/mnt/Xray256/Godot v4.8 stable/Godot v4.8 stable`) |
 | Renderer | Vulkan Forward+ |
 | GPU | AMD Radeon RX 6600M |
-| SO | Linux |
-| Resolução das capturas | 1280×720 solicitado (textura reportada 776×1388 em capturas de tela cheia) |
-| Commit | `96b1f0e` (árvore limpa antes das sondas) |
-| Build exportado | `build/linux/HorrorTemplate.x86_64` (timestamp 10:21, commit 10:22) |
-| Áudio | `SoundManager` + `AudioStreamPlayer3D` `SignatureDistant` (headless não toca áudio, por design) |
+| OS | Linux |
+| Capture resolution | 1280×720 requested (reported texture 776×1388 in full-screen captures) |
+| Commit | `96b1f0e` (clean tree before probes) |
+| Exported build | `build/linux/HorrorTemplate.x86_64` (timestamp 10:21, commit 10:22) |
+| Audio | `SoundManager` + `AudioStreamPlayer3D` `SignatureDistant` (headless does not play audio, by design) |
 
 ---
 
-## 4. Script de playtest humano (5–10 min)
+## 4. Human playtest script (5–10 min)
 
-Executar **duas passadas**: (A) padrão e (B) acessibilidade — texto a 150%,
-legendas ligadas e redução de movimento ligada.
+Run **two passes**: (A) default and (B) accessibility — text at 150%, subtitles
+on, and motion reduction on.
 
-### Preparação
+### Preparation
 
-- [ ] Iniciar nova sessão pelo menu (save limpo).
-- [ ] Confirmar 60 FPS estável e mouse capturado.
-- [ ] Anotar configurações de acessibilidade usadas.
+- [ ] Start a new session from the menu (clean save).
+- [ ] Confirm stable 60 FPS and mouse captured.
+- [ ] Note the accessibility settings used.
 
-### Rota principal (passada A)
+### Main route (pass A)
 
-1. **0:00–1:30** — Andar até o item A (oeste, `-5, 1, 0`). Interagir, ler o
-   Registro I e fechar. Confirmar que o jogo volta a RUNNING.
-2. **1:30–3:00** — Ir até o item B (sul, `6, 1, 4`). **Antes de interagir**,
-   olhar ao redor e registrar: direção da porta, posição da luz fria e o que
-   está atrás do jogador.
-3. **3:00–3:30** — Interagir com o item B e ler o Registro II até o fim. A
-   última linha é "O corredor atrás de mim ficou escuro." **Fechar o leitor.**
-4. **3:30–3:33 (janela crítica)** — Sem mexer no mouse por 1 s, observar:
-   - a ambiência corta?
-   - há som distante? de que direção?
-   - a porta se abre?
-   - a luz do corredor pisca/apaga?
-   - você sentiu vontade de virar? Virou?
-5. **3:33–3:36** — Se virou, observar a porta aberta e o corredor escuro. O
-   ending "A Verdade" deve aparecer em ~2,4 s após fechar o lore.
-6. **Pós-ending** — Responder: *Por que o ending apareceu?* e *O que mudou no
-   cenário?* sem reler textos.
+1. **0:00–1:30** — Walk to item A (west, `-5, 1, 0`). Interact, read Record I,
+   and close it. Confirm the game returns to RUNNING.
+2. **1:30–3:00** — Go to item B (south, `6, 1, 4`). **Before interacting**, look
+   around and note: door direction, cold light position, and what is behind the
+   player.
+3. **3:00–3:30** — Interact with item B and read Record II to the end. The last
+   line is "The corridor behind me went dark." **Close the reader.**
+4. **3:30–3:33 (critical window)** — Without moving the mouse for 1 s, observe:
+   - does the ambience cut?
+   - is there a distant sound? from which direction?
+   - does the door open?
+   - does the corridor light flicker/go out?
+   - did you feel like turning? Did you turn?
+5. **3:33–3:36** — If you turned, observe the open door and the dark corridor.
+   The ending "The Truth" should appear ~2.4 s after closing the lore.
+6. **Post-ending** — Answer: *Why did the ending appear?* and *What changed in
+   the scene?* without rereading texts.
 
-### Variações obrigatórias
+### Required variations
 
-7. **Ordem invertida** — Reiniciar e coletar **B primeiro**, depois A. A reação
-   deve ocorrer ao fechar o lore do **segundo** item, independentemente da
-   ordem.
-8. **Gate sem itens** — Reiniciar e ir direto ao gate (norte). Ele deve abrir e
-   levar ao setor 02; na área final, `ending_escape` deve disparar.
-9. **Pausa durante a espera** — Na janela de 2,4 s, abrir o menu (Esc), esperar
-   3 s e retomar. O ending deve aparecer **imediatamente após o resume**.
-10. **Reinício durante a espera (repro do bug)** — Na janela de 2,4 s, abrir o
-    menu e clicar **Reiniciar**. Observar a nova sessão por 4 s: **não deveria**
-    aparecer nenhum ending (ver QA-S1-21-01).
+7. **Reversed order** — Restart and collect **B first**, then A. The reaction
+   should occur when closing the lore of the **second** item, regardless of order.
+8. **Gate without items** — Restart and go directly to the gate (north). It should
+   open and take you to sector 02; in the final area, `ending_escape` should fire.
+9. **Pause during the hold** — In the 2.4 s window, open the menu (Esc), wait 3 s,
+   and resume. The ending should appear **immediately after resume**.
+10. **Restart during the hold (bug repro)** — In the 2.4 s window, open the menu
+    and click **Restart**. Observe the new session for 4 s: **no ending should**
+    appear (see QA-S1-21-01).
 
-### Perguntas pós-sessão (escala 1–5 + resposta livre)
+### Post-session questions (1–5 scale + free response)
 
-- Você percebeu alguma mudança no ambiente ao fechar o segundo registro? O quê?
-- A mudança aconteceu antes ou depois do ending?
-- Você entendeu por que o ending foi acionado?
-- A luz apagada e a porta aberta fizeram sentido com o texto lido?
-- Algo pareceu perdido, escuro demais ou rápido demais?
-- Com legendas/áudio desligados (passada B), a cena continuou compreensível?
+- Did you notice any change in the environment when closing the second record? What?
+- Did the change happen before or after the ending?
+- Did you understand why the ending was triggered?
+- Did the darkened light and open door make sense with the text you read?
+- Did anything feel missed, too dark, or too fast?
+- With subtitles/audio off (pass B), did the scene remain understandable?
 
 ---
 
-## 5. Checklist de observação e critérios
+## 5. Observation checklist and criteria
 
-| # | Item | Critério de PASS |
+| # | Item | PASS criterion |
 |---|---|---|
-| 1 | Reação após fechar `lore_b` | Porta/luz/ambiência/som começam **após** o leitor fechar, não atrás dele |
-| 2 | Espera de 2,4 s | Ending não aparece antes de a reação terminar; jogador tem tempo de virar e ler |
-| 3 | Gate sem itens | Gate interativo com 0 itens; `ending_escape` dispara no setor 02 |
-| 4 | Legibilidade espacial | Da posição de coleta de B, porta e luz são localizáveis sem conhecimento prévio |
-| 5 | Compreensão do ending | Jogador explica o ending ligando exploração → reação → desfecho |
-| 6 | Acessibilidade | Reação compreensível só com áudio, só com vídeo e com redução de movimento |
-| 7 | Regressões | Sem vazamento de espera; pausa/resume devolve ending; restart zera itens e espera |
+| 1 | Reaction after closing `lore_b` | Door/light/ambience/sound start **after** the reader closes, not behind it |
+| 2 | 2.4 s hold | Ending does not appear before the reaction finishes; player has time to turn and read |
+| 3 | Gate without items | Gate interactive with 0 items; `ending_escape` fires in sector 02 |
+| 4 | Spatial legibility | From B's collection position, door and light are locatable without prior knowledge |
+| 5 | Understanding of the ending | Player explains the ending by linking exploration → reaction → outcome |
+| 6 | Accessibility | Reaction understandable with audio only, video only, and with motion reduction |
+| 7 | Regressions | No hold leak; pause/resume returns the ending; restart zeroes items and hold |
 
 ---
 
-## 6. Evidências executadas
+## 6. Evidence executed
 
-### 6.1 Gate e suítes
+### 6.1 Gate and suites
 
-| Comando | Resultado |
+| Command | Result |
 |---|---|
-| `tools/validate.sh` | **Validação OK** — editor/import, boot, runner, audio, settings, localização, acessibilidade, UI e conteúdo; 0 `ERROR`/`WARNING` |
-| `tests/runner.gd` | **108 passaram, 0 falharam** |
-| `tests/content_smoke.gd` | **50 verificações OK** (inclui porta, luz, espera, restart, gate sem itens e `ending_escape`) |
-| `tools/perf_check.sh --headless` | **OK** — sector01 `frame_ms_p95=7,93 ms`, RAM 108,34 MB, 3 luzes com sombra |
-| `build/linux/HorrorTemplate.x86_64 --headless --quit-after 3` | **exit 0**, sem `ERROR`/`WARNING` |
-| `strings build/.../HorrorTemplate.x86_64` | Contém `signature_moment.gd` e `SignatureMoment` — build inclui a feature |
+| `tools/validate.sh` | **Validation OK** — editor/import, boot, runner, audio, settings, localization, accessibility, UI, and content; 0 `ERROR`/`WARNING` |
+| `tests/runner.gd` | **108 passed, 0 failed** |
+| `tests/content_smoke.gd` | **50 checks OK** (includes door, light, hold, restart, gate without items, and `ending_escape`) |
+| `tools/perf_check.sh --headless` | **OK** — sector01 `frame_ms_p95=7.93 ms`, RAM 108.34 MB, 3 shadowed lights |
+| `build/linux/HorrorTemplate.x86_64 --headless --quit-after 3` | **exit 0**, no `ERROR`/`WARNING` |
+| `strings build/.../HorrorTemplate.x86_64` | Contains `signature_moment.gd` and `SignatureMoment` — build includes the feature |
 
-### 6.2 Tempos da reação (sondas headless)
+### 6.2 Reaction timings (headless probes)
 
-| Marco | Medida |
+| Milestone | Measurement |
 |---|---|
-| Porta (`DoorPanel.position.x`) | `0,0 → 2,0` entre ~1,2 s e ~1,6 s após fechar o lore |
-| Luz (`LightCold.light_energy`) | `1,1 → 0,0` até ~1,6 s (3 piscadas + apagão) |
-| `EventBus.ending_requested` | `ending_truth` em **2.371 / 2.378 / 2.398 ms** após fechar o lore |
-| Estado no fim da reação | `RUNNING` em 1,2 s e 1,6 s; `ENDING` em ~2,4 s |
-| Início da reação | 1 frame após `close()` do `LoreReader` (porta já em movimento em `AFTER_A`) |
+| Door (`DoorPanel.position.x`) | `0.0 → 2.0` between ~1.2 s and ~1.6 s after closing the lore |
+| Light (`LightCold.light_energy`) | `1.1 → 0.0` by ~1.6 s (3 flickers + blackout) |
+| `EventBus.ending_requested` | `ending_truth` at **2.371 / 2.378 / 2.398 ms** after closing the lore |
+| State at the end of the reaction | `RUNNING` at 1.2 s and 1.6 s; `ENDING` at ~2.4 s |
+| Reaction start | 1 frame after `LoreReader` `close()` (door already moving in `AFTER_A`) |
 
-### 6.3 Luminância (capturas windowed, crop central 280×360 na direção da porta)
+### 6.3 Luminance (windowed captures, central crop 280×360 toward the door)
 
-| Tempo | Média | Leitura |
+| Time | Mean | Reading |
 |---|---|---|
-| t0 | 0,0154 | cena iluminada |
-| t250 | 0,0087 | primeira queda |
-| t600 | 0,0050 | piscando |
-| t1100 | 0,0241 | pico do flicker |
-| t1600 | 0,00248 | luz apagada |
-| t2100 | 0,00248 | corredor escuro |
-| t2400 | 0,0183 | overlay do ending |
+| t0 | 0.0154 | illuminated scene |
+| t250 | 0.0087 | first drop |
+| t600 | 0.0050 | flickering |
+| t1100 | 0.0241 | flicker peak |
+| t1600 | 0.00248 | light off |
+| t2100 | 0.00248 | dark corridor |
+| t2400 | 0.0183 | ending overlay |
 
-A sequência de luminância confirma a falha visível da luz (queda + pico de
-flicker + apagão). Capturas na posição natural de coleta de B (olhando para
-baixo/sul) mostram médias de quadro `0,00495 → 0,00214 → 0,00115 → 0,00174` até
-2,2 s, ou seja, **a reação visual acontece fora do campo de visão** nessa pose.
+The luminance sequence confirms the visible light failure (drop + flicker peak +
+blackout). Captures at the natural B collection position (looking down/south)
+show frame means `0.00495 → 0.00214 → 0.00115 → 0.00174` up to 2.2 s, that is,
+**the visual reaction happens outside the field of view** in that pose.
 
-### 6.4 Áudio
+### 6.4 Audio
 
-| Medida | Valor |
+| Measurement | Value |
 |---|---|
-| Ambiência antes da reação | `sector_01` |
-| Ambiência no início da reação | vazia (camada desligada) |
+| Ambience before the reaction | `sector_01` |
+| Ambience at the start of the reaction | empty (layer off) |
 | `SignatureDistant.playing` | `true` |
-| Distância do som ao player | 15,33 m |
-| Estado em 1,2 s | `RUNNING` (som progredindo, ending ainda não) |
+| Sound distance to the player | 15.33 m |
+| State at 1.2 s | `RUNNING` (sound progressing, ending not yet) |
 
-### 6.5 Pausa, resume e reinício
+### 6.5 Pause, resume, and restart
 
-| Cenário | Resultado |
+| Scenario | Result |
 |---|---|
-| Pausa a 350 ms da espera | `PAUSED`, `pending=""`, `hold=0,0` |
-| 3,55 s ainda pausado | `PAUSED`, `pending=ending_truth` |
-| Resume | `ENDING` em **15 ms** — ending devolvido corretamente |
-| Restart | `RUNNING`, itens `0`, lore `0`, `hold=0,0`, `pending=""` |
-| Ending explícito com hold pendente | `ENDING` em **4 ms** — hold não bloqueia explícito |
-| **Restart durante a espera** | **`ENDING`/`ending_truth` na sessão nova ~1,9 s após o restart, com 0 itens** |
-| **Game over → restart durante a espera** | **`ENDING`/`ending_truth` ~2,4 s após fechar o lore, na sessão nova** |
+| Pause at 350 ms into the hold | `PAUSED`, `pending=""`, `hold=0.0` |
+| 3.55 s still paused | `PAUSED`, `pending=ending_truth` |
+| Resume | `ENDING` in **15 ms** — ending correctly returned |
+| Restart | `RUNNING`, items `0`, lore `0`, `hold=0.0`, `pending=""` |
+| Explicit ending with pending hold | `ENDING` in **4 ms** — hold does not block explicit endings |
+| **Restart during the hold** | **`ENDING`/`ending_truth` in the new session ~1.9 s after restart, with 0 items** |
+| **Game over → restart during the hold** | **`ENDING`/`ending_truth` ~2.4 s after closing the lore, in the new session** |
 
 ---
 
-## 7. Resultados por item
+## 7. Results by item
 
-### 7.1 Reação visível após fechar `lore_b` — **PASS**
+### 7.1 Reaction visible after closing `lore_b` — **PASS**
 
-A coleta arma a reação de forma adiada (`_start_if_running.call_deferred()`), e
-o início real ocorre em `_on_game_state_changed` quando o estado volta a
-`RUNNING`. As sondas confirmam porta em movimento 1 frame após o `close()` e
-`ending_truth` só em ~2,4 s. A reação não fica escondida atrás do leitor.
+Collection arms the reaction in a deferred way (`_start_if_running.call_deferred()`),
+and the actual start occurs in `_on_game_state_changed` when the state returns to
+`RUNNING`. Probes confirm the door moving 1 frame after `close()` and
+`ending_truth` only at ~2.4 s. The reaction is not hidden behind the reader.
 
-**Ressalva:** a reação é disparada corretamente, mas na pose natural de coleta
-de B ela ocorre **atrás** do jogador (ver 7.4).
+**Caveat:** the reaction is triggered correctly, but in B's natural collection
+pose it occurs **behind** the player (see 7.4).
 
-### 7.2 Espera de 2,4 s legível — **CONCERNS**
+### 7.2 2.4 s hold legible — **CONCERNS**
 
-A espera é respeitada: a reação completa (porta + luz) termina em ~1,6 s e o
-ending entra em ~2,37–2,40 s, deixando ~0,8 s de "silêncio escuro". O valor é
-funcional, mas **curto** para um jogador que ainda está processando o texto e
-precisa girar ~157° para ver a porta. Não há indicação de UI (correto pelo
-briefing), então a leitura depende inteiramente de áudio + texto de lore.
+The hold is respected: the full reaction (door + light) finishes at ~1.6 s and the
+ending enters at ~2.37–2.40 s, leaving ~0.8 s of "dark silence". The value is
+functional, but **short** for a player still processing the text and needing to
+turn ~157° to see the door. There is no UI indication (correct per the briefing),
+so the reading depends entirely on audio + lore text.
 
-**Risco:** em playtest humano, jogadores que não viram a tempo relatam "o jogo
-só terminou". Recomendação P1 abaixo.
+**Risk:** in human playtest, players who do not turn in time report "the game
+just ended". P1 recommendation below.
 
-### 7.3 Gate sem itens e `ending_escape` — **PASS**
+### 7.3 Gate without items and `ending_escape` — **PASS**
 
-`content_smoke.gd` confirma: após restart com 0 itens, o `SectorGate` abre,
-carrega `sector_02`, reposiciona o player no spawn e, ao entrar na área final,
-`EndingTrigger` emite `ending_escape`. O hold do momento assinatura não interfere
-no gate nem no ending explícito (ver 7.7).
+`content_smoke.gd` confirms: after restart with 0 items, `SectorGate` opens,
+loads `sector_02`, repositions the player at the spawn, and on entering the final
+area, `EndingTrigger` emits `ending_escape`. The signature moment hold does not
+interfere with the gate or with the explicit ending (see 7.7).
 
-### 7.4 Legibilidade espacial item_b → porta/`LightCold` — **CONCERNS**
+### 7.4 Spatial legibility item_b → door/`LightCold` — **CONCERNS**
 
-Geometria confirmada em `sector_01.tscn`:
+Geometry confirmed in `sector_01.tscn`:
 
-- `ItemB` em `(6, 1, 4)`; player fecha o lore voltado para o sul (+Z), para o
-  próprio item.
-- `DoorPanel` em `(0, 1,35, -11,92)` e `LightCold` em `(0, 3,2, -9,5)` com
-  `range = 8,5 m`.
-- Distância item_b → porta ≈ **16 m**; a luz fria está a ≈ **14,8 m** de B,
-  **fora do alcance** de 8,5 m.
+- `ItemB` at `(6, 1, 4)`; the player closes the lore facing south (+Z), toward
+  the item itself.
+- `DoorPanel` at `(0, 1.35, -11.92)` and `LightCold` at `(0, 3.2, -9.5)` with
+  `range = 8.5 m`.
+- Distance item_b → door ≈ **16 m**; the cold light is ≈ **14.8 m** from B,
+  **outside the range** of 8.5 m.
 
-Ou seja: ao fechar o lore, a porta e a luz estão **atrás** do jogador (~157°),
-e a luz não ilumina a área de coleta. Os únicos gatilhos para virar são:
+In other words: when closing the lore, the door and the light are **behind** the
+player (~157°), and the light does not illuminate the collection area. The only
+cues to turn are:
 
-1. corte abrupto da ambiência;
-2. som posicional a 15,3 m, atrás do jogador;
-3. a última linha do Registro II: "O corredor atrás de mim ficou escuro."
+1. abrupt ambience cut;
+2. positional sound at 15.3 m, behind the player;
+3. the last line of Record II: "The corridor behind me went dark."
 
-É uma condução **narrativa e sonora**, não visual. Funciona para quem lê e usa
-áudio; é frágil para quem está com atenção dividida ou sem áudio. A recomendação
-P1 é reforçar o "beat" sem depender de virar (ex.: pulso de luz ambiente curto,
-som de porta mais evidente no início, ou leve aumento do range/energia da
-`LightCold` durante a reação).
+It is a **narrative and sonic** cue, not a visual one. It works for those who read
+and use audio; it is fragile for those with divided attention or no audio. The P1
+recommendation is to reinforce the "beat" without depending on turning (e.g., a
+short ambient light pulse, a more evident door sound at the start, or a slight
+increase in `LightCold` range/energy during the reaction).
 
-### 7.5 Compreensão do porquê do ending (pilar 3) — **CONCERNS**
+### 7.5 Understanding why the ending happens (pillar 3) — **CONCERNS**
 
-O encadeamento é: segundo item → Registro II ("o corredor atrás de mim ficou
-escuro") → ambiência corta + som distante + porta abre + luz apaga → ending
-"A Verdade". A tela de ending exibe o título, mas **não explica a causalidade**.
-Para um jogador atento, a leitura funciona; para um jogador que não virou ou não
-associou, o ending pode parecer gratuito. Falta uma confirmação leve (não-UI) de
-que o mundo mudou — o que é exatamente o risco de 7.2/7.4.
+The chain is: second item → Record II ("the corridor behind me went dark") →
+ambience cuts + distant sound + door opens + light goes out → ending "The Truth".
+The ending screen shows the title, but **does not explain the causality**. For an
+attentive player, the reading works; for a player who did not turn or did not
+connect the dots, the ending may feel gratuitous. A light (non-UI) confirmation
+that the world changed is missing — which is exactly the risk of 7.2/7.4.
 
-**Ação:** validar em playtest humano com a pergunta "por que o ending apareceu?"
-e considerar um segundo "beat" visual/sonoro após o primeiro, ainda dentro da
-espera.
+**Action:** validate in human playtest with the question "why did the ending
+appear?" and consider a second visual/sound "beat" after the first, still within
+the hold.
 
-### 7.6 Acessibilidade, áudio-only e redução de movimento — **PASS (com notas)**
+### 7.6 Accessibility, audio-only, and motion reduction — **PASS (with notes)**
 
-- **Redução de movimento:** afeta apenas bob/sway/shake da câmera
-  (`camera_component.gd`); a porta e a luz são estado de mundo intencional e
-  continuam visíveis. Não há risco de o modo esconder a reação.
-- **Só vídeo:** porta abrindo + luz piscando/apagando + texto do Registro II
-  entregam a cena; o áudio não é obrigatório.
-- **Só áudio:** corte da ambiência + som posicional + texto de lore entregam a
-  cena; a porta/luz não são obrigatórias.
-- **Legendas:** `SettingsManager.subtitles_enabled` cobre a narração do
-  `LoreReader`, mas **não** legenda o som distante (não há fala). Isso é
-  aceitável, mas vale um P2 (legenda de ambiente/vibração ou indicação sonora
-  equivalente).
+- **Motion reduction:** affects only camera bob/sway/shake
+  (`camera_component.gd`); the door and light are intentional world state and
+  remain visible. There is no risk of the mode hiding the reaction.
+- **Video only:** door opening + light flickering/going out + Record II text
+  deliver the scene; audio is not mandatory.
+- **Audio only:** ambience cut + positional sound + lore text deliver the scene;
+  the door/light are not mandatory.
+- **Subtitles:** `SettingsManager.subtitles_enabled` covers `LoreReader`
+  narration, but **does not** caption the distant sound (there is no speech).
+  This is acceptable, but a P2 is worth considering (ambience/vibration caption
+  or equivalent sound cue).
 
-Nenhuma barreira de acessibilidade bloqueante encontrada.
+No blocking accessibility barrier found.
 
-### 7.7 Regressões — **FAIL parcial (1 S2)**
+### 7.7 Regressions — **partial FAIL (1 S2)**
 
-| Sub-item | Resultado |
+| Sub-item | Result |
 |---|---|
-| Hold vaza para ending explícito | **PASS** — `trigger_ending` ignora o hold (4 ms) |
-| Pausa durante a espera | **PASS** — ending fica pendente e dispara no resume (15 ms) |
-| Restart zera itens/lore | **PASS** — `0/0` |
-| Restart zera a espera *escalar* | **PASS** — `hold=0,0`, `pending=""` |
-| **Restart cancela a espera *em voo*** | **FAIL** — o coroutine `_trigger_ending_after` sobrevive ao restart e dispara `ending_truth` na sessão nova |
+| Hold leaks into explicit ending | **PASS** — `trigger_ending` ignores the hold (4 ms) |
+| Pause during the hold | **PASS** — ending stays pending and fires on resume (15 ms) |
+| Restart zeroes items/lore | **PASS** — `0/0` |
+| Restart zeroes the *scalar* hold | **PASS** — `hold=0.0`, `pending=""` |
+| **Restart cancels the *in-flight* hold** | **FAIL** — the `_trigger_ending_after` coroutine survives restart and fires `ending_truth` in the new session |
 
-**Bug QA-S1-21-01 (S2):** ver seção 8.
+**Bug QA-S1-21-01 (S2):** see section 8.
 
 ---
 
-## 8. Bugs registrados
+## 8. Recorded bugs
 
-### QA-S1-21-01 — Ending automático fantasma após reiniciar durante a espera de 2,4 s — **S2 / P1**
+### QA-S1-21-01 — Ghost automatic ending after restarting during the 2.4 s hold — **S2 / P1**
 
-**Severidade:** S2 (Major) — quebra a progressão da nova sessão ao encerrá-la
-sem que o jogador tenha coletado nada.
-**Prioridade:** P1 — deve ser corrigido antes do milestone.
-**Componente:** `scripts/autoload/game_manager.gd` (`_request_ending`,
+**Severity:** S2 (Major) — breaks the new session's progression by ending it
+without the player having collected anything.
+**Priority:** P1 — must be fixed before the milestone.
+**Component:** `scripts/autoload/game_manager.gd` (`_request_ending`,
 `_trigger_ending_after`, `start_new_game`, `enter_menu_state`,
 `trigger_game_over`).
 
-**Descrição:** `_trigger_ending_after()` é uma corrotina no autoload
-`GameManager` que aguarda `get_tree().create_timer(seconds)`. `start_new_game()`
-zera `_ending_hold_seconds` e `_pending_ending_id`, mas **não invalida a espera
-já agendada**. Quando o timer expira, a corrotina vê `_state == RUNNING` (a nova
-sessão) e chama `trigger_ending("ending_truth")`.
+**Description:** `_trigger_ending_after()` is a coroutine in the `GameManager`
+autoload that awaits `get_tree().create_timer(seconds)`. `start_new_game()`
+zeroes `_ending_hold_seconds` and `_pending_ending_id`, but **does not invalidate
+the already scheduled hold**. When the timer expires, the coroutine sees
+`_state == RUNNING` (the new session) and calls `trigger_ending("ending_truth")`.
 
-**Passos de reprodução (headless, determinístico):**
+**Reproduction steps (headless, deterministic):**
 
-1. Iniciar `game.tscn`, coletar A e B, fechar os dois leitores de lore.
-2. Em ~0,4 s após fechar o segundo lore (dentro da espera de 2,4 s), pausar
+1. Start `game.tscn`, collect A and B, close both lore readers.
+2. At ~0.4 s after closing the second lore (inside the 2.4 s hold), pause
    (`GameManager.pause_game(&"menu")`).
-3. Reiniciar (`GameManager.start_new_game()`).
-4. Aguardar ~2,4 s.
+3. Restart (`GameManager.start_new_game()`).
+4. Wait ~2.4 s.
 
-**Esperado:** nova sessão em `RUNNING`, 0 itens, sem ending.
-**Obtido:** `RUNNING` em `t=468 ms` (itens `0`), depois
-`EventBus.ending_requested(ending_truth)` em `t=2371 ms`, estado `ENDING` em
-`t=3427 ms` — ending com 0 itens. O mesmo ocorre no caminho
-`trigger_game_over` → restart: `GAME_OVER` em 400 ms, restart em 461 ms,
-`ending_truth` em 2.378 ms.
+**Expected:** new session in `RUNNING`, 0 items, no ending.
+**Actual:** `RUNNING` at `t=468 ms` (items `0`), then
+`EventBus.ending_requested(ending_truth)` at `t=2371 ms`, state `ENDING` at
+`t=3427 ms` — ending with 0 items. The same occurs on the
+`trigger_game_over` → restart path: `GAME_OVER` at 400 ms, restart at 461 ms,
+`ending_truth` at 2.378 ms.
 
-**Impacto no jogador:** quem fechar o lore e reiniciar imediatamente (ou morrer
-e reiniciar) vê o ending "A Verdade" ~2 s depois de começar a nova partida,
-podendo achar que o jogo travou ou que o reinício está quebrado.
+**Player impact:** anyone who closes the lore and immediately restarts (or dies
+and restarts) sees the ending "The Truth" ~2 s after starting the new game, and
+may think the game froze or the restart is broken.
 
-**Causa raiz:** ausência de token/geração de sessão ou cancelamento explícito da
-espera em `start_new_game`, `enter_menu_state` e `trigger_game_over`.
+**Root cause:** absence of a session token/generation or explicit cancellation of
+the hold in `start_new_game`, `enter_menu_state`, and `trigger_game_over`.
 
-**Sugestão de correção (não aplicada):** manter um `_session_epoch: int` e
-capturá-lo em `_trigger_ending_after`, abortando se mudou; ou guardar o
-`SceneTreeTimer` e invalidá-lo/soltar a referência no restart. Alternativa:
-checar `_ending_hold_seconds`/`_pending_ending_id` e um `_hold_token` antes de
-disparar.
+**Suggested fix (not applied):** keep a `_session_epoch: int` and capture it in
+`_trigger_ending_after`, aborting if it changed; or store the `SceneTreeTimer`
+and invalidate it/drop the reference on restart. Alternative: check
+`_ending_hold_seconds`/`_pending_ending_id` and a `_hold_token` before firing.
 
-**Cobertura de teste recomendada:** adicionar ao `content_smoke.gd` um caso
-"restart dentro da espera não dispara ending na sessão nova" (o probe acima é
-reutilizável).
+**Recommended test coverage:** add to `content_smoke.gd` a case "restart inside
+the hold does not fire an ending in the new session" (the probe above is
+reusable).
 
-### QA-S1-21-02 — Reação visual nasce fora do campo de visão na pose natural de coleta de B — **S3 / P1 (design)**
+### QA-S1-21-02 — Visual reaction originates outside the field of view in B's natural collection pose — **S3 / P1 (design)**
 
-**Severidade:** S3 (Minor) — não quebra o fluxo, mas compromete o objetivo do
-momento assinatura.
-**Descrição:** ao fechar o Registro II, o player está voltado para +Z (item B);
-porta e `LightCold` estão atrás (~157°). A `LightCold` (range 8,5 m) não alcança
-B (~14,8 m). A reação visual só é vista se o jogador virar, guiado por áudio e
-pelo texto.
-**Repro:** passada A do roteiro (seção 4), sem virar a câmera após fechar o
-lore.
-**Recomendação:** ver P1 em 10.2.
+**Severity:** S3 (Minor) — does not break the flow, but undermines the signature
+moment's objective.
+**Description:** when closing Record II, the player faces +Z (item B); the door
+and `LightCold` are behind (~157°). `LightCold` (range 8.5 m) does not reach B
+(~14.8 m). The visual reaction is only seen if the player turns, guided by audio
+and the text.
+**Repro:** pass A of the script (section 4), without turning the camera after
+closing the lore.
+**Recommendation:** see P1 in 10.2.
 
 ---
 
-## 9. Riscos
+## 9. Risks
 
-| Risco | Probabilidade | Impacto | Mitigação |
+| Risk | Probability | Impact | Mitigation |
 |---|---|---|---|
-| Jogador não percebe a reação e o momento assinatura se perde | Média/Alta | Alto (pilar de identidade) | P1: reforçar beat visual/sonoro e/ou ampliar a espera |
-| Ending fantasma após restart durante a espera | Média (janela de 2,4 s, mas restart é comum) | Alto (progressão) | P1: corrigir QA-S1-21-01 + teste de regressão |
-| Derivações do template usarem `Light3D` sem `LightFlicker` | Média | Médio (flicker procedural briga com o tween) | Documentar em ADR-0011 que `_fail_light` depende de `enabled` |
-| Texto do Registro II ser a única pista de "virar" | Alta | Médio | P1/P2: pista não-textual redundante |
-| Som distante não ter legenda/caption | Baixa | Baixo | P2: opção de caption/vibração |
+| Player does not notice the reaction and the signature moment is lost | Medium/High | High (identity pillar) | P1: reinforce visual/sound beat and/or extend the hold |
+| Ghost ending after restart during the hold | Medium (2.4 s window, but restart is common) | High (progression) | P1: fix QA-S1-21-01 + regression test |
+| Template derivatives using `Light3D` without `LightFlicker` | Medium | Medium (procedural flicker fights the tween) | Document in ADR-0011 that `_fail_light` depends on `enabled` |
+| Record II text being the only "turn around" clue | High | Medium | P1/P2: redundant non-textual cue |
+| Distant sound having no caption | Low | Low | P2: caption/vibration option |
 
 ---
 
-## 10. Recomendações priorizadas
+## 10. Prioritized recommendations
 
-### P0 — bloqueante de release
+### P0 — release blocker
 
-- Nenhuma. Não foi encontrado crash, perda de dados ou bloqueio do caminho
-  principal (`A+B`, gate e `ending_escape` funcionam).
+- None. No crash, data loss, or main path block was found (`A+B`, gate, and
+  `ending_escape` work).
 
-### P1 — antes do milestone
+### P1 — before the milestone
 
-1. **Corrigir QA-S1-21-01 (S2):** cancelar/invalidar a espera em voo em
-   `start_new_game()`, `enter_menu_state()` e `trigger_game_over()`; adicionar
-   teste automatizado no `content_smoke.gd` cobrindo restart e game over durante
-   a espera.
-2. **Reforçar a legibilidade do momento assinatura:** garantir um "beat" que não
-   exija virar — por exemplo, um pulso curto na luz ambiente do corredor,
-   início da abertura da porta com som mais evidente, ou aumento temporário do
-   alcance/energia da `LightCold`; avaliar estender a espera para **3,0–3,5 s**.
-3. **Validar a compreensão em playtest humano** (5–8 jogadores) com as perguntas
-   da seção 4; meta: ≥ 4/5 explicam o ending e relatam ter percebido a mudança.
+1. **Fix QA-S1-21-01 (S2):** cancel/invalidate the in-flight hold in
+   `start_new_game()`, `enter_menu_state()`, and `trigger_game_over()`; add an
+   automated test in `content_smoke.gd` covering restart and game over during the
+   hold.
+2. **Reinforce signature moment legibility:** ensure a "beat" that does not
+   require turning — for example, a short pulse in the corridor's ambient light,
+   a more evident door-opening start sound, or a temporary increase in
+   `LightCold` range/energy; evaluate extending the hold to **3.0–3.5 s**.
+3. **Validate understanding in human playtest** (5–8 players) with the section 4
+   questions; goal: ≥ 4/5 explain the ending and report noticing the change.
 
-### P2 — polimento
+### P2 — polish
 
-4. Adicionar caption/vibração opcional para o som distante, mantendo a
-   redundância de canais.
-5. Documentar em ADR-0011 a dependência de `LightFlicker.enabled` em
-   `_fail_light()` e o comportamento esperado para luzes sem flicker.
-6. Considerar um teste de "re-trigger" do `SignatureMoment` após restart (novo
-   nó) para garantir que a condição já cumprida reaplica o estado final sem
-   repetir áudio (já coberto por código e `_apply_final_state`, mas sem teste
-   dedicado).
+4. Add an optional caption/vibration for the distant sound, keeping channel
+   redundancy.
+5. Document in ADR-0011 the dependency on `LightFlicker.enabled` in
+   `_fail_light()` and the expected behavior for lights without flicker.
+6. Consider a "re-trigger" test of `SignatureMoment` after restart (new node) to
+   ensure the already-met condition reapplies the final state without repeating
+   audio (already covered by code and `_apply_final_state`, but without a
+   dedicated test).
 
 ---
 
-## 11. Veredito final
+## 11. Final verdict
 
-**CONCERNS.** O momento assinatura está implementado e o caminho dourado
-funciona: a reação começa após o lore, a porta abre, a luz falha, a ambiência
-corta, o som distante toca, o ending espera ~2,4 s, o gate sem itens entrega
-`ending_escape`, pausa/resume devolve o ending e endings explícitos ignoram o
-hold. Gate, runner (108), content_smoke (50), performance headless e build
-exportado estão verdes.
+**CONCERNS.** The signature moment is implemented and the golden path works: the
+reaction starts after the lore, the door opens, the light fails, the ambience
+cuts, the distant sound plays, the ending waits ~2.4 s, the gate without items
+delivers `ending_escape`, pause/resume returns the ending, and explicit endings
+ignore the hold. Gate, runner (108), content_smoke (50), headless performance,
+and exported build are green.
 
-Entretanto, **não aprovo para o milestone** enquanto:
+However, **I do not approve for the milestone** while:
 
-- **QA-S1-21-01 (S2)** não for corrigido — reiniciar/morrer dentro da janela de
-  2,4 s faz o ending automático vazar para a nova sessão;
-- a **legibilidade P1** não for reforçada — na pose natural de coleta de B, a
-  reação visual nasce atrás do jogador e depende de áudio + uma linha de texto
-  para que ele vire.
+- **QA-S1-21-01 (S2)** is not fixed — restarting/dying inside the 2.4 s window
+  makes the automatic ending leak into the new session;
+- **P1 legibility** is not reinforced — in B's natural collection pose, the
+  visual reaction originates behind the player and depends on audio + one line of
+  text for them to turn.
 
-Com o S2 corrigido e o beat de legibilidade ajustado, o veredito deve subir para
+With the S2 fixed and the legibility beat adjusted, the verdict should rise to
 **PASS**.

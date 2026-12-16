@@ -1,15 +1,15 @@
 class_name MovementComponent
 extends Component
-## Único dono de move_and_slide() (ADR-0002).
+## Sole owner of move_and_slide() (ADR-0002).
 ##
-## Lê context.move_intent, converte para direção mundial usando
-## context.camera_yaw, aplica gravidade/aceleração e publica
-## context.movement_velocity e context.is_grounded. Não lê input e não decide
-## intenção: apenas executa o movimento a partir do estado do contexto.
+## Reads context.move_intent, converts it to a world direction using
+## context.camera_yaw, applies gravity/acceleration, and publishes
+## context.movement_velocity and context.is_grounded. Does not read input and
+## does not decide intent: it only executes movement from the context state.
 
 
 @export_group("Fallback")
-## Usados apenas quando a CharacterDefinition não fornece MovementData.
+## Used only when CharacterDefinition does not provide MovementData.
 @export var walk_speed: float = 3.0
 @export var run_speed: float = 5.0
 @export var acceleration: float = 12.0
@@ -26,22 +26,23 @@ func component_id() -> StringName:
 	return &"Movement"
 
 
-## Resolve o CharacterBody3D e os dados de movimento da definição (se houver).
-## Sem CharacterBody3D, registra erro e o physics_step() se torna no-op.
+## Resolves the CharacterBody3D and the movement data from the definition (if
+## any). Without a CharacterBody3D, logs an error and physics_step() becomes a
+## no-op.
 func on_initialized() -> void:
 	_body = character as CharacterBody3D
 
 	if _body == null:
-		push_error("MovementComponent precisa de um CharacterBody3D.")
+		push_error("MovementComponent needs a CharacterBody3D.")
 		return
 
 	if context.definition != null:
 		_movement_data = context.definition.movement
 
 
-## Passo de física: aplica gravidade e movimento horizontal e chama
-## move_and_slide() exatamente uma vez. Publica velocity e is_grounded no
-## contexto para os consumidores (áudio/câmera) não recalcularem movimento.
+## Physics step: applies gravity and horizontal movement and calls
+## move_and_slide() exactly once. Publishes velocity and is_grounded in the
+## context so consumers (audio/camera) do not recalculate movement.
 func physics_step(delta: float) -> void:
 	if not is_initialized or _body == null:
 		return
@@ -55,8 +56,8 @@ func physics_step(delta: float) -> void:
 	context.is_grounded = _body.is_on_floor()
 
 
-## Zera a velocidade horizontal para desacelerar rapidamente sem teleportar.
-## Usado pelo CharacterBase na transição de gameplay habilitado para desabilitado.
+## Zeroes horizontal velocity to decelerate quickly without teleporting.
+## Used by CharacterBase on the gameplay-enabled-to-disabled transition.
 func stop() -> void:
 	if _body == null:
 		return
@@ -66,8 +67,8 @@ func stop() -> void:
 	context.movement_velocity = _body.velocity
 
 
-## Aplica gravidade quando fora do chão e limita a queda a max_fall_speed.
-## No chão, zera a velocidade vertical negativa residual.
+## Applies gravity when off the floor and limits falling to max_fall_speed.
+## On the floor, zeroes any residual negative vertical velocity.
 func _apply_gravity(delta: float) -> void:
 	if _body.is_on_floor():
 		if _body.velocity.y < 0.0:
@@ -81,9 +82,10 @@ func _apply_gravity(delta: float) -> void:
 	)
 
 
-## Converte move_intent (local) em direção mundial usando camera_yaw e aproxima
-## a velocidade horizontal do alvo com aceleração/desaceleração. O yaw é lido do
-## frame anterior (escrito em _process) — latência de no máximo um frame aceita.
+## Converts move_intent (local) into a world direction using camera_yaw and
+## brings horizontal velocity toward the target with acceleration/deceleration.
+## Yaw is read from the previous frame (written in _process) — at most one frame
+## of latency is accepted.
 func _apply_horizontal_movement(delta: float) -> void:
 	var intent := context.move_intent
 	var local_direction := Vector3(intent.x, 0.0, intent.y)
@@ -111,8 +113,8 @@ func _apply_horizontal_movement(delta: float) -> void:
 	)
 
 
-## Valores de movimento: usa MovementData quando presente, senão o fallback
-## exportado. Mantidos como helpers para não repetir o ternário no hot path.
+## Movement values: uses MovementData when present, otherwise the exported
+## fallback. Kept as helpers to avoid repeating the ternary in the hot path.
 func _walk_speed() -> float:
 	return _movement_data.walk_speed if _movement_data != null else walk_speed
 

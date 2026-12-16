@@ -1,17 +1,18 @@
 extends Node
-## Estado global e transições de alto nível (ADR-0003, ADR-0004, ADR-0005).
+## Global state and high-level transitions (ADR-0003, ADR-0004, ADR-0005).
 ##
-## Dono exclusivo da máquina BOOT/MENU/RUNNING/PAUSED/GAME_OVER/ENDING e das
-## transições de cena de alto nível. Não toca áudio, não guarda lore e não
-## carrega setores: setores pertencem ao LevelManager e o corpus de lore ao
-## ItemManager. A progressão de endings é avaliada consultando o ItemManager.
+## Exclusive owner of the BOOT/MENU/RUNNING/PAUSED/GAME_OVER/ENDING machine and
+## of high-level scene transitions. Does not touch audio, does not store lore,
+## and does not load sectors: sectors belong to the LevelManager and the lore
+## corpus to the ItemManager. Ending progression is evaluated by querying the
+## ItemManager.
 ##
-## Pausa: o motivo (menu ou lore) é registrado para que a UI saiba qual
-## sobreposição mostrar. Endings avaliados durante uma pausa ficam pendentes e
-## são disparados quando o jogo retoma, evitando perder a progressão. Uma reação
-## ambiental pode pedir uma espera antes do ending automático (hold_next_ending)
-## para que a mudança no mundo seja percebida; endings explícitos não esperam.
-## Toda mudança de estado é comunicada via EventBus.game_state_changed.
+## Pause: the reason (menu or lore) is recorded so the UI knows which overlay to
+## show. Endings evaluated during a pause remain pending and are triggered when
+## the game resumes, avoiding lost progression. An environmental reaction can
+## request a delay before the automatic ending (hold_next_ending) so the world
+## change can be perceived; explicit endings do not wait.
+## Every state change is communicated via EventBus.game_state_changed.
 
 
 const STATE_BOOT: StringName = &"BOOT"
@@ -31,29 +32,30 @@ const MENU_SCENE: String = "res://scenes/ui/main_menu.tscn"
 var _state: StringName = STATE_BOOT
 var _pause_reason: StringName = &""
 var _pending_ending_id: StringName = &""
-## Espera solicitada por uma reação ambiental antes de exibir o ending pendente.
-## Ver SignatureMoment: a passagem abre e a luz falha antes do desfecho.
+## Delay requested by an environmental reaction before showing the pending ending.
+## See SignatureMoment: the passage opens and the light fails before the outcome.
 var _ending_hold_seconds: float = 0.0
-## Geração da espera de ending. Incrementada ao agendar ou invalidar; a corrotina
-## de espera só dispara se a geração capturada continuar atual. Sem isso, um
-## restart/morte durante a espera faria o ending vazar para a sessão nova.
+## Ending delay generation. Incremented when scheduling or invalidating; the
+## wait coroutine only fires if the captured generation is still current.
+## Without this, a restart/death during the wait would leak the ending into the
+## new session.
 var _ending_epoch: int = 0
 
 
 func _ready() -> void:
-	# processa mesmo com a árvore pausada, para poder retomar o jogo.
+	# processes even with the tree paused, so the game can be resumed.
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	EventBus.pause_requested.connect(_on_pause_requested)
 	EventBus.resume_requested.connect(resume_game)
-	# Deferido: o LoreReader reage ao mesmo sinal e pausa antes da avaliação.
+	# Deferred: the LoreReader reacts to the same signal and pauses before evaluation.
 	EventBus.lore_unlocked.connect(_on_lore_unlocked, CONNECT_DEFERRED)
 
 
-## Inicia uma nova sessão. A partir de PAUSED/GAME_OVER/ENDING na cena de jogo,
-## recarrega game.tscn para limpar o estado da sessão. A partir de MENU/BOOT,
-## carrega a cena de jogo. Chamadas redundantes em RUNNING são no-op. Quando
-## game.tscn é executada diretamente (F6), current_scene ainda é null durante o
-## _ready; nesse caso não recarrega, apenas inicializa a sessão.
+## Starts a new session. From PAUSED/GAME_OVER/ENDING in the game scene, reloads
+## game.tscn to clear the session state. From MENU/BOOT, loads the game scene.
+## Redundant calls in RUNNING are a no-op. When game.tscn is run directly (F6),
+## current_scene is still null during _ready; in that case it does not reload,
+## only initializes the session.
 func start_new_game() -> void:
 	var game_scene_current: bool = _is_game_scene_current()
 	var direct_game_boot: bool = (
@@ -77,14 +79,14 @@ func start_new_game() -> void:
 		return
 
 	if not ResourceLoader.exists(GAME_SCENE):
-		push_error("Cena principal não encontrada: %s" % GAME_SCENE)
+		push_error("Main scene not found: %s" % GAME_SCENE)
 		return
 
 	get_tree().change_scene_to_file(GAME_SCENE)
 
 
-## Entra no estado MENU sem trocar de cena. Usado pelo MainMenu no boot e por
-## go_to_menu() antes de carregar a cena de menu.
+## Enters the MENU state without changing the scene. Used by MainMenu at boot
+## and by go_to_menu() before loading the menu scene.
 func enter_menu_state() -> void:
 	get_tree().paused = false
 	_pending_ending_id = &""
@@ -93,8 +95,8 @@ func enter_menu_state() -> void:
 	_set_state(STATE_MENU)
 
 
-## Volta ao menu: entra em MENU, despausa a árvore, libera o mouse e carrega
-## menu.tscn se ele ainda não for a cena atual.
+## Returns to the menu: enters MENU, unpauses the tree, releases the mouse, and
+## loads menu.tscn if it is not already the current scene.
 func go_to_menu() -> void:
 	enter_menu_state()
 
@@ -105,15 +107,15 @@ func go_to_menu() -> void:
 		return
 
 	if not ResourceLoader.exists(MENU_SCENE):
-		push_warning("Cena de menu ainda não existe: %s" % MENU_SCENE)
+		push_warning("Menu scene does not exist yet: %s" % MENU_SCENE)
 		return
 
 	get_tree().change_scene_to_file(MENU_SCENE)
 
 
-## Pausa o jogo apenas a partir de RUNNING. O motivo diferencia a pausa do menu
-## (&"menu") da pausa do leitor de lore (&"lore"), permitindo que a UI escolha a
-## sobreposição correta.
+## Pauses the game only from RUNNING. The reason distinguishes menu pause
+## (&"menu") from lore reader pause (&"lore"), allowing the UI to choose the
+## correct overlay.
 func pause_game(reason: StringName = PAUSE_MENU) -> void:
 	if _state != STATE_RUNNING:
 		return
@@ -127,8 +129,8 @@ func pause_game(reason: StringName = PAUSE_MENU) -> void:
 	_set_state(STATE_PAUSED)
 
 
-## Retoma o jogo apenas a partir de PAUSED. Se um ending foi avaliado durante a
-## pausa, ele é disparado agora, depois que a UI de leitura já foi fechada.
+## Resumes the game only from PAUSED. If an ending was evaluated during the
+## pause, it is triggered now, after the reading UI has already been closed.
 func resume_game() -> void:
 	if _state != STATE_PAUSED:
 		return
@@ -146,14 +148,15 @@ func resume_game() -> void:
 		_request_ending(ending_id)
 
 
-## Pede que o próximo ending automático aguarde uma reação ambiental (por
-## exemplo, a passagem que se abre no segundo item). A espera é consumida na
-## primeira avaliação pendente e não bloqueia endings explícitos por gatilho.
+## Requests that the next automatic ending wait for an environmental reaction
+## (for example, the passage that opens on the second item). The delay is
+## consumed on the first pending evaluation and does not block explicit
+## trigger endings.
 func hold_next_ending(seconds: float) -> void:
 	_ending_hold_seconds = maxf(_ending_hold_seconds, maxf(0.0, seconds))
 
 
-## Dispara ou agenda um ending automático, respeitando a espera solicitada.
+## Triggers or schedules an automatic ending, respecting the requested delay.
 func _request_ending(ending_id: StringName) -> void:
 	if ending_id.is_empty():
 		return
@@ -168,16 +171,16 @@ func _request_ending(ending_id: StringName) -> void:
 	_trigger_ending_after(hold_seconds, ending_id, _ending_epoch)
 
 
-## Invalida qualquer espera agendada e zera o pedido. Chamado ao iniciar sessão,
-## voltar ao menu, morrer ou encerrar; impede que um ending de uma sessão antiga
-## apareça na sessão nova.
+## Invalidates any scheduled wait and clears the request. Called when starting a
+## session, returning to the menu, dying, or ending; prevents an ending from an
+## old session from appearing in the new session.
 func _reset_ending_hold() -> void:
 	_ending_hold_seconds = 0.0
 	_ending_epoch += 1
 
 
-## Aguarda a reação terminar antes de exibir o ending. Se o jogador pausar
-## durante a espera, o ending volta a ficar pendente para o próximo resume.
+## Waits for the reaction to finish before showing the ending. If the player
+## pauses during the wait, the ending becomes pending again for the next resume.
 func _trigger_ending_after(
 	seconds: float,
 	ending_id: StringName,
@@ -196,9 +199,9 @@ func _trigger_ending_after(
 		_pending_ending_id = ending_id
 
 
-## Única entrada de game over (ADR-0004). Só é válido em RUNNING; a guarda de
-## estado torna a chamada idempotente. Libera o mouse, entra em GAME_OVER e
-## emite EventBus.player_died(cause). A UI/sequência de morte assume depois.
+## Single game over entry point (ADR-0004). Only valid in RUNNING; the state
+## guard makes the call idempotent. Releases the mouse, enters GAME_OVER, and
+## emits EventBus.player_died(cause). The death UI/sequence takes over after.
 func trigger_game_over(cause: StringName) -> void:
 	if _state != STATE_RUNNING:
 		return
@@ -215,9 +218,9 @@ func trigger_game_over(cause: StringName) -> void:
 	EventBus.player_died.emit(cause)
 
 
-## Única entrada de ending (ADR-0004). Só é válido em RUNNING; a guarda de estado
-## torna a chamada idempotente. Libera o mouse, entra em ENDING e emite
-## EventBus.ending_requested(ending_id). A UI/sequência de ending assume depois.
+## Single ending entry point (ADR-0004). Only valid in RUNNING; the state guard
+## makes the call idempotent. Releases the mouse, enters ENDING, and emits
+## EventBus.ending_requested(ending_id). The ending UI/sequence takes over after.
 func trigger_ending(ending_id: StringName) -> void:
 	if _state != STATE_RUNNING:
 		return
@@ -234,25 +237,25 @@ func trigger_ending(ending_id: StringName) -> void:
 	EventBus.ending_requested.emit(ending_id)
 
 
-## Retorna o estado global atual (uma das constantes STATE_*).
+## Returns the current global state (one of the STATE_* constants).
 func get_state() -> StringName:
 	return _state
 
 
-## Retorna o motivo da pausa atual: &"menu", &"lore" ou vazio fora de PAUSED.
+## Returns the current pause reason: &"menu", &"lore", or empty outside PAUSED.
 func get_pause_reason() -> StringName:
 	return _pause_reason
 
 
-## Converte a intenção de pausa do gameplay em pausa de menu.
+## Converts a gameplay pause intent into a menu pause.
 func _on_pause_requested() -> void:
 	pause_game(PAUSE_MENU)
 
 
-## Reage ao desbloqueio de lore e avalia a progressão de endings consultando o
-## ItemManager. Deferido para rodar depois que o LoreReader abriu e pausou. Se o
-## jogo estiver em RUNNING, dispara o ending; se estiver em PAUSED, guarda como
-## pendente para disparar em resume_game(). Não duplica o estado de lore.
+## Reacts to a lore unlock and evaluates ending progression by querying the
+## ItemManager. Deferred to run after the LoreReader has opened and paused. If
+## the game is in RUNNING, triggers the ending; if in PAUSED, stores it as
+## pending to trigger in resume_game(). Does not duplicate lore state.
 func _on_lore_unlocked(_lore_id: StringName) -> void:
 	var ready_endings: Array[StringName] = ItemManager.get_ready_ending_ids()
 
@@ -267,7 +270,7 @@ func _on_lore_unlocked(_lore_id: StringName) -> void:
 		_pending_ending_id = ending_id
 
 
-## Retorna true quando a cena atual é a cena de jogo (game.tscn).
+## Returns true when the current scene is the game scene (game.tscn).
 func _is_game_scene_current() -> bool:
 	var current_scene: Node = get_tree().current_scene
 
@@ -277,7 +280,7 @@ func _is_game_scene_current() -> bool:
 	)
 
 
-## Retorna true quando a cena atual é a cena de menu (main_menu.tscn).
+## Returns true when the current scene is the menu scene (main_menu.tscn).
 func _is_menu_scene_current() -> bool:
 	var current_scene: Node = get_tree().current_scene
 
@@ -287,8 +290,8 @@ func _is_menu_scene_current() -> bool:
 	)
 
 
-## Troca o estado e emite EventBus.game_state_changed somente quando o estado
-## realmente muda, evitando sinais redundantes.
+## Changes the state and emits EventBus.game_state_changed only when the state
+## actually changes, avoiding redundant signals.
 func _set_state(new_state: StringName) -> void:
 	if _state == new_state:
 		return

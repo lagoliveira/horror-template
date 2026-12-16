@@ -1,7 +1,7 @@
 name: CI
 
-# Gate do template: validação headless + export Linux isolado.
-# O binário do Godot é baixado na versão pinada em GODOT_VERSION.
+# Template gate: headless validation + isolated Linux export.
+# The Godot binary is downloaded at the version pinned in GODOT_VERSION.
 
 on:
   push:
@@ -21,19 +21,19 @@ env:
 
 jobs:
   gate:
-    name: Gate headless
+    name: Headless gate
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Instalar dependências
+      - name: Install dependencies
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends unzip rsync python3
 
-      - name: Baixar Godot
+      - name: Download Godot
         run: |
           mkdir -p "$RUNNER_TEMP/godot"
           curl -fsSL -o "$RUNNER_TEMP/godot.zip" \
@@ -42,7 +42,7 @@ jobs:
           chmod +x "$RUNNER_TEMP/godot/Godot_v${GODOT_VERSION}_linux.x86_64"
           echo "GODOT_BIN=$RUNNER_TEMP/godot/Godot_v${GODOT_VERSION}_linux.x86_64" >> "$GITHUB_ENV"
 
-      - name: Rodar gate de validação
+      - name: Run validation gate
         run: tools/validate.sh
 
   export:
@@ -54,12 +54,12 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Instalar dependências
+      - name: Install dependencies
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends unzip rsync python3
 
-      - name: Baixar Godot
+      - name: Download Godot
         run: |
           mkdir -p "$RUNNER_TEMP/godot"
           curl -fsSL -o "$RUNNER_TEMP/godot.zip" \
@@ -68,16 +68,16 @@ jobs:
           chmod +x "$RUNNER_TEMP/godot/Godot_v${GODOT_VERSION}_linux.x86_64"
           echo "GODOT_BIN=$RUNNER_TEMP/godot/Godot_v${GODOT_VERSION}_linux.x86_64" >> "$GITHUB_ENV"
 
-      - name: Baixar templates de export
+      - name: Download export templates
         run: |
           curl -fsSL -o "$RUNNER_TEMP/templates.tpz" \
             "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_export_templates.tpz"
           echo "GODOT_TEMPLATES_TPZ=$RUNNER_TEMP/templates.tpz" >> "$GITHUB_ENV"
 
-      - name: Exportar Linux/X11
+      - name: Export Linux/X11
         run: tools/export_release.sh
 
-      - name: Publicar artefato
+      - name: Publish artifact
         uses: actions/upload-artifact@v4
         with:
           name: horror-template-linux

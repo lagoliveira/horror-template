@@ -1,7 +1,7 @@
-# ADR-0001: Componentes de personagem e HSM
+# ADR-0001: Character components and HSM
 
 ## Status
-Aceito
+Accepted
 
 ## Date
 2026-11-26
@@ -10,86 +10,86 @@ Aceito
 
 ### Problem Statement
 
-O README define uma arquitetura de componentes + HSM, mas mistura responsabilidades: `MovementComponent` e `MoveState` parecem disputar o movimento, `InputComponent` e os estados parecem disputar a leitura de input, `CameraComponent` aparece como `Component` e como `Node3D`, e o ciclo de vida do HSM não segue a API do LimboAI 1.8.1 (`initialize` + `set_active`). Nenhum código foi implementado ainda, então esta é a melhor hora para fechar o contrato.
+The README defines a components + HSM architecture, but mixes responsibilities: `MovementComponent` and `MoveState` seem to compete for movement, `InputComponent` and the states seem to compete for input reading, `CameraComponent` appears as a `Component` and as a `Node3D`, and the HSM lifecycle does not follow the LimboAI 1.8.1 API (`initialize` + `set_active`). No code has been implemented yet, so this is the best time to close the contract.
 
 ### Constraints
 
 - Godot 4.7-stable, GDScript.
-- LimboAI 1.8.1 como GDExtension (não é plugin de editor).
-- Sem combate, sem inimigos, sem hitboxes/hurtboxes.
-- Escopo pequeno: 3–4 setores, 20–30 min, um protagonista.
-- Projeto greenfield: não há código de jogo para migrar.
-- Componentes precisam ser testáveis isoladamente.
+- LimboAI 1.8.1 as a GDExtension (not an editor plugin).
+- No combat, no enemies, no hitboxes/hurtboxes.
+- Small scope: 3–4 sectors, 20–30 min, one protagonist.
+- Greenfield project: there is no game code to migrate.
+- Components must be testable in isolation.
 
 ### Requirements
 
-- Comportamento adicionado por composição, não por herança de personagens.
-- HSM event-based, com transições explícitas e ordem determinística.
-- Componentes opcionais: a ausência de um nó remove o verbo, sem quebrar o personagem.
-- Nenhum componente deve localizar outro com `get_node()`.
-- O pipeline de atualização deve ter um único dono.
+- Behavior added by composition, not by character inheritance.
+- Event-based HSM, with explicit transitions and deterministic order.
+- Optional components: the absence of a node removes the verb without breaking the character.
+- No component should locate another with `get_node()`.
+- The update pipeline must have a single owner.
 
 ## Decision
 
-### 1. Componente base
+### 1. Base component
 
-Todo comportamento de personagem é um `Component`:
+Every character behavior is a `Component`:
 
-- `Component` estende `Node` e declara `class_name Component`.
-- `component_id() -> StringName` retorna um ID PascalCase único.
-- O ciclo de vida é: `initialize(character, context, container)` → `on_initialized()` → `on_character_ready()` → métodos opcionais de processamento.
-- Componentes não usam `_process`/`_physics_process` próprios para gameplay; são chamados pelo pipeline do `CharacterBase`.
+- `Component` extends `Node` and declares `class_name Component`.
+- `component_id() -> StringName` returns a unique PascalCase ID.
+- The lifecycle is: `initialize(character, context, container)` → `on_initialized()` → `on_character_ready()` → optional processing methods.
+- Components do not use their own `_process`/`_physics_process` for gameplay; they are called by the `CharacterBase` pipeline.
 
 ### 2. Container
 
-`ComponentContainer` estende `Node`, é filho do `CharacterBase` e:
+`ComponentContainer` extends `Node`, is a child of `CharacterBase`, and:
 
-- descobre os filhos que são `Component`;
-- valida IDs duplicados ou vazios (erro explícito, não silencioso);
-- registra por ID;
-- injeta `character`, `context` e `container`;
-- **não** agenda processamento. Ele é um registro, não um scheduler.
+- discovers child nodes that are `Component`;
+- validates duplicate or empty IDs (explicit error, not silent);
+- registers by ID;
+- injects `character`, `context`, and `container`;
+- does **not** schedule processing. It is a registry, not a scheduler.
 
 ### 3. Composition root
 
-`CharacterBase` é o único dono do pipeline:
+`CharacterBase` is the sole owner of the pipeline:
 
-- cria o `CharacterContext`;
-- inicializa o container;
-- inicializa a HSM;
-- executa o pipeline de gameplay em `_physics_process`;
-- executa o look da câmera em `_process`.
+- creates the `CharacterContext`;
+- initializes the container;
+- initializes the HSM;
+- runs the gameplay pipeline in `_physics_process`;
+- runs camera look in `_process`.
 
 ### 4. HSM
 
-- `CharacterStateMachine` estende `LimboHSM`.
+- `CharacterStateMachine` extends `LimboHSM`.
 - `update_mode = LimboHSM.UpdateMode.MANUAL`.
-- `initialize(self)` e `set_active(true)` são chamados explicitamente.
-- `CharacterBase._physics_process` chama `_state_machine.update(delta)`.
-- `CharacterStateMachine` **não** sobrescreve `_update()`; `_update()` é implementado apenas nos estados-folha (`IdleState`, `MoveState`).
-- Estados decidem intenção e disparam eventos; componentes executam capacidade.
+- `initialize(self)` and `set_active(true)` are called explicitly.
+- `CharacterBase._physics_process` calls `_state_machine.update(delta)`.
+- `CharacterStateMachine` **does not** override `_update()`; `_update()` is implemented only in leaf states (`IdleState`, `MoveState`).
+- States decide intent and fire events; components execute capability.
 
-> Implementação: os estados-folha herdam de `CharacterLimboState`, que resolve o `CharacterContext` do agente em `_setup()`; `IdleState`/`MoveState` implementam apenas `_enter`/`_update`.
+> Implementation: leaf states inherit from `CharacterLimboState`, which resolves the agent's `CharacterContext` in `_setup()`; `IdleState`/`MoveState` implement only `_enter`/`_update`.
 
-### 5. Câmera
+### 5. Camera
 
-- `CameraComponent` estende `Component` (Node) e é a única lógica que altera `CameraRig`/`Camera3D`.
-- `CameraRig` (Node3D) e `Camera3D` são nós de cena, não componentes.
-- `CameraComponent` referencia esses nós por exports; não usa `get_node()` em runtime para localizar outros componentes.
-- `EquipmentComponent` não existe. O componente canônico de item é `ItemComponent`.
+- `CameraComponent` extends `Component` (Node) and is the only logic that modifies `CameraRig`/`Camera3D`.
+- `CameraRig` (Node3D) and `Camera3D` are scene nodes, not components.
+- `CameraComponent` references these nodes via exports; it does not use `get_node()` at runtime to locate other components.
+- `EquipmentComponent` does not exist. The canonical item component is `ItemComponent`.
 
-### 6. Camadas de física
+### 6. Physics layers
 
-`CharacterDefinition.physics_layers` usa nomes semânticos; `CharacterBase._apply_definition_config()` resolve para bits via a tabela canônica abaixo. Nenhum script deve usar números de camada soltos.
+`CharacterDefinition.physics_layers` uses semantic names; `CharacterBase._apply_definition_config()` resolves them to bits via the canonical table below. No script should use loose layer numbers.
 
-| Bit | Nome | Uso | Mask típica |
+| Bit | Name | Usage | Typical mask |
 |---|---|---|---|
-| 1 | `world` | geometria estática, chão, paredes | — |
-| 2 | `player` | `CharacterBody3D` do protagonista | `world`, `interactable`, `trigger`, `item` |
-| 3 | `interactable` | `Area3D` de foco/interação | `player` |
-| 4 | `trigger` | volumes de morte e de transição de setor | `player` |
-| 5 | `item` | pickups no mundo | `player` |
-| 6 | `npc` | reservado; sem uso no escopo | `world`, `player` |
+| 1 | `world` | static geometry, floor, walls | — |
+| 2 | `player` | protagonist `CharacterBody3D` | `world`, `interactable`, `trigger`, `item` |
+| 3 | `interactable` | focus/interaction `Area3D` | `player` |
+| 4 | `trigger` | death and sector transition volumes | `player` |
+| 5 | `item` | world pickups | `player` |
+| 6 | `npc` | reserved; unused in scope | `world`, `player` |
 
 ```gdscript
 # CharacterDefinition
@@ -99,9 +99,9 @@ Todo comportamento de personagem é um `Component`:
 }
 ```
 
-- Os nomes são registrados em `project.godot` em `[layer_names]` (`3d_physics/layer_1` …).
-- O mapeamento nome → bit vive em `scripts/physics/physics_layers.gd` (constante), não duplicado em cada cena.
-- Camadas 7–32 ficam livres para uso futuro; não reservar sem ADR.
+- Names are registered in `project.godot` under `[layer_names]` (`3d_physics/layer_1` …).
+- The name → bit mapping lives in `scripts/physics/physics_layers.gd` (constant), not duplicated in each scene.
+- Layers 7–32 remain free for future use; do not reserve without an ADR.
 
 ### Architecture Diagram
 
@@ -172,80 +172,80 @@ func _setup_state_machine() -> void:
 
 ## Alternatives Considered
 
-### Alternative 1: Herança de classes de personagem
+### Alternative 1: Character class inheritance
 
-- **Description**: classes como `Player` e `NPC` herdando de `CharacterBase`, com comportamento sobrescrito.
-- **Pros**: simples para um único personagem; menos arquivos.
-- **Cons**: explosão de subclasses; difícil compor comportamentos opcionais; testabilidade ruim.
-- **Rejection Reason**: o projeto já precisa de componentes opcionais (lanterna, item na mão, áudio) e o escopo é pequeno demais para pagar o custo de herança.
+- **Description**: classes like `Player` and `NPC` inheriting from `CharacterBase`, with overridden behavior.
+- **Pros**: simple for a single character; fewer files.
+- **Cons**: subclass explosion; hard to compose optional behaviors; poor testability.
+- **Rejection Reason**: the project already needs optional components (flashlight, held item, audio) and the scope is too small to pay the inheritance cost.
 
-### Alternative 2: FSM própria
+### Alternative 2: Own FSM
 
-- **Description**: implementar uma máquina de estados manual em GDScript, sem LimboAI.
-- **Pros**: controle total; sem dependência de GDExtension.
-- **Cons**: reimplementar eventos, guards, hierarquia e depuração; mais código de infraestrutura.
-- **Rejection Reason**: LimboAI 1.8.1 já está instalado e cobre HSM event-based; o custo de mantê-lo é menor que o de uma FSM própria.
+- **Description**: implement a manual state machine in GDScript, without LimboAI.
+- **Pros**: total control; no GDExtension dependency.
+- **Cons**: reimplement events, guards, hierarchy, and debugging; more infrastructure code.
+- **Rejection Reason**: LimboAI 1.8.1 is already installed and covers event-based HSM; maintaining it costs less than a custom FSM.
 
-### Alternative 3: Todos os componentes como `Node3D`
+### Alternative 3: All components as `Node3D`
 
-- **Description**: fazer `Component` estender `Node3D` para que a câmera tenha transform.
-- **Pros**: uniformidade de tipo; acesso direto a `global_transform`.
-- **Cons**: todos os componentes carregam transform desnecessário; confunde a separação entre lógica e cena.
-- **Rejection Reason**: `CameraComponent` não precisa ser o nó espacial; `CameraRig`/`Camera3D` já são. O componente apenas os controla.
+- **Description**: make `Component` extend `Node3D` so the camera has a transform.
+- **Pros**: type uniformity; direct access to `global_transform`.
+- **Cons**: all components carry an unnecessary transform; blurs the separation between logic and scene.
+- **Rejection Reason**: `CameraComponent` does not need to be the spatial node; `CameraRig`/`Camera3D` already are. The component only controls them.
 
 ## Consequences
 
 ### Positive
 
-- Um único dono do pipeline e do HSM, com ordem determinística.
-- Componentes testáveis sem cena completa.
-- `CameraComponent` e `ItemComponent` sem duplicação de identidade.
-- HSM compatível com a API real do LimboAI.
+- A single owner of the pipeline and HSM, with deterministic order.
+- Components testable without a full scene.
+- `CameraComponent` and `ItemComponent` without identity duplication.
+- HSM compatible with the real LimboAI API.
 
 ### Negative
 
-- Mais arquivos e mais indireção que uma solução monolítica.
-- O `CharacterBase` concentra a ordem do pipeline; mudanças de ordem exigem edição nele.
-- A HSM em modo `MANUAL` exige que o `CharacterBase` a atualize explicitamente.
+- More files and more indirection than a monolithic solution.
+- `CharacterBase` concentrates the pipeline order; order changes require editing it.
+- HSM in `MANUAL` mode requires `CharacterBase` to update it explicitly.
 
 ### Risks
 
-- **Risco**: esquecer de chamar `set_active(true)` e a HSM nunca iniciar.
-  - **Mitigação**: teste de integração que verifica `get_active_state()` após `_ready()`.
-- **Risco**: componente opcional ausente causar `null` em consumidor.
-  - **Mitigação**: contrato explícito de `get_component()` retornando `null` e testes por componente.
-- **Risco**: alguém sobrescrever `_update()` no `CharacterStateMachine`.
-  - **Mitigação**: revisão de código + comentário no script + teste de que o HSM atualiza o estado ativo.
+- **Risk**: forgetting to call `set_active(true)` and the HSM never starting.
+  - **Mitigation**: integration test verifying `get_active_state()` after `_ready()`.
+- **Risk**: a missing optional component causing `null` in a consumer.
+  - **Mitigation**: explicit `get_component()` contract returning `null` and per-component tests.
+- **Risk**: someone overriding `_update()` in `CharacterStateMachine`.
+  - **Mitigation**: code review + comment in the script + test that the HSM updates the active state.
 
 ## Performance Implications
 
-- **CPU**: desprezível; lookup por dicionário O(1) e pipeline com número fixo de componentes.
-- **Memory**: um `Component` por comportamento e um `CharacterContext` por personagem; custo irrelevante para um protagonista.
-- **Load Time**: sem impacto relevante; scripts e cenas pequenas.
-- **Network**: não aplicável.
+- **CPU**: negligible; O(1) dictionary lookup and pipeline with a fixed number of components.
+- **Memory**: one `Component` per behavior and one `CharacterContext` per character; negligible cost for one protagonist.
+- **Load Time**: no relevant impact; scripts and scenes are small.
+- **Network**: not applicable.
 
 ## Migration Plan
 
-Projeto greenfield. Ações:
+Greenfield project. Actions:
 
-1. Remover `EquipmentComponent` de qualquer referência e usar `ItemComponent`.
-2. Criar `scripts/components/component.gd` e `component_container.gd`.
-3. Criar `scripts/characters/character_context.gd`.
-4. Criar `scripts/state_machine/character_state_machine.gd`, `idle_state.gd` e `move_state.gd`.
-5. Criar `scripts/physics/physics_layers.gd` e registrar os nomes em `project.godot [layer_names]`.
-6. Implementar o pipeline no `CharacterBase` conforme o ADR-0002.
+1. Remove `EquipmentComponent` from any reference and use `ItemComponent`.
+2. Create `scripts/components/component.gd` and `component_container.gd`.
+3. Create `scripts/characters/character_context.gd`.
+4. Create `scripts/state_machine/character_state_machine.gd`, `idle_state.gd`, and `move_state.gd`.
+5. Create `scripts/physics/physics_layers.gd` and register the names in `project.godot [layer_names]`.
+6. Implement the pipeline in `CharacterBase` per ADR-0002.
 
 ## Validation Criteria
 
-- Teste unitário: `ComponentContainer` rejeita ID duplicado e injeta dependências.
-- Teste unitário: componente opcional ausente retorna `null` e o consumidor não quebra.
-- Teste de integração: `player.tscn` inicia com `IdleState` ativo.
-- Teste de integração: input de movimento transiciona `Idle → Move` e volta.
-- Teste de dados: todo nome em `physics_layers` existe na tabela canônica e tem bit registrado.
-- Revisão: nenhum `get_node()` usado para localizar componente; nenhum número de camada solto em cena/script.
+- Unit test: `ComponentContainer` rejects duplicate IDs and injects dependencies.
+- Unit test: a missing optional component returns `null` and the consumer does not break.
+- Integration test: `player.tscn` starts with `IdleState` active.
+- Integration test: movement input transitions `Idle → Move` and back.
+- Data test: every name in `physics_layers` exists in the canonical table and has a registered bit.
+- Review: no `get_node()` used to locate a component; no loose layer number in a scene/script.
 
 ## Related Decisions
 
 - `docs/architecture/adr-0002-pipeline-de-input-e-atualizacao.md`
 - `docs/architecture/adr-0003-fronteiras-dos-autoloads.md`
-- `README.md` — seções “Arquitetura” e “Sistema de Componentes”.
+- `README.md` — “Architecture” and “Component System” sections.

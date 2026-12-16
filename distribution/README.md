@@ -21,7 +21,7 @@ A production-minded **first-person atmospheric horror template** for **Godot 4.8
 - **Full UI flow**: main menu, HUD, pause, lore reader, game over and endings.
 - **Sector streaming** with `LevelManager`, asynchronous load and spawn points.
 - **Accessibility**: text scale 100–150%, keyboard/gamepad remapping, reduced motion, lore subtitles, non-verbal sound captions and optional gamepad haptics.
-- **Localization**: `pt_BR` (source/fallback), `en` and `es` through `translations/strings.csv`, switchable at runtime.
+- **Localization**: `en` (source/fallback), `pt_BR` and `es` through `translations/strings.csv`, switchable at runtime.
 - **Two-sector demo**: 2 items, 2 lore entries, gate, death trigger and ending.
 - **Headless test suite** and `tools/validate.sh` gate (fails on any `ERROR`/`WARNING`).
 - **Linux/X11 export pipeline** with a clean staging that strips development tools.
@@ -73,7 +73,7 @@ tests/                      # Headless runner and smoke tests
 tools/                      # Validation, export, performance and audio generators
 ```
 
-The full development guide (in Portuguese) is available as
+The full development guide is available as
 [`README-completo.md`](README-completo.md).
 
 ## Validation

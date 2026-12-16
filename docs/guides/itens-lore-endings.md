@@ -1,40 +1,40 @@
-# Itens, lore e endings
+# Items, lore, and endings
 
-Este guia cobre o conteúdo narrativo do template: como criar um item coletável,
-uma entrada de lore, um gatilho de morte e um ending — incluindo a progressão
-que dispara um ending automaticamente quando o lore necessário é desbloqueado.
+This guide covers the template's narrative content: how to create a collectible
+item, a lore entry, a death trigger, and an ending — including the progression
+that automatically triggers an ending when the required lore is unlocked.
 
-> Referências: `scripts/items/item_definition.gd`, `scripts/lore/lore_entry.gd`,
+> References: `scripts/items/item_definition.gd`, `scripts/lore/lore_entry.gd`,
 > `scripts/items/pickup_item.gd`, `scripts/autoload/item_manager.gd`,
-> `scripts/autoload/game_manager.gd`, ADR-0004 e ADR-0006.
-> Exemplos prontos: `resources/items/item_a.tres`, `resources/lore/lore_a.tres`,
-> `scenes/levels/sector_01.tscn` (itens e `DeathTrigger`),
+> `scripts/autoload/game_manager.gd`, ADR-0004 and ADR-0006.
+> Ready-made examples: `resources/items/item_a.tres`, `resources/lore/lore_a.tres`,
+> `scenes/levels/sector_01.tscn` (items and `DeathTrigger`),
 > `scenes/levels/sector_02.tscn` (`EndingTrigger`).
 
-## 1. Entenda o fluxo
+## 1. Understand the flow
 
 ```
 PickupItem.interact()
    └─ ItemManager.collect(item_id)
         ├─ EventBus.item_collected
-        └─ ItemManager.unlock_lore(...) para cada lore_entries
+        └─ ItemManager.unlock_lore(...) for each lore_entries
              └─ EventBus.lore_unlocked
                   └─ GameManager._on_lore_unlocked()
                        └─ ItemManager.get_ready_ending_ids()
-                            └─ GameManager.trigger_ending() se houver ending pronto
+                            └─ GameManager.trigger_ending() if an ending is ready
 ```
 
-- `ItemManager` guarda os dados e o progresso da sessão; não abre UI nem toca
-  áudio.
-- `LoreReader` escuta `lore_unlocked`, pausa o jogo, exibe o texto e toca a
-  narração opcional (`LoreEntry.audio`) no bus `UI`.
-- `GameManager` avalia endings consultando o `ItemManager`; o gatilho físico
-  (`EndingTrigger`) apenas declara o ID.
-- Tudo é por sessão: `reset_session()` limpa coleta/lore ao reiniciar.
+- The `ItemManager` stores the data and session progress; it does not open UI or
+  play audio.
+- The `LoreReader` listens for `lore_unlocked`, pauses the game, displays the text,
+  and plays optional narration (`LoreEntry.audio`) on the `UI` bus.
+- The `GameManager` evaluates endings by querying the `ItemManager`; the physical
+  trigger (`EndingTrigger`) only declares the ID.
+- Everything is per session: `reset_session()` clears collection/lore on restart.
 
-## 2. Crie uma entrada de lore
+## 2. Create a lore entry
 
-Crie `resources/lore/lore_c.tres`:
+Create `resources/lore/lore_c.tres`:
 
 ```gdscript
 [gd_resource type="Resource" script_class="LoreEntry" format=3]
@@ -45,39 +45,39 @@ Crie `resources/lore/lore_c.tres`:
 script = ExtResource("1_lore")
 id = &"lore_c"
 subject_id = &"subsolo"
-title = "Registro III — O Subsolo"
-body = "A porta atrás do arquivo não estava na planta. O ar desce frio e cheira a terra molhada.
+title = "Record III — The Basement"
+body = "The door behind the file cabinet was not on the floor plan. The air turns cold as it rises and smells of wet earth.
 
-Alguém escreveu o meu nome na parede. A tinta ainda está fresca."
+Someone wrote my name on the wall. The paint is still fresh."
 required_lore_ids = Array[StringName]([&"lore_b"])
 ending_id = &"ending_truth"
 ```
 
-Campos:
+Fields:
 
-| Campo | Uso |
+| Field | Use |
 |---|---|
-| `id` | ID estável em `snake_case`; obrigatório. |
-| `subject_id` | Agrupa entradas do mesmo personagem/evento. |
-| `title` / `body` | Texto exibido pelo `LoreReader`; `body` aceita múltiplas linhas. |
-| `required_lore_ids` | Outros lore que precisam estar desbloqueados para esta entrada ficar **completa**. |
-| `ending_id` | Ending liberado quando a entrada está desbloqueada e completa. Vazio = nenhum. |
-| `audio` | Narração opcional tocada no bus `UI`; com legendas desligadas, a transcrição desta entrada é ocultada. |
+| `id` | Stable `snake_case` ID; required. |
+| `subject_id` | Groups entries for the same character/event. |
+| `title` / `body` | Text displayed by the `LoreReader`; `body` accepts multiple lines. |
+| `required_lore_ids` | Other lore that must be unlocked for this entry to be **complete**. |
+| `ending_id` | Ending unlocked when the entry is unlocked and complete. Empty = none. |
+| `audio` | Optional narration played on the `UI` bus; with subtitles off, this entry's transcription is hidden. |
 
-Regras práticas:
+Practical rules:
 
-- `required_lore_ids` cria uma cadeia de leitura; o lore em si é desbloqueado
-  junto com o item, mas só conta como completo quando os pré-requisitos também
-  estão desbloqueados.
-- Use **um** `ending_id` por cadeia. `GameManager` dispara o primeiro ending
-  pronto na ordem em que os lore foram desbloqueados; vários endings concorrentes
-  no mesmo momento tornam a escolha imprevisível.
-- Não referencie um lore que não será registrado por nenhum item: ele nunca
-  ficará completo e o ending nunca dispara.
+- `required_lore_ids` creates a reading chain; the lore itself is unlocked along
+  with the item, but only counts as complete when the prerequisites are also
+  unlocked.
+- Use **one** `ending_id` per chain. The `GameManager` triggers the first ready
+  ending in the order the lore was unlocked; multiple competing endings at the
+  same moment make the choice unpredictable.
+- Do not reference lore that will not be registered by any item: it will never
+  become complete and the ending will never trigger.
 
-## 3. Crie o item
+## 3. Create the item
 
-Crie `resources/items/item_c.tres`:
+Create `resources/items/item_c.tres`:
 
 ```gdscript
 [gd_resource type="Resource" script_class="ItemDefinition" format=3]
@@ -89,39 +89,39 @@ Crie `resources/items/item_c.tres`:
 [resource]
 script = ExtResource("3_item")
 id = &"item_c"
-display_name = "Chave do Subsolo"
-description = "Uma chave pequena, sem etiqueta, presa a um cordão de nylon."
+display_name = "Basement Key"
+description = "A small key, unlabeled, attached to a nylon cord."
 lore_entries = Array[ExtResource("1_lore")]([ExtResource("2_lore_c")])
 ```
 
-O `ItemDefinition` é descritivo: id, nome, descrição, ícone, cena visual e lore
-associado. Efeitos de gameplay ficam de fora do recurso (o campo reservado
-`effects` foi removido no S1-14); um jogo derivado cria o próprio sistema quando
-tiver uma regra concreta.
+The `ItemDefinition` is descriptive: id, name, description, icon, visual scene, and
+associated lore. Gameplay effects are kept out of the resource (the reserved
+`effects` field was removed in S1-14); a derived game creates its own system when
+it has a concrete rule.
 
-## 4. Coloque o item no mundo
+## 4. Place the item in the world
 
-1. Instancie `scenes/items/pickup_item.tscn` dentro da cena do setor.
-2. Posicione acima do piso (o item é uma `Area3D`).
-3. No inspetor, defina `definition` com o `.tres` criado.
-4. `item_id` pode ficar vazio: o `PickupItem` deriva de `definition.id`.
-5. Ajuste `interaction_prompt` (ex.: `"Pegar chave"`).
-6. `equip_on_pickup` só é necessário se o item tiver `world_scene` e você quiser
-   que o `ItemComponent` o equipe visualmente.
+1. Instance `scenes/items/pickup_item.tscn` inside the sector scene.
+2. Position it above the floor (the item is an `Area3D`).
+3. In the inspector, set `definition` to the `.tres` you created.
+4. `item_id` can stay empty: the `PickupItem` derives it from `definition.id`.
+5. Adjust `interaction_prompt` (e.g., `"Pick up key"`).
+6. `equip_on_pickup` is only needed if the item has a `world_scene` and you want
+   the `ItemComponent` to equip it visually.
 
 ```gdscript
 [node name="ItemC" parent="." instance=ExtResource("3_pickup")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 1, 2)
 definition = ExtResource("4_item_c")
-interaction_prompt = "Pegar chave"
+interaction_prompt = "Pick up key"
 ```
 
-Não é preciso registrar o item em código: o `PickupItem._ready()` chama
+There is no need to register the item in code: `PickupItem._ready()` calls
 `ItemManager.register_item(definition)`.
 
-## 5. Morte narrativa
+## 5. Narrative death
 
-O template não tem HP nem dano. Use `DeathTrigger` em um volume para levar ao
+The template has no HP or damage. Use `DeathTrigger` in a volume to lead to
 game over:
 
 ```gdscript
@@ -134,15 +134,14 @@ cause = &"void"
 shape = SubResource("BoxShape3D_void_trigger")
 ```
 
-- `cause` é a causa narrativa enviada em `EventBus.player_died`.
-- A `PlayerTriggerArea` configura camadas/máscara automaticamente; a cena só
-  precisa da `CollisionShape3D`.
-- A guarda de estado do `GameManager` torna o gatilho idempotente.
+- `cause` is the narrative cause sent in `EventBus.player_died`.
+- The `PlayerTriggerArea` configures layers/mask automatically; the scene only
+  needs the `CollisionShape3D`.
+- The `GameManager` state guard makes the trigger idempotent.
 
-## 6. Ending por gatilho físico
+## 6. Ending by physical trigger
 
-Para um ending incondicional (ex.: atravessar a saída), adicione um
-`EndingTrigger`:
+For an unconditional ending (e.g., crossing the exit), add an `EndingTrigger`:
 
 ```gdscript
 [node name="EndingTrigger" type="Area3D" parent="."]
@@ -154,44 +153,42 @@ ending_id = &"ending_escape"
 shape = SubResource("BoxShape3D_ending")
 ```
 
-`ending_id` vazio gera `ERROR` (e o gate falha). O gatilho só dispara em
-`RUNNING`; em pausa/ending/game over a chamada é ignorada.
+An empty `ending_id` logs an `ERROR` (and fails the gate). The trigger only fires
+in `RUNNING`; while paused/ending/game over the call is ignored.
 
-## 7. Ending por progressão de lore
+## 7. Ending by lore progression
 
-Este é o caminho “narrativo”: quando o último lore de uma cadeia é desbloqueado
-e todos os `required_lore_ids` já estão desbloqueados, o `GameManager` dispara o
-`ending_id` daquela entrada.
+This is the "narrative" path: when the last lore in a chain is unlocked and all
+`required_lore_ids` are already unlocked, the `GameManager` triggers that entry's
+`ending_id`.
 
-Exemplo com dois itens:
+Example with two items:
 
 ```text
-item_a → lore_a (sem ending)
+item_a → lore_a (no ending)
 item_b → lore_b (required_lore_ids = [lore_a], ending_id = ending_truth)
 ```
 
-1. Coletar `item_a` desbloqueia `lore_a`; `lore_a` não tem pré-requisitos, mas
-   também não declara ending — nada acontece.
-2. Coletar `item_b` desbloqueia `lore_b`. Como `lore_a` já está desbloqueado,
-   `lore_b` fica completa e `ending_truth` é liberado.
-3. Se o jogo estiver em `RUNNING`, o ending dispara imediatamente. Se o
-   `LoreReader` tiver pausado para mostrar `lore_b`, o ending fica pendente e
-   dispara em `resume_game()`, depois que o leitor fecha. Uma reação ambiental
-   pode pedir uma espera antes do desfecho com
-   `GameManager.hold_next_ending()` (ver seção 8).
+1. Collecting `item_a` unlocks `lore_a`; `lore_a` has no prerequisites, but also
+   declares no ending — nothing happens.
+2. Collecting `item_b` unlocks `lore_b`. Since `lore_a` is already unlocked,
+   `lore_b` becomes complete and `ending_truth` is released.
+3. If the game is in `RUNNING`, the ending fires immediately. If the `LoreReader`
+   has paused to show `lore_b`, the ending stays pending and fires in
+   `resume_game()`, after the reader closes. An environmental reaction can request
+   a wait before the outcome with `GameManager.hold_next_ending()` (see section 8).
 
-Para exigir uma ordem de leitura, basta encadear `required_lore_ids`. Para
-liberar o mesmo ending por caminhos alternativos, use o mesmo `ending_id` em
-mais de uma entrada — mas mantenha apenas uma cadeia ativa por vez para evitar
-disputa de ordem.
+To require a reading order, simply chain `required_lore_ids`. To unlock the same
+ending through alternate paths, use the same `ending_id` in more than one entry —
+but keep only one active chain at a time to avoid order contention.
 
-## 8. Momento assinatura (opcional)
+## 8. Signature moment (optional)
 
-`scripts/environment/signature_moment.gd` é o exemplo de reação ambiental da
-demo: ao cumprir `required_item_count` (2 itens), ele abre visualmente o painel
-da passagem, apaga a luz do corredor, pede a troca de ambiência e toca um som
-distante. A cena `sector_01.tscn` configura o nó; o `SectorGate` **não** é
-travado.
+`scripts/environment/signature_moment.gd` is the demo's environmental reaction
+example: once `required_item_count` (2 items) is met, it visually opens the passage
+panel, turns off the corridor light, requests the ambience change, and plays a
+distant sound. The `sector_01.tscn` scene configures the node; the `SectorGate`
+is **not** locked.
 
 ```gdscript
 [node name="SignatureMoment" type="Node" parent="."]
@@ -205,67 +202,68 @@ second_beat_player_path = NodePath("SignatureSecondBeat")
 second_pulse_player_path = NodePath("SignatureSecondPulse")
 ```
 
-- `door_open_seconds` e `light_failure_seconds` controlam a animação.
-- `ending_hold_seconds` (3,2 s na demo) mantém o jogo em `RUNNING` antes do
-  ending automático, para que a reação seja percebida. A espera é consumida uma
-  vez e não afeta endings explícitos por `EndingTrigger`; reiniciar/morrer
-  durante a janela invalida a espera em voo.
-- `pressure_player_path` e `second_pulse_player_path` são camadas **não
-  posicionais** (bus `SFX`): funcionam com o jogador de costas. O primeiro toca
-  no fechamento do lore; o segundo confirma a segunda batida.
-- `light_failure_player_path` toca a falha elétrica junto do tween da luz. É um
-  `AudioStreamPlayer` no bus `SFX`, não posicional: o estalo representa a rede do
-  corredor, não um ponto no espaço.
-- `sound_captions_enabled` e `haptics_enabled` (opções) controlam a legenda do
-  som no HUD e os pulsos de gamepad emitidos nas duas batidas.
-- `second_beat_delay_seconds` (1,8 s) agenda a segunda batida posicional na
-  passagem, entre o fim da reação visual e o ending.
-- `music_duck_db` / `music_duck_seconds` abrem espaço na música durante a
-  janela; `0` desliga o duck.
-- `ambience_id` vazio corta a ambiência em 0,2 s; um ID existente troca a camada
-  pelo `SoundManager` no crossfade normal.
-- Fechar o leitor de lore não toca `ui_resume`; a retomada do menu mantém o som.
-- Em headless o playback não toca; o resto da reação continua determinístico.
-- Se o setor recarregar com a condição já cumprida, o estado final é reaplicado
-  sem repetir animação ou áudio.
+- `door_open_seconds` and `light_failure_seconds` control the animation.
+- `ending_hold_seconds` (3.2 s in the demo) keeps the game in `RUNNING` before the
+  automatic ending so the reaction can be perceived. The wait is consumed once and
+  does not affect explicit endings via `EndingTrigger`; restarting/dying during the
+  window invalidates the in-flight wait.
+- `pressure_player_path` and `second_pulse_player_path` are **non-positional**
+  layers (`SFX` bus): they work with the player facing away. The first plays when
+  the lore closes; the second confirms the second beat.
+- `light_failure_player_path` plays the electrical failure alongside the light
+  tween. It is an `AudioStreamPlayer` on the `SFX` bus, not positional: the crackle
+  represents the corridor's wiring, not a point in space.
+- `sound_captions_enabled` and `haptics_enabled` (options) control the sound
+  caption in the HUD and the gamepad pulses emitted on the two beats.
+- `second_beat_delay_seconds` (1.8 s) schedules the second positional beat at the
+  passage, between the end of the visual reaction and the ending.
+- `music_duck_db` / `music_duck_seconds` open up space in the music during the
+  window; `0` disables ducking.
+- An empty `ambience_id` cuts the ambience in 0.2 s; an existing ID swaps the layer
+  through the `SoundManager` with the normal crossfade.
+- Closing the lore reader does not play `ui_resume`; resuming from the menu keeps
+  the sound.
+- In headless mode playback does not run; the rest of the reaction remains
+  deterministic.
+- If the sector reloads with the condition already met, the final state is
+  reapplied without repeating animation or audio.
 
-Os WAVs das camadas do momento são placeholders CC0 gerados por
+The moment layer WAVs are CC0 placeholders generated by
 `tools/generate_signature_audio.py` (`sfx_signature_pressure_01.wav`,
 `sfx_signature_distant_door_01.wav`, `sfx_signature_light_failure_01.wav`,
-`sfx_signature_second_beat_01.wav`, `sfx_signature_second_pulse_01.wav`). A
-coleta também usa um som de evidência (`sfx_item_evidence_01.wav`) no mesmo ID
-`item_pickup`. A direção de produção está em
-`docs/guides/direcao-audio-graybox.md`.
+`sfx_signature_second_beat_01.wav`, `sfx_signature_second_pulse_01.wav`). Collection
+also uses an evidence sound (`sfx_item_evidence_01.wav`) under the same `item_pickup`
+ID. Production direction is in `docs/guides/direcao-audio-graybox.md`.
 
-O nó é conteúdo de demonstração, não contrato do template: quem deriva pode
-removê-lo, trocar os exports ou criar outra reação usando os mesmos sinais
-(`item_collected`, `game_state_changed` e `ambience_requested`).
+The node is demo content, not a template contract: anyone deriving a project can
+remove it, swap the exports, or create another reaction using the same signals
+(`item_collected`, `game_state_changed`, and `ambience_requested`).
 
-## 9. Testes
+## 9. Tests
 
 ```bash
 tools/validate.sh
 ```
 
-`tests/content_smoke.gd` já valida o corpus da demo (itens registrados, lore,
-cadeia e ending). Se você adicionar conteúdo novo, estenda esse teste com
-`ItemManager.register_item()`/`unlock_lore()` diretos, sem instanciar cenas.
+`tests/content_smoke.gd` already validates the demo corpus (registered items,
+lore, chain, and ending). If you add new content, extend that test with direct
+`ItemManager.register_item()`/`unlock_lore()` calls, without instantiating scenes.
 
-Checklist manual:
+Manual checklist:
 
-1. O item aparece, o prompt mostra o verbo correto e a coleta remove a cena.
-2. O `LoreReader` abre com título e corpo corretos e retoma o jogo ao fechar.
-3. Coletar fora de ordem não completa a cadeia.
-4. O ending dispara uma única vez e a `EndingScreen` mostra o ID.
-5. Reiniciar zera itens e lore (novo `Novo Jogo`/`Reiniciar`).
+1. The item appears, the prompt shows the correct verb, and collection removes the scene.
+2. The `LoreReader` opens with the correct title and body and resumes the game on close.
+3. Collecting out of order does not complete the chain.
+4. The ending fires only once and the `EndingScreen` shows the ID.
+5. Restarting resets items and lore (new `New Game`/`Restart`).
 
-## Erros comuns
+## Common errors
 
-| Sintoma | Causa provável |
+| Symptom | Probable cause |
 |---|---|
-| `ItemDefinition inválida` | `id` vazio no `.tres`. |
-| Item não pode ser coletado | `definition` nulo e `item_id` não registrado. |
-| Lore não abre | `id` vazio ou entrada não vinculada a nenhum item. |
-| Ending não dispara | `required_lore_ids` aponta para lore não registrado/desbloqueado. |
-| Ending errado dispara | Duas entradas prontas ao mesmo tempo; o primeiro desbloqueio vence. |
-| `EndingTrigger sem ending_id` | Campo `ending_id` vazio na cena. |
+| `Invalid ItemDefinition` | Empty `id` in the `.tres`. |
+| Item cannot be collected | Null `definition` and unregistered `item_id`. |
+| Lore does not open | Empty `id` or entry not linked to any item. |
+| Ending does not fire | `required_lore_ids` points to unregistered/unlocked lore. |
+| Wrong ending fires | Two entries ready at once; the first unlock wins. |
+| `EndingTrigger without ending_id` | Empty `ending_id` field in the scene. |

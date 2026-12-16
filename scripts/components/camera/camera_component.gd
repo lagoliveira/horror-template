@@ -1,73 +1,73 @@
 class_name CameraComponent
 extends Component
-## Única lógica que altera CameraRig/Camera3D (ADR-0001 e ADR-0002).
+## Only logic that alters CameraRig/Camera3D (ADR-0001 and ADR-0002).
 ##
-## Consome e zera context.input_state.look_delta em update_look(), aplicado no
-## _process do CharacterBase. Publica context.camera_yaw para o movimento. Os
-## nós CameraRig/Camera3D são de cena, referenciados por export; não há get_node
-## em runtime para localizar outros componentes.
+## Consumes and clears context.input_state.look_delta in update_look(), applied
+## in CharacterBase._process. Publishes context.camera_yaw for movement. The
+## CameraRig/Camera3D nodes are scene nodes, referenced by export; there is no
+## get_node at runtime to locate other components.
 ##
-## Polimento visual (contido): sway/head-bob sutil baseado no movimento real do
-## personagem e shake curto em morte. Ambos são opcionais por export para
-## acessibilidade/conforto e não alteram gameplay.
+## Visual polish (contained): subtle sway/head-bob based on the character's real
+## movement and short shake on death. Both are optional via export for
+## accessibility/comfort and do not alter gameplay.
 
-@export_group("Referências")
-## Caminho para o Node3D que aplica yaw (rotação horizontal).
+@export_group("References")
+## Path to the Node3D that applies yaw (horizontal rotation).
 @export var camera_rig_path: NodePath
-## Caminho para a Camera3D que aplica pitch e FOV.
+## Path to the Camera3D that applies pitch and FOV.
 @export var camera_path: NodePath
 
-@export_group("Sensibilidade")
-## Sensibilidade do mouse (radianos por pixel de look_delta).
+@export_group("Sensitivity")
+## Mouse sensitivity (radians per pixel of look_delta).
 @export_range(0.0001, 0.02, 0.0001, "or_greater") var mouse_sensitivity: float = 0.0025
 
-@export_group("Limites")
-## Limite inferior de pitch em graus.
+@export_group("Limits")
+## Lower pitch limit in degrees.
 @export_range(-89.0, 0.0, 1.0) var minimum_pitch_degrees: float = -85.0
-## Limite superior de pitch em graus.
+## Upper pitch limit in degrees.
 @export_range(0.0, 89.0, 1.0) var maximum_pitch_degrees: float = 85.0
 
 @export_group("Zoom")
-## FOV padrão aplicado em on_initialized().
+## Default FOV applied in on_initialized().
 @export_range(1.0, 179.0, 1.0) var default_fov: float = 75.0
-## FOV alvo enquanto o zoom está segurado.
+## Target FOV while zoom is held.
 @export_range(1.0, 179.0, 1.0) var zoom_fov: float = 45.0
-## Velocidade de interpolação do FOV em direção ao alvo.
+## FOV interpolation speed toward the target.
 @export_range(0.1, 30.0, 0.1) var zoom_speed: float = 8.0
 
-@export_group("Feedback de Câmera")
-## Habilita sway/head-bob sutil ao caminhar (desligue para conforto).
+@export_group("Camera Feedback")
+## Enables subtle sway/head-bob while walking (turn off for comfort).
 @export var bob_enabled: bool = true
-## Amplitude vertical do bob (metros).
+## Vertical bob amplitude (meters).
 @export_range(0.0, 0.08, 0.001) var bob_amplitude: float = 0.010
-## Amplitude lateral do sway (metros).
+## Lateral sway amplitude (meters).
 @export_range(0.0, 0.08, 0.001) var bob_sway: float = 0.006
-## Frequência base do bob (ciclos por segundo).
+## Base bob frequency (cycles per second).
 @export_range(0.1, 6.0, 0.1) var bob_frequency: float = 1.7
-## Multiplicador de frequência ao correr.
+## Frequency multiplier when running.
 @export_range(1.0, 3.0, 0.05) var bob_run_multiplier: float = 1.45
-## Velocidade de retorno ao repouso.
+## Return-to-rest speed.
 @export_range(1.0, 20.0, 0.5) var bob_return_speed: float = 8.0
-## Habilita shake curto em eventos de morte.
+## Enables short shake on death events.
 @export var shake_enabled: bool = true
-## Intensidade do shake (metros).
+## Shake intensity (meters).
 @export_range(0.0, 0.2, 0.005) var shake_intensity: float = 0.030
-## Duração do shake em segundos.
+## Shake duration in seconds.
 @export_range(0.05, 1.0, 0.05) var shake_duration: float = 0.22
 
 var camera_rig: Node3D
 var camera: Camera3D
 
-## Yaw acumulado em radianos; espelhado em context.camera_yaw.
+## Accumulated yaw in radians; mirrored in context.camera_yaw.
 var yaw: float = 0.0
-## Pitch acumulado em radianos, limitado pelos exports de limite.
+## Accumulated pitch in radians, limited by the limit exports.
 var pitch: float = 0.0
 
-# Estado do feedback visual (não afeta gameplay).
+# Visual feedback state (does not affect gameplay).
 var _base_camera_position: Vector3 = Vector3.ZERO
 var _bob_time: float = 0.0
 var _shake_time_left: float = 0.0
-## Preferências persistentes resolvidas uma vez na inicialização.
+## Persistent preferences resolved once at initialization.
 var _settings: Node
 
 
@@ -75,20 +75,20 @@ func component_id() -> StringName:
 	return &"Camera"
 
 
-## Resolve CameraRig/Camera3D e aplica o estado inicial (yaw/pitch, FOV e
-## make_current). Sem referências válidas, registra erro e o componente fica
-## inerte; a câmera não altera o resto do personagem.
+## Resolves CameraRig/Camera3D and applies the initial state (yaw/pitch, FOV, and
+## make_current). Without valid references, logs an error and the component
+## stays inert; the camera does not alter the rest of the character.
 func on_initialized() -> void:
 	camera_rig = get_node_or_null(camera_rig_path) as Node3D
 	camera = get_node_or_null(camera_path) as Camera3D
 	_settings = get_node_or_null("/root/SettingsManager")
 
 	if camera_rig == null:
-		push_error("CameraComponent precisa de um CameraRig válido.")
+		push_error("CameraComponent needs a valid CameraRig.")
 		return
 
 	if camera == null:
-		push_error("CameraComponent precisa de uma Camera3D válida.")
+		push_error("CameraComponent needs a valid Camera3D.")
 		return
 
 	yaw = camera_rig.rotation.y
@@ -100,7 +100,7 @@ func on_initialized() -> void:
 	_apply_rotation()
 	context.camera_yaw = yaw
 
-	# Shake reativo a morte (conforto: sem shake no ending).
+	# Shake reactive to death (comfort: no shake on the ending).
 	if not EventBus.player_died.is_connected(_on_player_died):
 		EventBus.player_died.connect(_on_player_died)
 
@@ -110,9 +110,9 @@ func _exit_tree() -> void:
 		EventBus.player_died.disconnect(_on_player_died)
 
 
-## Consome look_delta (mouse + analógico) e aplica yaw/pitch com suavização de
-## FOV. Zera look_delta após consumir e publica camera_yaw para o movimento.
-## Sem referências válidas ou antes da inicialização, é no-op.
+## Consumes look_delta (mouse + analog) and applies yaw/pitch with FOV smoothing.
+## Clears look_delta after consuming and publishes camera_yaw for movement.
+## Without valid references or before initialization, it is a no-op.
 func update_look(delta: float) -> void:
 	if not is_initialized or camera_rig == null or camera == null:
 		return
@@ -137,7 +137,7 @@ func update_look(delta: float) -> void:
 		)
 		state.look_delta = Vector2.ZERO
 
-	# O zoom acompanha o FOV base para manter a mesma proporção de aproximação.
+	# Zoom follows the base FOV to keep the same zoom-in ratio.
 	var zoom_ratio := zoom_fov / maxf(default_fov, 0.001)
 	var target_fov := base_fov * zoom_ratio if state.zoom_held else base_fov
 	camera.fov = lerpf(camera.fov, target_fov, clampf(zoom_speed * delta, 0.0, 1.0))
@@ -147,8 +147,8 @@ func update_look(delta: float) -> void:
 	context.camera_yaw = yaw
 
 
-## FOV base efetivo: preferência do jogador quando o SettingsManager existe;
-## caso contrário, o export default_fov (útil em cenas isoladas de teste).
+## Effective base FOV: player preference when SettingsManager exists; otherwise
+## the default_fov export (useful in isolated test scenes).
 func _base_fov() -> float:
 	if _settings == null:
 		return default_fov
@@ -156,18 +156,18 @@ func _base_fov() -> float:
 	return float(_settings.get("field_of_view"))
 
 
-## Retorna o yaw atual em radianos.
+## Returns the current yaw in radians.
 func get_yaw() -> float:
 	return yaw
 
 
-## Retorna o pitch atual em radianos.
+## Returns the current pitch in radians.
 func get_pitch() -> float:
 	return pitch
 
 
-## Aplica yaw no rig e pitch na câmera, mantendo os dois nós separados para que
-## a rotação horizontal não incline o horizonte.
+## Applies yaw on the rig and pitch on the camera, keeping the two nodes separate
+## so horizontal rotation does not tilt the horizon.
 func _apply_rotation() -> void:
 	if camera_rig != null:
 		camera_rig.rotation.y = yaw
@@ -176,8 +176,8 @@ func _apply_rotation() -> void:
 		camera.rotation.x = pitch
 
 
-## Aplica bob/sway e shake como offset local da câmera. Não altera rotação de
-## pitch/yaw (controladas por _apply_rotation) nem estado de gameplay.
+## Applies bob/sway and shake as a local camera offset. Does not alter pitch/yaw
+## rotation (controlled by _apply_rotation) or gameplay state.
 func _apply_camera_feedback(delta: float) -> void:
 	if camera == null:
 		return
@@ -186,13 +186,13 @@ func _apply_camera_feedback(delta: float) -> void:
 	var roll := 0.0
 
 	if _reduce_motion():
-		# Conforto: sem bob, sway ou shake; câmera volta ao repouso.
+		# Comfort: no bob, sway, or shake; camera returns to rest.
 		_bob_time = 0.0
 		_shake_time_left = 0.0
 	else:
 		if bob_enabled:
 			offset = _compute_bob_offset(delta)
-			# Roll sutil acoplado ao sway lateral (muito pequeno para evitar náusea).
+			# Subtle roll coupled to lateral sway (very small to avoid nausea).
 			roll = offset.x * 0.12
 
 		if shake_enabled and _shake_time_left > 0.0:
@@ -203,12 +203,12 @@ func _apply_camera_feedback(delta: float) -> void:
 			offset.y += randf_range(-amp * 0.6, amp * 0.6)
 
 	camera.position = _base_camera_position + offset
-	# Preserva pitch (X) definido por _apply_rotation; aplica apenas roll (Z).
+	# Preserves pitch (X) set by _apply_rotation; applies only roll (Z).
 	camera.rotation = Vector3(camera.rotation.x, 0.0, roll)
 
 
-## Preferência de acessibilidade resolvida no SettingsManager; sem manager, o
-## comportamento padrão permanece.
+## Accessibility preference resolved in SettingsManager; without the manager,
+## the default behavior remains.
 func _reduce_motion() -> bool:
 	if _settings == null:
 		return false
@@ -216,10 +216,10 @@ func _reduce_motion() -> bool:
 	return bool(_settings.get("reduce_motion"))
 
 
-## Calcula offset de bob a partir da velocidade horizontal real do corpo.
-## Usa velocidade (não input) para não balançar parado contra parede.
+## Computes the bob offset from the body's actual horizontal speed.
+## Uses velocity (not input) so it does not sway while standing against a wall.
 func _compute_bob_offset(delta: float) -> Vector3:
-	# Sem bob quando gameplay desabilitado (pausa/menu/game over).
+	# No bob when gameplay is disabled (pause/menu/game over).
 	if character != null and character.has_method(&"is_gameplay_enabled"):
 		if not character.is_gameplay_enabled():
 			_bob_time = lerpf(_bob_time, 0.0, clampf(bob_return_speed * delta, 0.0, 1.0))
@@ -229,7 +229,7 @@ func _compute_bob_offset(delta: float) -> Vector3:
 	var horizontal_speed := _get_horizontal_speed()
 	if horizontal_speed > 0.15:
 		var freq := bob_frequency
-		# Heurística: acima da velocidade de caminhada, trata como corrida.
+		# Heuristic: above walking speed, treat as running.
 		if horizontal_speed > 3.6:
 			freq *= bob_run_multiplier
 		_bob_time += delta * freq * TAU
@@ -239,7 +239,7 @@ func _compute_bob_offset(delta: float) -> Vector3:
 			0.0
 		)
 
-	# Retorno suave ao repouso para evitar salto de câmera.
+	# Smooth return to rest to avoid camera jumps.
 	_bob_time = lerpf(_bob_time, 0.0, clampf(bob_return_speed * delta, 0.0, 1.0))
 	var current := camera.position - _base_camera_position
 	return current.lerp(Vector3.ZERO, clampf(bob_return_speed * delta, 0.0, 1.0))

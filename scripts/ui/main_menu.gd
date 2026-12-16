@@ -1,9 +1,9 @@
 extends Control
-## Menu principal do template.
+## Template main menu.
 ##
-## Cena inicial do projeto. Apenas publica intenções (novo jogo, opções, sair) e
-## delega ao GameManager; não altera estado de jogo diretamente. O painel de
-## opções é uma cena reutilizável (`options_menu.tscn`) também usada na pausa.
+## Initial scene of the project. Only publishes intents (new game, options, quit) and
+## delegates to GameManager; does not change game state directly. The options
+## panel is a reusable scene (`options_menu.tscn`) also used in pause.
 
 
 @onready var new_game_button: Button = get_node_or_null("%NewGameButton") as Button
@@ -12,8 +12,8 @@ extends Control
 @onready var options_menu: Control = get_node_or_null("OptionsMenu") as Control
 
 
-## Entra no estado MENU, libera o mouse e liga os botões. O foco inicial fica em
-## Novo Jogo para navegação por teclado e gamepad.
+## Enters the MENU state, releases the mouse, and wires the buttons. Initial focus stays on
+## New Game for keyboard and gamepad navigation.
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	GameManager.enter_menu_state()
@@ -33,38 +33,38 @@ func _ready() -> void:
 		_start_release_smoke.call_deferred()
 
 
-## Retorna true quando o binário foi iniciado com `-- --release-smoke`.
+## Returns true when the binary was started with `-- --release-smoke`.
 func _is_release_smoke() -> bool:
 	return OS.get_cmdline_user_args().has("--release-smoke")
 
 
-## Inicia um novo jogo automaticamente para a validação do binário exportado.
+## Starts a new game automatically for validation of the exported binary.
 func _start_release_smoke() -> void:
 	await get_tree().process_frame
 	await get_tree().process_frame
 	_on_new_game_pressed()
 
 
-## Inicia uma nova sessão; o GameManager carrega game.tscn e reseta o progresso.
+## Starts a new session; GameManager loads game.tscn and resets progress.
 func _on_new_game_pressed() -> void:
 	EventBus.ui_sound_requested.emit(&"ui_confirm")
 	GameManager.start_new_game()
 
 
-## Abre o painel de opções sobre o menu.
+## Opens the options panel over the menu.
 func _on_options_pressed() -> void:
 	EventBus.ui_sound_requested.emit(&"ui_confirm")
 	options_menu.call("open")
 
 
-## Devolve o foco ao menu quando o painel de opções fecha.
+## Returns focus to the menu when the options panel closes.
 func _on_options_closed() -> void:
 	EventBus.ui_sound_requested.emit(&"ui_cancel")
 	new_game_button.grab_focus()
 
 
-## Encerra a aplicação pelo caminho gracioso do SoundManager: o áudio é parado e
-## o quit espera dois frames para o mixer descartar os playbacks.
+## Quits the application through SoundManager's graceful path: audio is stopped and
+## quit waits two frames for the mixer to discard playbacks.
 func _on_quit_pressed() -> void:
 	EventBus.ui_sound_requested.emit(&"ui_cancel")
 	SoundManager.request_quit()

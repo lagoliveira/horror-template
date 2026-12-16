@@ -1,30 +1,30 @@
 class_name LoreEntry
 extends Resource
-## Texto de lore localizável, exibido pelo LoreReader (ADR-0006).
+## Localizable lore text displayed by LoreReader (ADR-0006).
 ##
-## Dado puro: não é renderizado nem carregado por conta própria. O ItemManager
-## registra/consulta; o LoreReader recebe a instância já resolvida. Os campos de
-## progressão (subject_id, required_lore_ids e ending_id) são descritivos: quem
-## avalia conclusão e ending é o ItemManager/GameManager, não o recurso.
+## Pure data: it is not rendered or loaded on its own. ItemManager
+## registers/queries it; LoreReader receives the already resolved instance. The progression fields
+## (subject_id, required_lore_ids, and ending_id) are descriptive: ItemManager/GameManager
+## evaluates completion and ending, not the resource.
 
 
-## ID estável do lore em snake_case; obrigatório para is_valid().
+## Stable lore ID in snake_case; required for is_valid().
 @export var id: StringName = &""
-## ID do sujeito do lore (personagem, vítima ou evento) para agrupar entradas.
+## Lore subject ID (character, victim, or event) for grouping entries.
 @export var subject_id: StringName = &""
-## Título exibido no leitor.
+## Title displayed in the reader.
 @export var title: String = ""
-## Corpo do texto de lore; suporta múltiplas linhas.
+## Lore text body; supports multiple lines.
 @export_multiline var body: String = ""
-## IDs de lore que precisam estar desbloqueados para completar esta entrada.
+## Lore IDs that must be unlocked to complete this entry.
 @export var required_lore_ids: Array[StringName] = []
-## Ending liberado quando esta entrada está desbloqueada e completa; vazio
-## significa "nenhum ending".
+## Ending unlocked when this entry is unlocked and complete; empty
+## means "no ending".
 @export var ending_id: StringName = &""
-## Áudio opcional de narração do lore.
+## Optional lore narration audio.
 @export var audio: AudioStream
 
 
-## Retorna true quando o lore tem o mínimo necessário: um id não vazio.
+## Returns true when the lore has the required minimum: a non-empty id.
 func is_valid() -> bool:
 	return not id.is_empty()

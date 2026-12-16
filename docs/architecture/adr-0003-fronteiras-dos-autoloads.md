@@ -1,7 +1,7 @@
-# ADR-0003: Fronteiras dos autoloads
+# ADR-0003: Autoload boundaries
 
 ## Status
-Aceito
+Accepted
 
 ## Date
 2026-11-26
@@ -10,46 +10,46 @@ Aceito
 
 ### Problem Statement
 
-O README afirmava que quatro autoloads estavam registrados em `project.godot`, mas o arquivo real só registra `_mcp_game_helper` (ferramenta de desenvolvimento). Além disso, as responsabilidades se sobrepunham: `GameManager` já tem estado global, mas `SoundManager` também fala em “contexto” de música; `ItemManager` acumulava itens e corpus de lore; `EventBus` não tinha catálogo de sinais.
+The README stated that four autoloads were registered in `project.godot`, but the actual file only registers `_mcp_game_helper` (a development tool). In addition, responsibilities overlapped: `GameManager` already had global state, but `SoundManager` also spoke of music “context”; `ItemManager` accumulated items and the lore corpus; `EventBus` had no signal catalog.
 
 ### Constraints
 
 - Godot 4.7-stable.
-- Nenhum código implementado ainda.
-- Escopo pequeno: 4 autoloads são suficientes; evitar proliferar singletons.
-- `_mcp_game_helper` é ferramenta de dev e não deve fazer parte do jogo.
-- Autoloads são difíceis de testar; as responsabilidades devem ser mínimas.
+- No code implemented yet.
+- Small scope: 4 autoloads are enough; avoid proliferating singletons.
+- `_mcp_game_helper` is a dev tool and must not be part of the game.
+- Autoloads are hard to test; responsibilities should be minimal.
 
 ### Requirements
 
-- Um único dono para estado global, sinais, itens e áudio.
-- Ordem de carregamento determinística.
-- Nenhuma dependência circular em `_init()`.
-- `EventBus` sem estado e sem lógica.
-- `GameManager` sem lógica de áudio, lore ou UI.
-- `ItemManager` sem lógica de UI.
-- `SoundManager` sem lógica de estado de jogo.
+- A single owner for global state, signals, items, and audio.
+- Deterministic load order.
+- No circular dependency in `_init()`.
+- `EventBus` stateless and logic-free.
+- `GameManager` without audio, lore, or UI logic.
+- `ItemManager` without UI logic.
+- `SoundManager` without game state logic.
 
 ## Decision
 
-### 1. Lista e ordem
+### 1. List and order
 
-| Ordem | Autoload | Responsabilidade |
+| Order | Autoload | Responsibility |
 |---|---|---|
-| 1 | `EventBus` | Sinais globais; sem estado, sem lógica |
-| 2 | `ItemManager` | Registro de itens, coleta, efeitos e lookup de lore |
-| 3 | `GameManager` | Estado global e transições de cena |
-| 4 | `SoundManager` | UI sounds, música por contexto e buses |
+| 1 | `EventBus` | Global signals; stateless, logic-free |
+| 2 | `ItemManager` | Item registry, collection, effects, and lore lookup |
+| 3 | `GameManager` | Global state and scene transitions |
+| 4 | `SoundManager` | UI sounds, context music, and buses |
 
-`EventBus` carrega primeiro porque não depende de ninguém. `ItemManager` vem antes de `GameManager` porque `GameManager` consulta `ItemManager.get_ready_ending_ids()`/`has_lore()` ao avaliar a progressão de lore; a dependência é unidirecional e precisa estar resolvida na compilação. Nenhum autoload referencia outro em `_init()`; conexões são feitas em `_ready()`.
+`EventBus` loads first because it depends on no one. `ItemManager` comes before `GameManager` because `GameManager` queries `ItemManager.get_ready_ending_ids()`/`has_lore()` when evaluating lore progression; the dependency is unidirectional and must be resolved at compile time. No autoload references another in `_init()`; connections are made in `_ready()`.
 
-> **Atualização 2026-12-09 (S1-08):** o ADR-0008 adiciona o quinto autoload
-> `SettingsManager` (preferências persistentes), carregado após `SoundManager`.
-> Ele não referencia os demais autoloads e não guarda estado de gameplay.
+> **Update 2026-12-09 (S1-08):** ADR-0008 adds the fifth autoload
+> `SettingsManager` (persistent preferences), loaded after `SoundManager`.
+> It does not reference the other autoloads and does not store gameplay state.
 
 ### 2. `EventBus`
 
-Apenas declarações de sinais. Não guarda estado, não decide nada, não chama outros autoloads.
+Only signal declarations. Holds no state, decides nothing, calls no other autoloads.
 
 ```gdscript
 # EventBus
@@ -67,14 +67,14 @@ signal ui_sound_requested(sound_id: StringName)
 signal music_context_changed(context: StringName)
 ```
 
-Convenções:
-- Sinais de fato no passado: `*_changed`, `*_collected`, `*_died`.
-- Sinais de intenção no imperativo/passado: `pause_requested`, `ending_requested`.
-- Payloads usam IDs (`StringName`) em vez de nós, sempre que possível.
+Conventions:
+- Fact signals in the past tense: `*_changed`, `*_collected`, `*_died`.
+- Intent signals in the imperative/past: `pause_requested`, `ending_requested`.
+- Payloads use IDs (`StringName`) instead of nodes whenever possible.
 
 ### 3. `GameManager`
 
-Dono do estado global e das transições de alto nível (menu ↔ jogo ↔ ending). O carregamento de setores é do `LevelManager` (ADR-0005). Não toca áudio, não lê lore, não abre UI diretamente.
+Owner of global state and high-level transitions (menu ↔ game ↔ ending). Sector loading belongs to `LevelManager` (ADR-0005). Does not touch audio, does not read lore, does not open UI directly.
 
 ```gdscript
 const STATE_BOOT := &"BOOT"
@@ -93,15 +93,15 @@ func trigger_ending(ending_id: StringName) -> void
 func get_state() -> StringName
 ```
 
-- Emite `EventBus.game_state_changed`.
-- `start_new_game()`/`go_to_menu()` carregam `game.tscn`/`menu.tscn`; não instanciam HUD, leitor de lore ou telas de morte/ending.
-- `pause_game()`/`resume_game()` controlam `get_tree().paused` e o modo de input da UI.
-- `trigger_game_over()`/`trigger_ending()` delegam a sequência para a UI/cena apropriada; não hardcodam texto.
-- A avaliação de progressão de lore/ending está no ADR-0006; o `GameManager` apenas consulta o `ItemManager`.
+- Emits `EventBus.game_state_changed`.
+- `start_new_game()`/`go_to_menu()` load `game.tscn`/`menu.tscn`; they do not instantiate the HUD, lore reader, or death/ending screens.
+- `pause_game()`/`resume_game()` control `get_tree().paused` and the UI input mode.
+- `trigger_game_over()`/`trigger_ending()` delegate the sequence to the appropriate UI/scene; they do not hardcode text.
+- Lore/ending progression evaluation is in ADR-0006; `GameManager` only queries `ItemManager`.
 
 ### 4. `ItemManager`
 
-Dono dos dados de itens, do conjunto de itens coletados, do lore desbloqueado e do lookup de lore. Não é dono da UI nem do leitor de lore.
+Owner of item data, the set of collected items, unlocked lore, and lore lookup. Not the owner of UI or the lore reader.
 
 ```gdscript
 func register_item(definition: ItemDefinition) -> void
@@ -114,14 +114,14 @@ func is_lore_complete(lore_id: StringName) -> bool
 func get_ready_ending_ids() -> Array[StringName]
 ```
 
-- `collect()` emite `EventBus.item_collected` e desbloqueia lore associado.
-- O corpus de lore é composto por recursos `LoreEntry`; `ItemManager` faz lookup, não renderiza.
-- `GameManager` pode chamar `has_lore()`/`get_ready_ending_ids()` em runtime para avaliar progressão; isso **não** é uma dependência de `_init()` e não transfere o corpus para o `GameManager`.
-- Detalhes de itens e lore no ADR-0006.
+- `collect()` emits `EventBus.item_collected` and unlocks associated lore.
+- The lore corpus is composed of `LoreEntry` resources; `ItemManager` does lookup, not rendering.
+- `GameManager` may call `has_lore()`/`get_ready_ending_ids()` at runtime to evaluate progression; this **is not** an `_init()` dependency and does not transfer the corpus to `GameManager`.
+- Details on items and lore in ADR-0006.
 
 ### 5. `SoundManager`
 
-Dono de UI sounds, música e roteamento de buses. Não duplica o estado do jogo.
+Owner of UI sounds, music, and bus routing. Does not duplicate game state.
 
 ```gdscript
 func play_ui(sound_id: StringName) -> void
@@ -129,38 +129,38 @@ func set_music_context(context: StringName) -> void
 func stop_music() -> void
 ```
 
-- Assina `EventBus.game_state_changed` (emitido pelo `GameManager`) e `EventBus.music_context_changed`.
-- Mapeia contexto (`menu`, `gameplay`, `game_over`, `ending`) para trilhas.
-- Sons de gameplay (passos, respiração) pertencem ao `AudioComponent`, não ao `SoundManager`.
+- Subscribes to `EventBus.game_state_changed` (emitted by `GameManager`) and `EventBus.music_context_changed`.
+- Maps context (`menu`, `gameplay`, `game_over`, `ending`) to tracks.
+- Gameplay sounds (footsteps, breathing) belong to `AudioComponent`, not `SoundManager`.
 
 ### 6. `_mcp_game_helper`
 
-- É autoload do addon Godot AI, não da arquitetura do jogo.
-- Deve ser removido do `project.godot` de release ou excluído pelo filtro de export do addon.
-- Não deve ser referenciado por nenhum script de jogo.
+- It is an autoload from the Godot AI addon, not part of the game architecture.
+- It must be removed from the release `project.godot` or excluded by the addon's export filter.
+- It must not be referenced by any game script.
 
 ### Architecture Diagram
 
 ```
-Autoloads (ordem de carregamento)
-  1. EventBus ──────────────── sinais globais (sem estado)
-  2. ItemManager ───────────── itens, coleta, lookup de lore
-  3. GameManager ───────────── estado global + transições
-  4. SoundManager ──────────── UI sounds, música, buses
+Autoloads (load order)
+  1. EventBus ──────────────── global signals (stateless)
+  2. ItemManager ───────────── items, collection, lore lookup
+  3. GameManager ───────────── global state + transitions
+  4. SoundManager ──────────── UI sounds, music, buses
 
-Dependências permitidas (sempre via EventBus):
-  GameManager  ──emite──▶ EventBus ──▶ SoundManager / UI
-  ItemManager  ──emite──▶ EventBus ──▶ UI / GameManager
-  SoundManager ──assina─▶ EventBus
+Allowed dependencies (always via EventBus):
+  GameManager  ──emits──▶ EventBus ──▶ SoundManager / UI
+  ItemManager  ──emits──▶ EventBus ──▶ UI / GameManager
+  SoundManager ──subscribes──▶ EventBus
 
-Proibido: autoload referenciar outro em _init().
-_mcp_game_helper: ferramenta de dev, fora da arquitetura do jogo.
+Forbidden: an autoload referencing another in _init().
+_mcp_game_helper: dev tool, outside the game architecture.
 ```
 
 ### Key Interfaces
 
 ```gdscript
-# EventBus (somente sinais)
+# EventBus (signals only)
 signal game_state_changed(previous: StringName, current: StringName)
 signal item_collected(item_id: StringName)
 signal lore_unlocked(lore_id: StringName)
@@ -205,84 +205,84 @@ func stop_music() -> void
 
 ## Alternatives Considered
 
-### Alternative 1: Um único `GameManager` para tudo
+### Alternative 1: A single `GameManager` for everything
 
-- **Description**: `GameManager` também tocaria música, guardaria lore e controlaria UI.
-- **Pros**: menos autoloads; acesso simples.
-- **Cons**: viola SRP; difícil testar; qualquer mudança de áudio/lore mexe no estado global.
-- **Rejection Reason**: o escopo é pequeno, mas as responsabilidades são distintas e vão crescer.
+- **Description**: `GameManager` would also play music, store lore, and control UI.
+- **Pros**: fewer autoloads; simple access.
+- **Cons**: violates SRP; hard to test; any audio/lore change touches global state.
+- **Rejection Reason**: the scope is small, but responsibilities are distinct and will grow.
 
-### Alternative 2: Sem `EventBus`, com referências diretas
+### Alternative 2: No `EventBus`, with direct references
 
-- **Description**: componentes e UI chamam `GameManager`/`ItemManager` diretamente.
-- **Pros**: menos indireção; fácil de rastrear.
-- **Cons**: acoplamento forte; cenas recarregadas mantêm referências; difícil testar.
-- **Rejection Reason**: o projeto tem UI, cenas e sistemas desacoplados; um barramento mínimo reduz acoplamento.
+- **Description**: components and UI call `GameManager`/`ItemManager` directly.
+- **Pros**: less indirection; easy to trace.
+- **Cons**: tight coupling; reloaded scenes keep references; hard to test.
+- **Rejection Reason**: the project has UI, scenes, and decoupled systems; a minimal bus reduces coupling.
 
-### Alternative 3: `ItemManager` também dono do corpus de lore
+### Alternative 3: `ItemManager` also owns the lore corpus
 
-- **Description**: `ItemManager` guardaria todos os `LoreEntry` e renderizaria o leitor.
-- **Pros**: um único ponto de acesso.
-- **Cons**: mistura dados, serviço e UI; dificulta localização e testes.
-- **Rejection Reason**: lore é dado (`Resource`), não responsabilidade de um autoload de itens.
+- **Description**: `ItemManager` would store all `LoreEntry` and render the reader.
+- **Pros**: a single access point.
+- **Cons**: mixes data, service, and UI; makes localization and testing harder.
+- **Rejection Reason**: lore is data (`Resource`), not the responsibility of an item autoload.
 
-### Alternative 4: Adicionar `LoreManager`
+### Alternative 4: Add `LoreManager`
 
-- **Description**: um quinto autoload só para lore.
-- **Pros**: separação clara.
-- **Cons**: mais um singleton; o escopo não justifica.
-- **Rejection Reason**: `ItemManager` + recursos + `GameManager` cobrem o caso; reavaliar se lore crescer muito.
+- **Description**: a fifth autoload just for lore.
+- **Pros**: clear separation.
+- **Cons**: one more singleton; the scope does not justify it.
+- **Rejection Reason**: `ItemManager` + resources + `GameManager` cover the case; revisit if lore grows a lot.
 
 ## Consequences
 
 ### Positive
 
-- Fronteiras claras e testáveis.
-- Ordem de carregamento determinística.
-- `_mcp_game_helper` explicitamente fora da arquitetura do jogo.
-- `EventBus` com catálogo inicial de sinais.
+- Clear, testable boundaries.
+- Deterministic load order.
+- `_mcp_game_helper` explicitly outside the game architecture.
+- `EventBus` with an initial signal catalog.
 
 ### Negative
 
-- Quatro singletons ainda são estado global; testes precisam de isolamento.
-- `EventBus` pode virar “depósito de sinais” se não houver revisão.
-- `ItemManager` acumula itens e lookup de lore; é uma fronteira aceitável, mas deve ser vigiada.
+- Four singletons are still global state; tests need isolation.
+- `EventBus` can become a “signal dumping ground” without review.
+- `ItemManager` accumulates items and lore lookup; it is an acceptable boundary, but should be watched.
 
 ### Risks
 
-- **Risco**: conexões de sinal de cenas destruídas ficarem penduradas.
-  - **Mitigação**: conectar em `_ready()` e desconectar em `_exit_tree()` quando o emissor for uma cena.
-- **Risco**: autoload de dev vazar para o build.
-  - **Mitigação**: checklist de export + teste que abre o build release e verifica que `_mcp_game_helper` não existe.
-- **Risco**: `GameManager` e `SoundManager` divergirem sobre o estado atual.
-  - **Mitigação**: `SoundManager` só reage a `game_state_changed`; não mantém cópia do estado.
+- **Risk**: signal connections from destroyed scenes being left dangling.
+  - **Mitigation**: connect in `_ready()` and disconnect in `_exit_tree()` when the emitter is a scene.
+- **Risk**: dev autoload leaking into the build.
+  - **Mitigation**: export checklist + test that opens the release build and verifies `_mcp_game_helper` does not exist.
+- **Risk**: `GameManager` and `SoundManager` diverging on the current state.
+  - **Mitigation**: `SoundManager` only reacts to `game_state_changed`; it does not keep a copy of the state.
 
 ## Performance Implications
 
-- **CPU**: desprezível; sinais esporádicos e lookups O(1).
-- **Memory**: poucos KB por autoload; `ItemManager` carrega apenas definições registradas.
-- **Load Time**: sem impacto relevante; evitar carregar todos os `LoreEntry` no boot.
-- **Network**: não aplicável.
+- **CPU**: negligible; sporadic signals and O(1) lookups.
+- **Memory**: a few KB per autoload; `ItemManager` loads only registered definitions.
+- **Load Time**: no relevant impact; avoid loading all `LoreEntry` at boot.
+- **Network**: not applicable.
 
 ## Migration Plan
 
-1. Registrar `EventBus`, `ItemManager`, `GameManager`, `SoundManager` em `project.godot [autoload]`, nessa ordem.
-2. Remover `_mcp_game_helper` do build de release (ou do projeto, se o addon não for usado).
-3. Criar os scripts de autoload com as APIs acima.
-4. Migrar referências diretas para `EventBus`/`GameManager` conforme as regras.
-5. Documentar o catálogo de sinais no README ou em doc próprio.
+1. Register `EventBus`, `ItemManager`, `GameManager`, `SoundManager` in `project.godot [autoload]`, in that order.
+2. Remove `_mcp_game_helper` from the release build (or from the project, if the addon is not used).
+3. Create the autoload scripts with the APIs above.
+4. Migrate direct references to `EventBus`/`GameManager` per the rules.
+5. Document the signal catalog in the README or in its own doc.
 
 ## Validation Criteria
 
-- Teste de ordem: `EventBus` é o primeiro autoload de jogo.
-- Teste de contrato: `GameManager` não referencia `SoundManager`; consulta `ItemManager` apenas para progressão (lore).
-- Teste de contrato: `SoundManager` reage a `game_state_changed` sem manter estado próprio.
-- Teste de export: build release não contém `_mcp_game_helper`.
-- Revisão: nenhum autoload referencia outro em `_init()`.
+- Order test: `EventBus` is the first game autoload.
+- Contract test: `GameManager` does not reference `SoundManager`; it queries `ItemManager` only for progression (lore).
+- Contract test: `SoundManager` reacts to `game_state_changed` without keeping its own state.
+- Export test: release build does not contain `_mcp_game_helper`.
+- Review: no autoload references another in `_init()`.
 
 ## Related Decisions
 
 - `docs/architecture/adr-0004-morte-e-ending-sem-combate.md`
 - `docs/architecture/adr-0005-fluxo-de-cenas-e-setores.md`
 - `docs/architecture/adr-0006-itens-e-lore.md`
-- `README.md` — seção “Autoloads”.
+- `README.md` — “Autoloads” section.

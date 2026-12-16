@@ -4,13 +4,13 @@ build/
 *.log
 *.tmp
 
-# O addon godot_ai é versionado para que o clone de desenvolvimento funcione,
-# mas é removido do staging de export por tools/export_release.sh.
+# The godot_ai addon is versioned so the development clone works,
+# but it is removed from the export staging by tools/export_release.sh.
 
-# Python (ferramentas de placeholder)
+# Python (placeholder tools)
 __pycache__/
 *.pyc
 
-# Sistema
+# OS
 .DS_Store
 Thumbs.db

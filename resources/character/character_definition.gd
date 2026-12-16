@@ -1,36 +1,36 @@
 class_name CharacterDefinition
 extends Resource
-## Identidade e configuração data-driven de um personagem (ADR-0001).
+## Data-driven identity and configuration of a character (ADR-0001).
 ##
-## Reúne os dados lidos pelo CharacterBase na inicialização: identidade, dados de
-## movimento e camadas de física. É um recurso puramente descritivo: não contém
-## lógica de gameplay, não lê input e não guarda estado de sessão.
+## Gathers the data read by CharacterBase on initialization: identity, movement
+## data, and physics layers. It is a purely descriptive resource: it contains no
+## gameplay logic, does not read input, and stores no session state.
 
 
-@export_group("Identidade")
-## ID estável do personagem em snake_case; obrigatório para is_valid().
+@export_group("Identity")
+## Stable snake_case character ID; required for is_valid().
 @export var character_id: StringName = &""
-## Nome exibível em UI. Não é consultado por lógica de gameplay.
+## Display name shown in UI. Not queried by gameplay logic.
 @export var display_name: String = ""
-## Descrição livre para documentação/UI; sem efeito mecânico.
+## Free-form description for documentation/UI; no mechanical effect.
 @export_multiline var description: String = ""
 
-@export_group("Dados")
-## Parâmetros de movimentação lidos pelo MovementComponent. Quando ausente, o
-## componente usa os próprios valores de fallback exportados.
+@export_group("Data")
+## Movement parameters read by MovementComponent. When absent, the component
+## uses its own exported fallback values.
 @export var movement: MovementData
 
-@export_group("Configuração")
-## Camadas de física por nome semântico (ADR-0001, seção 6): "layer" é a camada
-## do corpo e "mask" a lista de camadas detectadas. Os nomes são resolvidos por
-## PhysicsLayers; nunca usar bits de camada soltos.
+@export_group("Configuration")
+## Physics layers by semantic name (ADR-0001, section 6): "layer" is the body
+## layer and "mask" is the list of detected layers. Names are resolved by
+## PhysicsLayers; never use raw layer bits.
 @export var physics_layers: Dictionary = {
 	"layer": &"player",
 	"mask": [&"world", &"interactable", &"trigger", &"item"],
 }
 
 
-## Retorna true quando o recurso tem o mínimo necessário para ser usado:
-## um character_id não vazio.
+## Returns true when the resource has the minimum needed to be used:
+## a non-empty character_id.
 func is_valid() -> bool:
 	return not character_id.is_empty()

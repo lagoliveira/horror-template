@@ -1,4 +1,4 @@
-# Normaliza texto para LF e marca binários para não sofrer diff/merge.
+# Normalize text to LF and mark binaries to avoid diff/merge.
 * text=auto eol=lf
 
 *.png binary

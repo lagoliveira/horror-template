@@ -1,20 +1,20 @@
 class_name LightComponent
 extends Component
-## Lanterna: liga/desliga e feixe (ADR-0002).
+## Flashlight: on/off and beam (ADR-0002).
 ##
-## Consome context.input_state.flashlight_pressed. Óleo e intensidade ficam
-## reservados para conteúdo posterior. Não altera o estado global nem lê input
-## diretamente.
+## Consumes context.input_state.flashlight_pressed. Oil and intensity are
+## reserved for later content. Does not alter global state or read input
+## directly.
 
 
-## SpotLight3D que representa o feixe; ausente, o estado é mantido mas sem
-## efeito visual (apenas warning).
+## SpotLight3D that represents the beam; if absent, state is kept but has no
+## visual effect (warning only).
 @export var light_path: NodePath
-## Estado inicial da lanterna ao inicializar.
+## Initial flashlight state on initialization.
 @export var starts_on: bool = false
 
 
-## Estado lógico da lanterna, independente de haver nó de luz atribuído.
+## Logical flashlight state, independent of whether a light node is assigned.
 var flashlight_on: bool = false
 
 var _light: SpotLight3D
@@ -24,20 +24,21 @@ func component_id() -> StringName:
 	return &"Light"
 
 
-## Resolve o SpotLight3D e aplica o estado inicial. Sem luz, registra warning em
-## vez de erro: o componente continua funcional como estado lógico.
+## Resolves the SpotLight3D and applies the initial state. Without a light, logs
+## a warning instead of an error: the component remains functional as logical
+## state.
 func on_initialized() -> void:
 	_light = get_node_or_null(light_path) as SpotLight3D
 
 	if _light == null:
-		push_warning("LightComponent sem SpotLight3D; a lanterna não terá efeito visual.")
+		push_warning("LightComponent has no SpotLight3D; the flashlight will have no visual effect.")
 
 	flashlight_on = starts_on
 	_apply_state()
 
 
-## Alterna a lanterna quando o input registra flashlight_pressed no frame.
-## Não lê Input diretamente; consome o InputState publicado.
+## Toggles the flashlight when input records flashlight_pressed for the frame.
+## Does not read Input directly; consumes the published InputState.
 func update_from_context(_delta: float) -> void:
 	if not is_initialized:
 		return
@@ -46,13 +47,13 @@ func update_from_context(_delta: float) -> void:
 		toggle()
 
 
-## Inverte o estado da lanterna e aplica ao nó de luz.
+## Flips the flashlight state and applies it to the light node.
 func toggle() -> void:
 	flashlight_on = not flashlight_on
 	_apply_state()
 
 
-## Sincroniza a visibilidade do nó de luz com o estado lógico.
+## Synchronizes the light node's visibility with the logical state.
 func _apply_state() -> void:
 	if _light != null:
 		_light.visible = flashlight_on

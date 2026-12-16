@@ -21,7 +21,7 @@ no jump-scare framework. Built to be forked, not played as a finished game.
 - **Complete UI flow**: main menu, HUD, pause, lore reader, game over and ending screens.
 - **Two-sector demo** with a "signature moment" reaction (door, light, ambience and a two-beat sound cue).
 - **Accessibility**: text scale, keyboard/gamepad remapping, reduced motion, lore subtitles, non-verbal sound captions and optional gamepad haptics.
-- **Localization**: Portuguese (BR), English and Spanish, switchable at runtime.
+- **Localization**: English (default), Portuguese (BR) and Spanish, switchable at runtime.
 - **Headless tests and CI**: a single gate fails on any `ERROR` or `WARNING`.
 - **Linux/X11 export pipeline** with a clean staging that strips development tools.
 

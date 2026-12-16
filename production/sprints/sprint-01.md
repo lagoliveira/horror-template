@@ -1,166 +1,166 @@
-# Sprint 01 — 2026-12-07 a 2026-12-18
+# Sprint 01 — 2026-12-07 to 2026-12-18
 
-## Objetivo do Sprint
+## Sprint Objective
 
-Fechar o loop jogável de horror e a base de qualidade do template: menu → exploração → item/lore → gate → morte/ending, com HUD, áudio placeholder, testes headless e export Linux limpo.
+Close the playable horror loop and the template's quality baseline: menu → exploration → item/lore → gate → death/ending, with HUD, placeholder audio, headless tests, and clean Linux export.
 
-## Capacidade
+## Capacity
 
-- Total de dias úteis: 10 (2 semanas, segunda a sexta)
-- Buffer (20%): 2 dias reservados para imprevistos
-- Disponível: 8 dias
-- Comprometido em Must Have: 7,5 dias
-- Folga não alocada: 0,5 dia
+- Total business days: 10 (2 weeks, Monday to Friday)
+- Buffer (20%): 2 days reserved for contingencies
+- Available: 8 days
+- Committed to Must Have: 7.5 days
+- Unallocated slack: 0.5 day
 
-> Regra: Must Have é o compromisso do sprint. Should Have só entra se a folga de 0,5 dia for suficiente ou se houver corte explícito. Nice to Have fica para o Sprint 02.
+> Rule: Must Have is the sprint commitment. Should Have only enters if the 0.5-day slack is sufficient or there is an explicit cut. Nice to Have is left for Sprint 02.
 
-## Progresso
+## Progress
 
-| Tarefa | Status | Evidência |
+| Task | Status | Evidence |
 |---|---|---|
-| S1-01 — Fluxo de UI | Concluída | `main_menu.tscn` como cena inicial; `PauseMenu`, `GameOverScreen` e `EndingScreen` em `game.tscn`; restart a partir de pausa/morte/ending. |
-| S1-02 — Lore/ending sob pausa | Concluída | Fila de unlocks no `LoreReader`; ending pendente no `GameManager`; caso de 2 lore no mesmo frame coberto pelo smoke test. |
-| S1-03 — HUD mínimo | Concluída | Crosshair, prompt contextual, toast de item e painel de status; getters read-only no `ItemManager`. |
-| S1-04 — Conteúdo de demonstração | Concluída | `sector_01`/`sector_02` fechados, 2 itens e 2 lore, `SectorGate`, `DeathTrigger` e `EndingTrigger`; `tests/content_smoke.gd` cobre coleta A/B, ending automático, troca de setor, ending explícito e game over. |
-| S1-05 — Áudio placeholder e mix | Concluída | 21 WAVs CC0 (4 trilhas, 4 UI, 10 SFX, 3 ambiências) gerados por `tools/generate_audio_placeholders.py`; `SoundManager` com dicionários default, pool de 4 vozes de SFX, ambiência em crossfade, sons de pausa/retomada e teardown; bus `Ambience` + limitador no Master; `AudioComponent` com variantes de passo em round-robin; `tests/audio_smoke.gd` com 89 verificações. |
-| S1-06 — Suíte de testes e validação | Concluída | `tests/runner.gd` com 99 verificações unitárias e de integração (ItemManager, LevelManager, menu, conteúdo, pausa/morte, setores e triggers); `tools/validate.sh` roda editor, boot, runner e smoke tests, falhando em exit code diferente de zero ou `ERROR`/`WARNING`; `tests/README.md` documenta cobertura e como adicionar casos. |
-| S1-07 — Export Linux e isolamento de dev | Concluída | `export_presets.cfg` para Linux/X11; `tools/export_release.sh` monta staging sem `addons/godot_ai`, `_mcp_game_helper`, `[editor_plugins]`, `tests/`, `tools/` e `.godot/`, exporta e valida o binário com `-- --release-smoke`; `.gitignore` cobre `.godot/`, `build/`, `*.log` e `*.tmp`; README documenta templates, comando e ausência de git. |
-| S1-13 — Polimento de interação | Concluída (polish 01) | Highlight Fresnel no alvo focado via `InteractionHighlight`, com metadado `highlight_mesh` para gates; verbo contextual e progresso de hold já cobertos pela HUD/interação; som de foco `interaction_focus` com debounce de 120 ms. Relatório: `production/reports/polish-01-visual.md`. |
-| S1-15 — Orçamento de performance e profiling | Concluída (polish 01) | Orçamento aprovado (16,67 ms, ≤500 draw calls, ≤1M triângulos, ≤300 MB RAM, ≤512 MB VRAM, ≤1.000 ms de carga, ≤3 luzes com sombra/setor); sonda `tools/perf_probe.gd` e job `tools/perf_check.sh` (headless/windowed); medições dentro do orçamento. Relatório: `production/reports/polish-01-performance.md`. |
-| S1-08 — Menu de opções e persistência | Concluída | `SettingsManager` persiste volumes de `Master`/`Music`/`SFX`/`UI`/`Ambience`, sensibilidade, inverter Y e FOV em `user://settings.cfg`; painel reutilizável `options_menu.tscn` no menu e na pausa, com restaurar padrões; câmera consome as preferências; `tests/settings_smoke.gd` cobre limites, aplicação de bus, persistência e a cena. |
-| S1-09 — Guias de uso e checklist de release | Concluída | `docs/guides/como-criar-setor.md`, `docs/guides/itens-lore-endings.md` e `docs/guides/release-checklist.md` com exemplos copiáveis; README linka os guias; `LICENSE` MIT e créditos de assets (áudio CC0) documentados. Relatório: `production/reports/feature-02-guides.md`. |
-| S1-14 — Recursos órfãos e campos reservados | Concluída | Removidos `CharacterStats`, `StaminaData`, `CharacterDefinition.stats/stamina/input_profile/camera_mode` e `ItemDefinition.effects`; ADRs 0002/0004/0006 anotados; README e guia atualizados; runner ganhou teste de contrato dos recursos. |
-| S1-10 — Acessibilidade base | Concluída | `options_menu.tscn` com abas Áudio/Controles/Acessibilidade; escala de texto 100%–150% via `UIScale` sem acúmulo; remapeamento de teclado e gamepad das 8 ações com troca em conflito; reduzir movimento desliga bob/shake; legendas de lore com narração no bus `UI`; `SettingsManager` persiste tudo; `tests/accessibility_smoke.gd` com 48 verificações; layout validado em 1080p e 720p (100% e 150%). Relatório: `production/reports/feature-04-accessibility.md`. |
-| S1-20 — Atualização para Godot 4.8 | Concluída | `config/features` em `"4.8"`; `GODOT_BIN` padrão, `GODOT_VERSION` do CI e templates de export em 4.8; cenas migradas com `uid`/`unique_id`; `.translation` regerados pelo importador 4.8; harness de gamepad usa `device = 0` (4.8 ignora `-1` em evento sintético); LimboAI 1.8.1 validado sem recompilação; `tools/validate.sh` (107 verificações + smoke tests) e `tools/export_release.sh` verdes. ADR-0010. |
-| S1-21 — Momento assinatura | Concluída | `SignatureMoment` em `sector_01` abre o painel, apaga a `LightCold`, corta a ambiência e toca um som distante ao coletar o segundo item; `EventBus.ambience_requested` integra o `SoundManager`; `GameManager.hold_next_ending()` segura o ending automático por 3,2 s para a reação ser percebida, sem travar o gate nem remover o `ending_escape`; playtest de QA apontou e o `_ending_epoch` corrigiu o ending fantasma ao reiniciar/morrer durante a espera (QA-S1-21-01), com regressão no `content_smoke.gd`; porta, luz, espera, restart e ending cobertos. O P1 de legibilidade adicionou pressão não posicional, segunda batida em 1,8 s, corte de ambiência em 0,2 s, duck de música e supressão do `ui_resume` no lore, com `audio_smoke`/`content_smoke` verdes. A escuta técnica do P1 corrigiu um `AudioListener3D` fixo que prendia o som 3D à origem. O P2 deu assets próprios a L2 (porta distante) e L3 (falha elétrica), trocou a coleta pelo som de evidência (papel/fita), aplicou `Music -16`/`Ambience -14` como provisório medido e adicionou legendas de sons e vibração opcionais; a escuta do P2 desmascarou porta e segunda batida (12–13 dB acima do bed duckado). O kit `production/playtests/signature-p1/` continua pronto para 5–8 jogadores; a validação perceptiva humana e a escuta em alto-falante pequeno seguem pendentes. ADR-0011, guia `docs/guides/itens-lore-endings.md` (seção 8), direção `docs/guides/direcao-audio-graybox.md`, relatórios técnicos `listening-signature-p1.md` e `listening-signature-p2.md` e relatório de playtest. |
-| S1-11 — Scaffold de localização | Concluída | `translations/strings.csv` com 108 chaves em `pt_BR`/`en`/`es`; import gera `.translation` versionados; `project.godot` com fallback `pt_BR`; cenas, prompts, placas, itens, lore, setores, personagem e labels de gamepad usam chaves; seletor **Idioma** (Automático + 3 locales) no painel de opções, com troca em runtime e persistência em `user://settings.cfg`; `tests/localization_smoke.gd` no gate valida cobertura, paridade de marcadores, fallback, cenas e recursos. ADR-0009 e guia `docs/guides/localizacao.md`. |
-| S1-18 — CI remoto e versionamento | Concluída (baseline + remoto) | Repositório git inicializado em `main`, tags anotadas `v1.0.0-rc.1` e `v1.0.0`; remoto `git@github.com:lagoliveira/horror-template.git`; addon `godot_ai` versionado para o clone de dev e removido do export; workflow `.github/workflows/ci.yml` roda `tools/validate.sh` no job `Gate headless` e `tools/export_release.sh` no job `Export Linux`; jobs verdes no remoto e branch protection ativa no ruleset `main` (`deletion`, `non_fast_forward`, `required_status_checks`). |
-| S1-16 — Branding do template | Concluída | Ícone próprio em `icon.svg` (portal iluminado com silhueta), splash em `assets/branding/boot_splash.svg`, `config/name`/`description`/`version` em `project.godot`; nenhuma referência a IP de jogo específico. |
-| S1-19 — ADR-0007 e contrato do v1.0 | Concluída | `docs/architecture/adr-0007-fluxo-de-ui-e-pausa.md` documenta estados, motivos de pausa, sobreposições, fluxos, input e alternativas; ADR-0005 emendado (cena inicial `main_menu.tscn`); `design/reference-brief.md` fixa pilares, anti-pilares e momento assinatura; `docs/guides/derivar-projeto.md` fecha o caminho de adoção. |
+| S1-01 — UI flow | Completed | `main_menu.tscn` as startup scene; `PauseMenu`, `GameOverScreen`, and `EndingScreen` in `game.tscn`; restart from pause/death/ending. |
+| S1-02 — Lore/ending under pause | Completed | Unlock queue in `LoreReader`; pending ending in `GameManager`; case of 2 lore in the same frame covered by the smoke test. |
+| S1-03 — Minimal HUD | Completed | Crosshair, contextual prompt, item toast, and status panel; read-only getters in `ItemManager`. |
+| S1-04 — Demo content | Completed | `sector_01`/`sector_02` closed, 2 items and 2 lore, `SectorGate`, `DeathTrigger`, and `EndingTrigger`; `tests/content_smoke.gd` covers collection A/B, automatic ending, sector switch, explicit ending, and game over. |
+| S1-05 — Placeholder audio and mix | Completed | 21 CC0 WAVs (4 tracks, 4 UI, 10 SFX, 3 ambiences) generated by `tools/generate_audio_placeholders.py`; `SoundManager` with default dictionaries, 4-voice SFX pool, crossfaded ambience, pause/resume sounds, and teardown; `Ambience` bus + limiter on Master; `AudioComponent` with round-robin footstep variants; `tests/audio_smoke.gd` with 89 checks. |
+| S1-06 — Test suite and validation | Completed | `tests/runner.gd` with 99 unit and integration checks (ItemManager, LevelManager, menu, content, pause/death, sectors, and triggers); `tools/validate.sh` runs editor, boot, runner, and smoke tests, failing on non-zero exit code or `ERROR`/`WARNING`; `tests/README.md` documents coverage and how to add cases. |
+| S1-07 — Linux export and dev isolation | Completed | `export_presets.cfg` for Linux/X11; `tools/export_release.sh` builds staging without `addons/godot_ai`, `_mcp_game_helper`, `[editor_plugins]`, `tests/`, `tools/`, and `.godot/`, exports, and validates the binary with `-- --release-smoke`; `.gitignore` covers `.godot/`, `build/`, `*.log`, and `*.tmp`; README documents templates, command, and absence of git. |
+| S1-13 — Interaction polish | Completed (polish 01) | Fresnel highlight on the focused target via `InteractionHighlight`, with `highlight_mesh` metadata for gates; contextual verb and hold progress already covered by HUD/interaction; `interaction_focus` focus sound with 120 ms debounce. Report: `production/reports/polish-01-visual.md`. |
+| S1-15 — Performance budget and profiling | Completed (polish 01) | Approved budget (16.67 ms, ≤500 draw calls, ≤1M triangles, ≤300 MB RAM, ≤512 MB VRAM, ≤1,000 ms load, ≤3 shadowed lights/sector); probe `tools/perf_probe.gd` and job `tools/perf_check.sh` (headless/windowed); measurements within budget. Report: `production/reports/polish-01-performance.md`. |
+| S1-08 — Options menu and persistence | Completed | `SettingsManager` persists `Master`/`Music`/`SFX`/`UI`/`Ambience` volumes, sensitivity, invert Y, and FOV in `user://settings.cfg`; reusable `options_menu.tscn` panel in the menu and pause, with restore defaults; camera consumes the preferences; `tests/settings_smoke.gd` covers limits, bus application, persistence, and the scene. |
+| S1-09 — Usage guides and release checklist | Completed | `docs/guides/como-criar-setor.md`, `docs/guides/itens-lore-endings.md`, and `docs/guides/release-checklist.md` with copyable examples; README links the guides; MIT `LICENSE` and asset credits (CC0 audio) documented. Report: `production/reports/feature-02-guides.md`. |
+| S1-14 — Orphan resources and reserved fields | Completed | Removed `CharacterStats`, `StaminaData`, `CharacterDefinition.stats/stamina/input_profile/camera_mode`, and `ItemDefinition.effects`; ADRs 0002/0004/0006 annotated; README and guide updated; runner gained a resource contract test. |
+| S1-10 — Base accessibility | Completed | `options_menu.tscn` with Audio/Controls/Accessibility tabs; text scale 100%–150% via `UIScale` without accumulation; keyboard and gamepad remapping of the 8 actions with conflict swapping; reduce motion turns off bob/shake; lore subtitles with narration on the `UI` bus; `SettingsManager` persists everything; `tests/accessibility_smoke.gd` with 48 checks; layout validated at 1080p and 720p (100% and 150%). Report: `production/reports/feature-04-accessibility.md`. |
+| S1-20 — Update to Godot 4.8 | Completed | `config/features` at `"4.8"`; default `GODOT_BIN`, CI `GODOT_VERSION`, and export templates at 4.8; scenes migrated with `uid`/`unique_id`; `.translation` regenerated by the 4.8 importer; gamepad harness uses `device = 0` (4.8 ignores `-1` in synthetic events); LimboAI 1.8.1 validated without recompilation; `tools/validate.sh` (107 checks + smoke tests) and `tools/export_release.sh` green. ADR-0010. |
+| S1-21 — Signature moment | Completed | `SignatureMoment` in `sector_01` opens the panel, turns off `LightCold`, cuts the ambience, and plays a distant sound when collecting the second item; `EventBus.ambience_requested` integrates `SoundManager`; `GameManager.hold_next_ending()` holds the automatic ending for 3.2 s so the reaction can be perceived, without blocking the gate or removing `ending_escape`; QA playtest flagged the ghost ending on restart/death during the wait, and `_ending_epoch` fixed it (QA-S1-21-01), with a regression test in `content_smoke.gd`; door, light, wait, restart, and ending covered. The legibility P1 added non-positional pressure, a second knock at 1.8 s, ambience cut in 0.2 s, music ducking, and suppression of `ui_resume` in lore, with `audio_smoke`/`content_smoke` green. The P1 technical listening pass fixed a fixed `AudioListener3D` that anchored 3D sound to the origin. P2 gave custom assets to L2 (distant door) and L3 (electrical failure), swapped collection for the evidence sound (paper/tape), applied `Music -16`/`Ambience -14` as a measured provisional mix, and added optional sound subtitles and vibration; the P2 listening pass unmasked the door and second knock (12–13 dB above the ducked bed). The `production/playtests/signature-p1/` kit remains available; human perceptual validation is now done by itch.io developers/players in a closed validation build rather than a mandatory internal 5–8 player gate, and small-speaker/TV listening was confirmed by the owner on 2026-12-14. ADR-0011, guide `docs/guides/itens-lore-endings.md` (section 8), direction `docs/guides/direcao-audio-graybox.md`, technical reports `listening-signature-p1.md` and `listening-signature-p2.md`, and playtest report. |
+| S1-11 — Localization scaffold | Completed | `translations/strings.csv` with 108 keys in `en`/`pt_BR`/`es` (columns `keys,en,pt_BR,es`); import generates versioned `.translation` files; `project.godot` with fallback `en`; scenes, prompts, signs, items, lore, sectors, character, and gamepad labels use keys; **Language** selector (Automatic/English/Português (BR)/Español) in the options panel, with runtime switching and persistence in `user://settings.cfg`; `tests/localization_smoke.gd` in the gate validates coverage, placeholder parity, fallback, scenes, and resources. ADR-0009 and guide `docs/guides/localizacao.md`. |
+| S1-18 — Remote CI and versioning | Completed (baseline + remote) | Git repository initialized on `main`, annotated tags `v1.0.0-rc.1` and `v1.0.0`; remote `git@github.com:lagoliveira/horror-template.git`; `godot_ai` addon versioned for the dev clone and removed from export; `.github/workflows/ci.yml` workflow runs `tools/validate.sh` in the `Gate headless` job and `tools/export_release.sh` in the `Export Linux` job; jobs green on the remote and branch protection active on the `main` ruleset (`deletion`, `non_fast_forward`, `required_status_checks`). |
+| S1-16 — Template branding | Completed | Custom icon in `icon.svg` (lit portal with silhouette), splash in `assets/branding/boot_splash.svg`, `config/name`/`description`/`version` in `project.godot`; no reference to a specific game IP. |
+| S1-19 — ADR-0007 and v1.0 contract | Completed | `docs/architecture/adr-0007-fluxo-de-ui-e-pausa.md` documents states, pause reasons, overlays, flows, input, and alternatives; ADR-0005 amended (startup scene `main_menu.tscn`); `design/reference-brief.md` fixes pillars, anti-pillars, and signature moment; `docs/guides/derivar-projeto.md` closes the adoption path. |
 
-Validação: `tools/validate.sh` termina com exit `0` e sem `ERROR`/`WARNING`; cobre `--editor --quit`, `--quit-after 3`, `tests/runner.gd`, `tests/audio_smoke.gd`, `tests/settings_smoke.gd`, `tests/localization_smoke.gd`, `tests/accessibility_smoke.gd`, `tests/ui_smoke.gd` e `tests/content_smoke.gd`. `tools/export_release.sh` gera `build/linux/HorrorTemplate.x86_64` (+ `liblimboai...so`), valida boot no menu, novo jogo e carga de `sector_01` sem referências a `godot_ai`/`_mcp_game_helper` no binário ou nos logs. O primeiro polimento também roda `tools/perf_check.sh --headless/--windowed` (job separado do gate) e está documentado em `production/reports/polish-01-*.md`.
+Validation: `tools/validate.sh` ends with exit `0` and no `ERROR`/`WARNING`; covers `--editor --quit`, `--quit-after 3`, `tests/runner.gd`, `tests/audio_smoke.gd`, `tests/settings_smoke.gd`, `tests/localization_smoke.gd`, `tests/accessibility_smoke.gd`, `tests/ui_smoke.gd`, and `tests/content_smoke.gd`. `tools/export_release.sh` produces `build/linux/HorrorTemplate.x86_64` (+ `liblimboai...so`), validates boot into the menu, new game, and loading of `sector_01` with no references to `godot_ai`/`_mcp_game_helper` in the binary or logs. The first polish also runs `tools/perf_check.sh --headless/--windowed` (a job separate from the gate) and is documented in `production/reports/polish-01-*.md`.
 
-## Base de Planejamento
+## Planning Basis
 
-- **Marco:** [Template de Horror Completo](../milestones/milestone-01-template-completo.md), criado nesta rodada.
-- **Sprint anterior:** nenhum; este é o Sprint 01.
-- **Design docs:** `design/gdd/` não existe. O escopo funcional do template está no `README.md` e nos ADRs 0001–0006.
-- **Risk register:** [risk-register.md](../risk-register/risk-register.md), criado nesta rodada.
-- **Capacidade assumida:** 10 dias úteis, com 2 dias de buffer (20%) e 8 dias disponíveis.
+- **Milestone:** [Complete Horror Template](../milestones/milestone-01-template-completo.md), created this round.
+- **Previous sprint:** none; this is Sprint 01.
+- **Design docs:** `design/gdd/` does not exist. The template's functional scope is in `README.md` and ADRs 0001–0006.
+- **Risk register:** [risk-register.md](../risk-register/risk-register.md), created this round.
+- **Assumed capacity:** 10 business days, with 2 buffer days (20%) and 8 available days.
 
-## Diagnóstico de Lacunas
+## Gap Diagnosis
 
-O projeto já tem a arquitetura de componentes, HSM, autoloads, recursos de dados e gatilhos. O que falta para ser um **template completo** é a camada que prova e demonstra essa arquitetura.
+The project already has the component architecture, HSM, autoloads, data resources, and triggers. What is missing for it to be a **complete template** is the layer that proves and demonstrates that architecture.
 
-| Área | Estado atual | Lacuna | Tarefa | Prioridade |
+| Area | Current state | Gap | Task | Priority |
 |---|---|---|---|---|
-| Fluxo de UI | `GameManager` tem estados MENU, GAME_OVER e ENDING, mas `res://scenes/ui/main_menu.tscn` não existe. `player_died`, `ending_requested` e `status_requested` não têm consumidor. `start_new_game()` não reinicia a partir de GAME_OVER/ENDING. | Sem menu, pausa, tela de morte/ending e restart; o jogo trava após o fim. | S1-01 | Must |
-| Progressão lore/ending | `LoreReader.auto_open_on_unlock` pausa a árvore. Vários `lore_unlocked` no mesmo frame sobrescrevem `_was_running`, e `GameManager.trigger_ending()` é ignorado em PAUSED. | Soft-lock e ending perdido ao coletar item com duas ou mais entradas de lore. | S1-02 | Must |
-| HUD e feedback | `interaction_focus_changed` e `item_collected` não têm consumidor. Não há crosshair, prompt de interação nem painel de status. | O jogador não vê o que é interativo nem o próprio progresso. | S1-03 | Must |
-| Conteúdo de exemplo | `resources/items/`, `resources/lore/` e `scenes/items/` não existem. `sector_01` é um piso 20×20 sem paredes, gates ou triggers. | O loop central do template não é demonstrável. | S1-04 | Must |
-| Áudio | `assets/` está vazio. `SoundManager.ui_sounds`/`music_tracks` estão vazios e `AudioComponent` não tem stream de passos. | O sistema de áudio não é validado e a experiência não é de horror. | S1-05 | Must |
-| Testes e CI | `tests/` e `tools/` não existem. O README declara a estratégia de testes como pendente. | Sem regressão automatizada para uma base que se diz “template”. | S1-06 | Must |
-| Export | Não há `export_presets.cfg` nem `.gitignore`. `_mcp_game_helper` e o plugin `godot_ai` estão no projeto. | Build de release não reproduzível e risco de incluir ferramentas de dev. | S1-07 | Must |
-| Opções | Não há menu de configurações nem persistência de preferências. | Sensibilidade, volume, inverter Y e FOV não ajustáveis. | S1-08 | Should |
-| Documentação de uso | O README é uma boa referência arquitetural, mas falta um guia passo a passo de “como criar setor, item, lore e ending”. | Curva de adoção alta para quem copia o template. | S1-09 | Should |
-| Acessibilidade | Sem legendas para lore com áudio, escala de texto ou remapeamento. | O template exclui parte do público. | S1-10 | Should |
-| Localização | Strings de UI estão hardcoded em português. | i18n não preparada para jogos derivados. | S1-11 | Should |
-| Ferramentas de dev | `scripts/dev/` não existe. | Debug e iteração lentos. | S1-12 | Should |
-| Polimento de interação | Sem outline, verbo contextual ou progresso de hold. | Feedback de interação fraco para um jogo de exploração. | S1-13 | Should |
-| Recursos órfãos | `CharacterStats`, `StaminaData` e `ItemDefinition.effects` estão reservados e sem consumidor; o README pede decisão. | Template carrega campos mortos e ambíguos. | S1-14 | Should |
-| Performance, branding e variação | Sem metas de performance, identidade própria ou terceiro setor. | Template menos crível e menos útil. | S1-15 a S1-19 | Nice |
+| UI flow | `GameManager` has MENU, GAME_OVER, and ENDING states, but `res://scenes/ui/main_menu.tscn` does not exist. `player_died`, `ending_requested`, and `status_requested` have no consumer. `start_new_game()` does not restart from GAME_OVER/ENDING. | No menu, pause, death/ending screen, or restart; the game gets stuck after the end. | S1-01 | Must |
+| Lore/ending progression | `LoreReader.auto_open_on_unlock` pauses the tree. Multiple `lore_unlocked` in the same frame overwrite `_was_running`, and `GameManager.trigger_ending()` is ignored while PAUSED. | Soft-lock and lost ending when collecting an item with two or more lore entries. | S1-02 | Must |
+| HUD and feedback | `interaction_focus_changed` and `item_collected` have no consumer. There is no crosshair, interaction prompt, or status panel. | The player does not see what is interactive or their own progress. | S1-03 | Must |
+| Example content | `resources/items/`, `resources/lore/`, and `scenes/items/` do not exist. `sector_01` is a 20×20 floor with no walls, gates, or triggers. | The template's core loop cannot be demonstrated. | S1-04 | Must |
+| Audio | `assets/` is empty. `SoundManager.ui_sounds`/`music_tracks` are empty and `AudioComponent` has no footstep stream. | The audio system is not validated and the experience is not horror. | S1-05 | Must |
+| Tests and CI | `tests/` and `tools/` do not exist. The README declares the testing strategy as pending. | No automated regression for a codebase that calls itself a “template”. | S1-06 | Must |
+| Export | There is no `export_presets.cfg` or `.gitignore`. `_mcp_game_helper` and the `godot_ai` plugin are in the project. | Release build not reproducible and risk of including dev tools. | S1-07 | Must |
+| Options | There is no settings menu or preference persistence. | Sensitivity, volume, invert Y, and FOV cannot be adjusted. | S1-08 | Should |
+| Usage documentation | The README is a good architectural reference, but a step-by-step guide on “how to create a sector, item, lore, and ending” is missing. | High adoption curve for whoever copies the template. | S1-09 | Should |
+| Accessibility | No subtitles for audio lore, text scaling, or remapping. | The template excludes part of the audience. | S1-10 | Should |
+| Localization | UI strings are hardcoded in Portuguese. | i18n not prepared for derived games. | S1-11 | Should |
+| Dev tools | `scripts/dev/` does not exist. | Slow debugging and iteration. | S1-12 | Should |
+| Interaction polish | No outline, contextual verb, or hold progress. | Weak interaction feedback for an exploration game. | S1-13 | Should |
+| Orphan resources | `CharacterStats`, `StaminaData`, and `ItemDefinition.effects` are reserved with no consumer; the README asks for a decision. | Template carries dead and ambiguous fields. | S1-14 | Should |
+| Performance, branding, and variation | No performance targets, custom identity, or third sector. | Less credible and less useful template. | S1-15 to S1-19 | Nice |
 
-## Tarefas
+## Tasks
 
-### Must Have (Caminho Crítico)
+### Must Have (Critical Path)
 
-| ID | Tarefa | Agent/Owner | Est. Dias | Dependências | Critérios de Aceite |
+| ID | Task | Agent/Owner | Est. Days | Dependencies | Acceptance Criteria |
 |---|---|---|---|---|---|
-| S1-01 | Fechar o fluxo de UI: menu principal, pausa, game over e ending | ui-programmer + godot-specialist | 2,0 | — | `scenes/ui/main_menu.tscn` vira a cena principal e o boot cai em MENU com Novo Jogo, Opções (placeholder) e Sair. `game.tscn` recebe `PauseMenu`, `GameOverScreen` e `EndingScreen` em `CanvasLayer` com `PROCESS_MODE_ALWAYS`, ligados a `pause_requested`, `player_died`, `ending_requested` e `game_state_changed`. `GameManager.start_new_game()` reinicia a sessão e recarrega `game.tscn` quando chamado de GAME_OVER/ENDING; `go_to_menu()` encontra a cena sem warning. Pausa, morte, ending e restart não deixam mouse preso nem árvore pausada. Validação headless de boot, novo jogo, pausa, morte, ending e restart sem `ERROR`/`WARNING`. |
-| S1-02 | Corrigir progressão de lore/ending sob pausa e múltiplos unlocks | gameplay-programmer + ui-programmer | 0,5 | S1-01 | `LoreReader` enfileira unlocks, pausa uma única vez e mantém `_was_running` correto; fechar o leitor retoma o jogo uma única vez. `GameManager` guarda ending pendente quando a avaliação ocorre em PAUSED e o dispara ao retomar. Teste headless coleta um item com 2 lore no mesmo frame, confirma que o ending é emitido e que o estado final não é PAUSED. Nenhum `lore_unlocked` é perdido. |
-| S1-03 | HUD mínimo e feedback de interação | ui-programmer | 0,5 | S1-01, S1-02 | Crosshair e prompt contextual (“E — Interagir” / “Segure E”) via `EventBus.interaction_focus_changed`. Toast de item coletado via `EventBus.item_collected`; painel de status via `EventBus.status_requested` com contagem de itens/lore, usando getters read-only novos no `ItemManager`. HUD não consome input de gameplay e permanece legível em 1080p e 720p. Sem warnings headless. |
-| S1-04 | Conteúdo de demonstração do loop completo | level-designer + gameplay-programmer + writer | 2,0 | S1-03 | `sector_01` fechado com paredes, iluminação e 2 itens coletáveis; `sector_02` mínimo acessível por `SectorGate`. `resources/items/`, `resources/lore/` e `scenes/items/` criados com pelo menos 2 itens e 2 entradas de lore; `resources/levels/sector_02_data.tres` registrado em `game.tscn`. Cadeia completa: coletar A → lore A; coletar B → lore B; A+B completa → `ending_id`; `EndingTrigger` solicita o ending. `DeathTrigger` causa game over e `SectorGate` troca de setor reposicionando o player. Percurso de 5–10 min sem warnings/erros. |
-| S1-05 | Áudio placeholder e mix básico | sound-designer + gameplay-programmer | 0,5 | — | Pelo menos 1 loop de menu, 1 de gameplay, 1 de game over, 1 de ending, 2 SFX de UI e 1 stream de passos. `SoundManager.ui_sounds` e `music_tracks` preenchidos; `AudioComponent` com stream. Buses Music, SFX e UI audíveis e balanceados; nenhum stream nulo em runtime. Créditos e licenças CC0 registrados em `assets/audio/CREDITS.md`. |
-| S1-06 | Suíte de testes headless e script de validação | qa-tester + godot-specialist | 1,0 | S1-04 | `tests/runner.gd` (SceneTree) executa casos unitários e de integração com resumo pass/fail e exit code. Cobertura mínima: `ItemManager` (coleta idempotente, lore completo, endings), `LevelManager` (registro/duplicata), triggers (morte/ending), carregamento de `game.tscn` e fluxo de UI de S1-01/S1-02. `tools/validate.sh` roda `--headless --editor --quit`, `--quit-after 3` e a suíte, falhando em `ERROR`/`WARNING`. `tests/README.md` documenta como rodar. |
-| S1-07 | Pipeline de export Linux e isolamento das ferramentas de dev | devops-engineer + godot-specialist | 1,0 | S1-01, S1-06 | `export_presets.cfg` para Linux/X11. `tools/export_release.sh` gera um staging limpo sem `addons/godot_ai`, sem `_mcp_game_helper`, sem a entrada do plugin em `[editor_plugins]`, sem `tests/`, `tools/` e `.godot/`. O binário exportado inicia no menu, começa um novo jogo e chega ao setor; o log não referencia `godot_ai`. `.gitignore` cobre `.godot/`, `build/`, `*.log` e `*.tmp`. README documenta o comando e a limitação de não haver git inicializado. |
+| S1-01 | Close the UI flow: main menu, pause, game over, and ending | ui-programmer + godot-specialist | 2.0 | — | `scenes/ui/main_menu.tscn` becomes the main scene and boot lands on MENU with New Game, Options (placeholder), and Quit. `game.tscn` receives `PauseMenu`, `GameOverScreen`, and `EndingScreen` in a `CanvasLayer` with `PROCESS_MODE_ALWAYS`, connected to `pause_requested`, `player_died`, `ending_requested`, and `game_state_changed`. `GameManager.start_new_game()` restarts the session and reloads `game.tscn` when called from GAME_OVER/ENDING; `go_to_menu()` finds the scene without warning. Pause, death, ending, and restart do not leave the mouse trapped or the tree paused. Headless validation of boot, new game, pause, death, ending, and restart without `ERROR`/`WARNING`. |
+| S1-02 | Fix lore/ending progression under pause and multiple unlocks | gameplay-programmer + ui-programmer | 0.5 | S1-01 | `LoreReader` queues unlocks, pauses once, and keeps `_was_running` correct; closing the reader resumes the game once. `GameManager` holds a pending ending when evaluation occurs while PAUSED and fires it on resume. Headless test collects an item with 2 lore in the same frame, confirms the ending is emitted, and that the final state is not PAUSED. No `lore_unlocked` is lost. |
+| S1-03 | Minimal HUD and interaction feedback | ui-programmer | 0.5 | S1-01, S1-02 | Crosshair and contextual prompt (“E — Interact” / “Hold E”) via `EventBus.interaction_focus_changed`. Item-collected toast via `EventBus.item_collected`; status panel via `EventBus.status_requested` with item/lore counts, using new read-only getters in `ItemManager`. HUD does not consume gameplay input and remains legible at 1080p and 720p. No headless warnings. |
+| S1-04 | Full-loop demo content | level-designer + gameplay-programmer + writer | 2.0 | S1-03 | `sector_01` closed with walls, lighting, and 2 collectible items; minimal `sector_02` accessible via `SectorGate`. `resources/items/`, `resources/lore/`, and `scenes/items/` created with at least 2 items and 2 lore entries; `resources/levels/sector_02_data.tres` registered in `game.tscn`. Full chain: collect A → lore A; collect B → lore B; A+B complete → `ending_id`; `EndingTrigger` requests the ending. `DeathTrigger` causes game over and `SectorGate` switches sectors by repositioning the player. 5–10 min run without warnings/errors. |
+| S1-05 | Placeholder audio and basic mix | sound-designer + gameplay-programmer | 0.5 | — | At least 1 menu loop, 1 gameplay loop, 1 game over, 1 ending, 2 UI SFX, and 1 footstep stream. `SoundManager.ui_sounds` and `music_tracks` populated; `AudioComponent` with stream. Music, SFX, and UI buses audible and balanced; no null streams at runtime. CC0 credits and licenses recorded in `assets/audio/CREDITS.md`. |
+| S1-06 | Headless test suite and validation script | qa-tester + godot-specialist | 1.0 | S1-04 | `tests/runner.gd` (SceneTree) runs unit and integration cases with pass/fail summary and exit code. Minimum coverage: `ItemManager` (idempotent collection, complete lore, endings), `LevelManager` (registration/duplicate), triggers (death/ending), loading `game.tscn`, and the S1-01/S1-02 UI flow. `tools/validate.sh` runs `--headless --editor --quit`, `--quit-after 3`, and the suite, failing on `ERROR`/`WARNING`. `tests/README.md` documents how to run it. |
+| S1-07 | Linux export pipeline and dev-tool isolation | devops-engineer + godot-specialist | 1.0 | S1-01, S1-06 | `export_presets.cfg` for Linux/X11. `tools/export_release.sh` generates clean staging without `addons/godot_ai`, without `_mcp_game_helper`, without the plugin entry in `[editor_plugins]`, and without `tests/`, `tools/`, and `.godot/`. The exported binary starts at the menu, starts a new game, and reaches the sector; the log does not reference `godot_ai`. `.gitignore` covers `.godot/`, `build/`, `*.log`, and `*.tmp`. README documents the command and the limitation that git is not initialized. |
 
-**Total Must Have:** 7,5 dias.
+**Must Have total:** 7.5 days.
 
 ### Should Have
 
-| ID | Tarefa | Agent/Owner | Est. Dias | Dependências | Critérios de Aceite |
+| ID | Task | Agent/Owner | Est. Days | Dependencies | Acceptance Criteria |
 |---|---|---|---|---|---|
-| S1-08 | Menu de opções e persistência de preferências | ui-programmer + godot-specialist | 1,0 | S1-01 | Sensibilidade do mouse, volume Master/Music/SFX/UI, inverter Y e FOV ajustáveis; valores salvos em `user://settings.cfg` e aplicados no boot. Botão “Restaurar padrões”. |
-| S1-09 | Guia de uso do template e checklist de release | writer + producer | 1,0 | S1-04, S1-07 | `docs/guides/como-criar-setor.md`, `docs/guides/itens-lore-endings.md` e `docs/guides/release-checklist.md` com exemplos copiáveis; README linka os guias; `LICENSE` do código e créditos de assets definidos. |
-| S1-10 | Acessibilidade base | accessibility-specialist + ui-programmer | 1,5 | S1-01, S1-03 | Legendas para lore com áudio; escala de texto de 100% a 150%; remapeamento das ações principais; opção de reduzir shake/motion. Testado em 1080p e 720p. |
-| S1-11 | Scaffold de localização | localization-lead + ui-programmer | 1,0 | S1-01, S1-03 | Strings de UI em CSV; `tr()` aplicado nos textos de interface; locales `pt_BR`, `en` e `es` com fallback; troca de idioma em runtime; pipeline documentado. |
-| S1-12 | Ferramentas de desenvolvimento | tools-programmer | 0,5 | S1-04 | Overlay F3 com FPS, estado global, setor e posição; teleporte para spawn; desbloquear todo o lore; recarregar setor. Ferramentas disponíveis apenas em builds de debug. |
-| S1-13 | Polimento de interação | ui-programmer + technical-artist | 1,0 | S1-03, S1-04 | Outline/highlight no alvo em foco; verbo por tipo de interativo; progresso visual de hold; som sutil de foco. Sem custo perceptível de performance. |
-| S1-14 | Resolver recursos órfãos e campos reservados | godot-specialist + game-designer | 0,5 | — | Decidir e documentar o destino de `CharacterStats`, `StaminaData` e `ItemDefinition.effects`: dar consumidor no escopo do template ou remover os campos e recursos. README e ADRs atualizados; nenhum campo reservado sem justificativa. |
+| S1-08 | Options menu and preference persistence | ui-programmer + godot-specialist | 1.0 | S1-01 | Mouse sensitivity, Master/Music/SFX/UI volume, invert Y, and FOV adjustable; values saved in `user://settings.cfg` and applied at boot. “Restore Defaults” button. |
+| S1-09 | Template usage guide and release checklist | writer + producer | 1.0 | S1-04, S1-07 | `docs/guides/como-criar-setor.md`, `docs/guides/itens-lore-endings.md`, and `docs/guides/release-checklist.md` with copyable examples; README links the guides; code `LICENSE` and asset credits defined. |
+| S1-10 | Base accessibility | accessibility-specialist + ui-programmer | 1.5 | S1-01, S1-03 | Subtitles for audio lore; text scale from 100% to 150%; remapping of main actions; option to reduce shake/motion. Tested at 1080p and 720p. |
+| S1-11 | Localization scaffold | localization-lead + ui-programmer | 1.0 | S1-01, S1-03 | UI strings in CSV; `tr()` applied to interface texts; `en`, `pt_BR`, and `es` locales with fallback; runtime language switching; documented pipeline. |
+| S1-12 | Development tools | tools-programmer | 0.5 | S1-04 | F3 overlay with FPS, global state, sector, and position; teleport to spawn; unlock all lore; reload sector. Tools available only in debug builds. |
+| S1-13 | Interaction polish | ui-programmer + technical-artist | 1.0 | S1-03, S1-04 | Outline/highlight on the focused target; verb per interactable type; visual hold progress; subtle focus sound. No perceptible performance cost. |
+| S1-14 | Resolve orphan resources and reserved fields | godot-specialist + game-designer | 0.5 | — | Decide and document the fate of `CharacterStats`, `StaminaData`, and `ItemDefinition.effects`: give them a consumer within the template scope or remove the fields and resources. README and ADRs updated; no reserved field without justification. |
 
 ### Nice to Have
 
-| ID | Tarefa | Agent/Owner | Est. Dias | Dependências | Critérios de Aceite |
+| ID | Task | Agent/Owner | Est. Days | Dependencies | Acceptance Criteria |
 |---|---|---|---|---|---|
-| S1-15 | Orçamento de performance e profiling | performance-analyst | 0,5 | S1-04 | Metas de 60 FPS em 1080p; orçamento de draw calls, triângulos e memória; relatório com gargalos e recomendações. |
-| S1-16 | Branding do template | art-director | 0,5 | — | Ícone, splash e nome próprios; nenhuma referência a IP de jogo específico. |
-| S1-17 | Terceiro setor / vertical slice | level-designer | 1,5 | S1-04 | Setor adicional com variação de iluminação e áudio, conectado por gate; opcional para demonstrar escala. |
-| S1-18 | CI remoto e versionamento | devops-engineer | 0,5 | S1-06, S1-07 | `git init` e workflow de CI rodando `tools/validate.sh` e export; branch protection documentada. Requer decisão do usuário sobre repositório remoto. |
-| S1-19 | Revisão de ADRs pós-UI | lead-programmer | 0,5 | S1-01, S1-02 | ADR-0007 para fluxo de UI/menus e pausa; ADRs existentes atualizados se houver desvio. |
+| S1-15 | Performance budget and profiling | performance-analyst | 0.5 | S1-04 | 60 FPS targets at 1080p; budget for draw calls, triangles, and memory; report with bottlenecks and recommendations. |
+| S1-16 | Template branding | art-director | 0.5 | — | Custom icon, splash, and name; no reference to a specific game IP. |
+| S1-17 | Third sector / vertical slice | level-designer | 1.5 | S1-04 | Additional sector with lighting and audio variation, connected by a gate; optional to demonstrate scale. |
+| S1-18 | Remote CI and versioning | devops-engineer | 0.5 | S1-06, S1-07 | `git init` and CI workflow running `tools/validate.sh` and export; branch protection documented. Requires a user decision on the remote repository. |
+| S1-19 | Post-UI ADR review | lead-programmer | 0.5 | S1-01, S1-02 | ADR-0007 for UI/menu and pause flow; existing ADRs updated if there is deviation. |
 
-## Fora de Escopo neste Sprint
+## Out of Scope in This Sprint
 
-- Combate, inimigos, dano, HP, respawn e retry.
-- Save/load e persistência de sessão (o template é sessão única por design).
-- Multiplayer, loja, telemetria e live ops.
-- Arte final, narrativa longa e localização completa.
-- Acessibilidade avançada, menu de opções, ferramentas de dev e polimento de interação (backlog Should/Nice).
+- Combat, enemies, damage, HP, respawn, and retry.
+- Save/load and session persistence (the template is single-session by design).
+- Multiplayer, store, telemetry, and live ops.
+- Final art, long-form narrative, and complete localization.
+- Advanced accessibility, options menu, dev tools, and interaction polish (Should/Nice backlog).
 
-## Ordem de Execução Recomendada
+## Recommended Execution Order
 
-1. **S1-01** — sem UI de fluxo, o resto não pode ser validado de ponta a ponta.
-2. **S1-02** — corrige o soft-lock de lore/ending antes de criar conteúdo.
-3. **S1-03** — dá feedback mínimo para testar interação.
-4. **S1-04** — monta o loop demonstrável.
-5. **S1-05** — pode rodar em paralelo com S1-04.
-6. **S1-06** — depois do conteúdo, para testar o fluxo real.
-7. **S1-07** — por último, com UI e testes estáveis.
+1. **S1-01** — without flow UI, the rest cannot be validated end to end.
+2. **S1-02** — fixes the lore/ending soft-lock before creating content.
+3. **S1-03** — provides minimal feedback to test interaction.
+4. **S1-04** — builds the demonstrable loop.
+5. **S1-05** — can run in parallel with S1-04.
+6. **S1-06** — after content, to test the real flow.
+7. **S1-07** — last, with UI and tests stable.
 
-## Carryover do Sprint Anterior
+## Previous Sprint Carryover
 
-| Tarefa | Motivo | Nova Estimativa |
+| Task | Reason | New Estimate |
 |---|---|---|
-| Nenhuma | Este é o primeiro sprint de produção do template. A base arquitetural anterior já está concluída e validada. | — |
+| None | This is the template's first production sprint. The earlier architectural baseline is already complete and validated. | — |
 
-## Riscos
+## Risks
 
-| Risco | Probabilidade | Impacto | Mitigação |
+| Risk | Probability | Impact | Mitigation |
 |---|---|---|---|
-| R-01 — UI de fluxo ausente trava o jogo após morte/ending | Alta | Alto | S1-01 é a primeira tarefa; teste headless cobre boot, pausa, morte, ending e restart. |
-| R-02 — Export inclui `_mcp_game_helper`/`godot_ai` e quebra o build | Média | Alto | Staging limpo em `tools/export_release.sh`; validar o binário exportado antes de fechar o sprint. |
-| R-03 — Sem git/CI, regressões passam despercebidas | Alta | Médio | Repositório git com tag `v1.0.0-rc.1` e workflow de CI rodando gate + export em push/PR; falta configurar remote e branch protection. |
-| R-04 — Warnings tratados como erro quebram testes | Média | Médio | Rodar `--headless --editor --quit` e a suíte antes de cada entrega; evitar `:=` a partir de `Variant`. |
-| R-05 — Escopo virar jogo completo | Média | Alto | Demo de 2 setores em graybox; arte final e narrativa longa fora de escopo. |
-| R-06 — Licença de assets de áudio incerta | Baixa | Médio | Usar apenas CC0 e registrar créditos. |
-| R-07 — Incompatibilidade Godot/LimboAI | Baixa | Alto | Pinar Godot 4.8 e LimboAI 1.8.1; validar headless e export. |
-| R-08 — Soft-lock por múltiplos `lore_unlocked` | Alta | Alto | S1-02 com teste dedicado de item com 2 lore no mesmo frame. |
+| R-01 — Missing flow UI hangs the game after death/ending | High | High | S1-01 is the first task; headless test covers boot, pause, death, ending, and restart. |
+| R-02 — Export includes `_mcp_game_helper`/`godot_ai` and breaks the build | Medium | High | Clean staging in `tools/export_release.sh`; validate the exported binary before closing the sprint. |
+| R-03 — Without git/CI, regressions go unnoticed | High | Medium | Git repository with `v1.0.0-rc.1` tag and CI workflow running gate + export on push/PR; remote and branch protection still to be configured. |
+| R-04 — Warnings treated as errors break tests | Medium | Medium | Run `--headless --editor --quit` and the suite before each delivery; avoid `:=` from `Variant`. |
+| R-05 — Scope turns into a complete game | Medium | High | Graybox 2-sector demo; final art and long-form narrative out of scope. |
+| R-06 — Uncertain audio asset license | Low | Medium | Use only CC0 and record credits. |
+| R-07 — Godot/LimboAI incompatibility | Low | High | Pin Godot 4.8 and LimboAI 1.8.1; validate headless and export. |
+| R-08 — Soft-lock from multiple `lore_unlocked` | High | High | S1-02 with a dedicated test for an item with 2 lore in the same frame. |
 
-## Dependências Externas
+## External Dependencies
 
-- Godot 4.8 em `/mnt/Xray256/Godot v4.8 stable/Godot v4.8 stable`.
-- LimboAI 1.8.1 e plugin Godot AI 4.4.2 já instalados em `addons/`.
-- Assets de áudio CC0 obtidos de fonte com licença verificável (ou gerados localmente).
-- Ambiente headless do Godot (`--headless`) disponível para testes e export.
-- Repositório git local inicializado em `main`, com tag `v1.0.0-rc.1`; o CI remoto depende de configurar o remote no GitHub.
-- Sign-off do usuário para eventuais desvios dos ADRs 0001–0006.
+- Godot 4.8 at `/mnt/Xray256/Godot v4.8 stable/Godot v4.8 stable`.
+- LimboAI 1.8.1 and Godot AI 4.4.2 plugin already installed in `addons/`.
+- CC0 audio assets obtained from a source with a verifiable license (or generated locally).
+- Godot headless environment (`--headless`) available for tests and export.
+- Local git repository initialized on `main`, with tag `v1.0.0-rc.1`; remote CI depends on configuring the remote on GitHub.
+- User sign-off for any deviations from ADRs 0001–0006.
 
-## Definição de Pronto (DoD) do Sprint
+## Sprint Definition of Done (DoD)
 
-- [ ] Todas as tarefas Must Have concluídas.
-- [ ] Todos os critérios de aceite atendidos.
-- [ ] Nenhum bug S1 ou S2 nas features entregues.
-- [ ] `tools/validate.sh` termina com exit code 0 e sem `ERROR`/`WARNING`.
-- [ ] Export Linux inicia no menu, começa um novo jogo e chega ao setor.
-- [ ] Documentos atualizados para qualquer desvio de design ou arquitetura.
-- [ ] Código revisado por lead-programmer ou godot-specialist.
-- [ ] Loop de demonstração jogável de ponta a ponta em até 10 minutos.
+- [ ] All Must Have tasks completed.
+- [ ] All acceptance criteria met.
+- [ ] No S1 or S2 bugs in delivered features.
+- [ ] `tools/validate.sh` ends with exit code 0 and no `ERROR`/`WARNING`.
+- [ ] Linux export starts at the menu, starts a new game, and reaches the sector.
+- [ ] Documents updated for any design or architecture deviation.
+- [ ] Code reviewed by lead-programmer or godot-specialist.
+- [ ] Demo loop playable end to end in up to 10 minutes.

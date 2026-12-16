@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
-# Validação headless do template (S1-06).
+# Headless validation of the template (S1-06).
 #
-# Roda importação/compilação, boot da cena inicial, runner de testes e os smoke
-# tests focados. Falha se qualquer etapa retornar exit code diferente de zero ou
-# se o log contiver ERROR/WARNING.
+# Runs import/compilation, initial scene boot, the test runner, and the focused
+# smoke tests. Fails if any step returns a non-zero exit code or if the log
+# contains ERROR/WARNING.
 #
-# Uso:
+# Usage:
 #   tools/validate.sh
-#   GODOT_BIN=/caminho/para/godot tools/validate.sh
+#   GODOT_BIN=/path/to/godot tools/validate.sh
 
 set -u
 
@@ -15,13 +15,13 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 GODOT_BIN="${GODOT_BIN:-/mnt/Xray256/Godot v4.8 stable/Godot v4.8 stable}"
 
 if [[ ! -x "$GODOT_BIN" ]]; then
-	echo "ERRO: binário do Godot não encontrado ou sem permissão: $GODOT_BIN" >&2
-	echo "Defina GODOT_BIN com o caminho correto." >&2
+	echo "ERROR: Godot binary not found or not executable: $GODOT_BIN" >&2
+	echo "Set GODOT_BIN to the correct path." >&2
 	exit 1
 fi
 
 if [[ ! -f "$ROOT/project.godot" ]]; then
-	echo "ERRO: project.godot não encontrado em $ROOT" >&2
+	echo "ERROR: project.godot not found in $ROOT" >&2
 	exit 1
 fi
 
@@ -41,12 +41,12 @@ run_step() {
 	issues="$(grep -nE "ERROR|WARNING" "$log" || true)"
 
 	if [[ $code -ne 0 || -n "$issues" ]]; then
-		echo "FALHOU: $name (exit $code)"
+		echo "FAILED: $name (exit $code)"
 		if [[ -n "$issues" ]]; then
-			echo "Ocorrências de ERROR/WARNING:"
+			echo "ERROR/WARNING occurrences:"
 			echo "$issues" | head -20
 		fi
-		echo "Últimas linhas do log:"
+		echo "Last log lines:"
 		tail -20 "$log"
 		FAILED=1
 	else
@@ -54,7 +54,7 @@ run_step() {
 	fi
 }
 
-echo "Projeto: $ROOT"
+echo "Project: $ROOT"
 echo "Godot:   $GODOT_BIN"
 echo ""
 
@@ -88,9 +88,9 @@ run_step "content_smoke" \
 echo ""
 
 if [[ $FAILED -ne 0 ]]; then
-	echo "Validação FALHOU."
+	echo "Validation FAILED."
 	exit 1
 fi
 
-echo "Validação OK: nenhum ERROR/WARNING e todos os testes passaram."
+echo "Validation OK: no ERROR/WARNING and all tests passed."
 exit 0

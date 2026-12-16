@@ -23,7 +23,7 @@
   <rect width="1920" height="1080" fill="url(#bg)"/>
   <ellipse cx="960" cy="600" rx="520" ry="460" fill="url(#glow)"/>
 
-  <!-- Marca central: porta iluminada com silhueta -->
+  <!-- Center mark: lit doorway with silhouette -->
   <g transform="translate(794 374) scale(0.65)">
     <path d="M154 414 V244 a102 102 0 0 1 204 0 V414" fill="none"
           stroke="#3d4750" stroke-width="14" stroke-linecap="round"/>
@@ -34,15 +34,15 @@
     <circle cx="256" cy="248" r="4" fill="#ffe8b8" opacity="0.9"/>
   </g>
 
-  <!-- Identidade -->
+  <!-- Identity -->
   <text x="960" y="812" text-anchor="middle" fill="#c7ced5"
         font-family="DejaVu Sans, sans-serif" font-size="46"
         letter-spacing="14">HORROR TEMPLATE</text>
   <text x="960" y="856" text-anchor="middle" fill="#68737d"
         font-family="DejaVu Sans, sans-serif" font-size="17"
-        letter-spacing="6">UM PONTO DE PARTIDA PARA O SEU JOGO</text>
+        letter-spacing="6">A STARTING POINT FOR YOUR GAME</text>
 
-  <!-- Linha de chão e poeira -->
+  <!-- Floor line and dust -->
   <rect x="700" y="640" width="520" height="2" fill="#3d4750" opacity="0.55"/>
   <circle cx="748" cy="606" r="2" fill="#ffd89a" opacity="0.35"/>
   <circle cx="1186" cy="588" r="1.5" fill="#ffd89a" opacity="0.3"/>

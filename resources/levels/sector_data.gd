@@ -1,28 +1,29 @@
 class_name SectorData
 extends Resource
-## Descrição data-driven de um setor carregável (ADR-0005).
+## Data-driven description of a loadable sector (ADR-0005).
 ##
-## É o contrato entre o LevelManager e o conteúdo do setor: não conhece a cena
-## atual nem o GameManager, e não carrega nada por si só. O LevelManager valida,
-## registra e usa estes dados para carregar e posicionar o Player.
+## It is the contract between the LevelManager and the sector content: it does
+## not know the current scene or the GameManager, and does not load anything by
+## itself. The LevelManager validates, registers, and uses this data to load
+## and position the Player.
 
 
-## ID estável do setor (snake_case); obrigatório para is_valid().
+## Stable sector ID (snake_case); required for is_valid().
 @export var id: StringName = &""
-## Cena do setor; obrigatória para is_valid(). Deve ser uma PackedScene válida.
+## Sector scene; required for is_valid(). Must be a valid PackedScene.
 @export var scene: PackedScene
-## Nome exibível em UI/transições; sem efeito de carregamento.
+## Display name in UI/transitions; has no loading effect.
 @export var display_name: String = ""
-## Contexto de música repassado ao SoundManager ao entrar no setor.
+## Music context passed to the SoundManager when entering the sector.
 @export var music_context: StringName = &"gameplay"
-## Mapa spawn_id -> posição (Vector3) ou nó Node3D de spawn. O LevelManager cai
-## para o primeiro spawn disponível e depois para o PlayerSpawn da cena.
+## Map spawn_id -> position (Vector3) or spawn Node3D. The LevelManager falls
+## back to the first available spawn and then to the scene's PlayerSpawn.
 @export var spawn_points: Dictionary = {}
-## IDs de setores alcançáveis a partir deste. Apenas metadado de progressão:
-## o carregamento concreto vem de SectorGate/LevelManager, não daqui.
+## IDs of sectors reachable from this one. Progression metadata only: concrete
+## loading comes from SectorGate/LevelManager, not from here.
 @export var next_sectors: Array[StringName] = []
 
 
-## Retorna true quando o setor tem id e cena utilizáveis.
+## Returns true when the sector has a usable id and scene.
 func is_valid() -> bool:
 	return not id.is_empty() and scene != null

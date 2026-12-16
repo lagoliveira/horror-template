@@ -1,39 +1,39 @@
-# Relatório de QA e Hardening — Template de Horror (FASE 5 / team-polish)
+# QA and Hardening Report — Horror Template (PHASE 5 / team-polish)
 
-> **Data:** 2026-12-09
-> **Responsável:** QA Lead / agente principal
-> **Escopo:** regressão completa, casos de borda de áudio/UI, soak, stress,
-> performance e validação do binário exportado.
-> **Veredito:** **PASS** — gate, performance e release verdes; uma limitação de
-> encerramento forçado documentada e sem impacto no fluxo real do jogador.
+> **Date:** 2026-12-09
+> **Owner:** QA Lead / main agent
+> **Scope:** full regression, audio/UI edge cases, soak, stress, performance,
+> and exported binary validation.
+> **Verdict:** **PASS** — gate, performance, and release green; one documented
+> forced-shutdown limitation with no impact on the real player flow.
 
 ---
 
-## 1. Matriz de execução
+## 1. Execution matrix
 
-| # | Frente | Comando | Resultado |
+| # | Track | Command | Result |
 |---|---|---|---|
-| 1 | Gate oficial | `tools/validate.sh` | **OK** — 6 etapas, 0 `ERROR`/`WARNING` |
+| 1 | Official gate | `tools/validate.sh` | **OK** — 6 steps, 0 `ERROR`/`WARNING` |
 | 2 | Editor/import | `--headless --editor --quit` | **OK** |
 | 3 | Boot | `--headless --quit-after 3` | **OK** |
-| 4 | Runner unitário/integração | `tests/runner.gd` | **OK** — 99 passaram, 0 falharam |
-| 5 | Áudio | `tests/audio_smoke.gd` | **OK** — 89 verificações |
-| 6 | UI | `tests/ui_smoke.gd` | **OK** — 35 verificações |
-| 7 | Conteúdo | `tests/content_smoke.gd` | **OK** — 43 verificações |
-| 8 | Performance headless | `tools/perf_check.sh --headless` | **OK** — 14 verificações |
-| 9 | Performance windowed | `tools/perf_check.sh --windowed` | **OK** — 23 verificações |
-| 10 | Soak headless | `--headless --quit-after 900` | **OK** — sem erro/warning |
-| 11 | Encerramento real | quit gracioso com driver de áudio | **OK** — sem vazamentos no log |
-| 12 | Export release | `tools/export_release.sh` | **OK** — boot + `--release-smoke` |
+| 4 | Unit/integration runner | `tests/runner.gd` | **OK** — 99 passed, 0 failed |
+| 5 | Audio | `tests/audio_smoke.gd` | **OK** — 89 checks |
+| 6 | UI | `tests/ui_smoke.gd` | **OK** — 35 checks |
+| 7 | Content | `tests/content_smoke.gd` | **OK** — 43 checks |
+| 8 | Headless performance | `tools/perf_check.sh --headless` | **OK** — 14 checks |
+| 9 | Windowed performance | `tools/perf_check.sh --windowed` | **OK** — 23 checks |
+| 10 | Headless soak | `--headless --quit-after 900` | **OK** — no error/warning |
+| 11 | Real shutdown | graceful quit with audio driver | **OK** — no leaks in the log |
+| 12 | Release export | `tools/export_release.sh` | **OK** — boot + `--release-smoke` |
 
-**Total de verificações automatizadas:** 99 + 89 + 35 + 43 = **266** checks
-funcionais, além de 37 checks de performance.
+**Total automated checks:** 99 + 89 + 35 + 43 = **266** functional checks, plus
+37 performance checks.
 
 ---
 
-## 2. Gate e regressão
+## 2. Gate and regression
 
-O primeiro `tools/validate.sh` desta fase **falhou** no `ui_smoke`:
+The first `tools/validate.sh` of this phase **failed** in `ui_smoke`:
 
 ```
 ERROR: The object does not have any 'meta' values with the key 'highlight_mesh'.
@@ -41,111 +41,110 @@ ERROR: The object does not have any 'meta' values with the key 'highlight_mesh'.
    scripts/vfx/interaction_highlight.gd:64
 ```
 
-**Causa:** no Godot 4.7, `get_meta(chave, default)` ainda emite `ERROR` quando a
-chave não existe. O caminho de foco com alvo sem o metadado (caso do `FakeTarget`
-do smoke) disparava o erro, e o gate trata `ERROR` como falha.
+**Cause:** in Godot 4.7, `get_meta(key, default)` still emits `ERROR` when the
+key does not exist. The focus path with a target lacking the metadata (the smoke's
+`FakeTarget` case) triggered the error, and the gate treats `ERROR` as failure.
 
-**Correção:** consultar `has_meta()` antes de `get_meta()`, mantendo o suporte ao
-metadado `highlight_mesh` dos gates. Nenhuma mudança de comportamento visual ou
-gameplay.
+**Fix:** check `has_meta()` before `get_meta()`, keeping support for gates'
+`highlight_mesh` metadata. No visual or gameplay behavior change.
 
-**Re-execução:** gate completo verde, sem `ERROR`/`WARNING`.
-
----
-
-## 3. Casos de borda cobertos
-
-### 3.1 Áudio
-
-Adicionados ao `audio_smoke.gd` nesta fase:
-
-- IDs desconhecidos de UI e SFX são ignorados sem alterar o stream atual.
-- Repetir a ambiência ativa não reinicia o loop nem altera o volume.
-- ID de ambiência desconhecido desliga a camada sem erro.
-- Todos os 4 buses têm volume audível, não estão mudos e enviam ao `Master`.
-- Os 21 streams esperados (UI, SFX, música e ambiência) existem e têm duração.
-- Música e ambiência em loop; one-shots sem loop forçado.
-- Pool de 4 vozes de SFX e par de players de ambiência.
-
-### 3.2 UI / fluxo
-
-O `ui_smoke` cobre, entre outros:
-
-- Boot no menu, novo jogo, pausa por menu e por lore.
-- Fila de dois lore no mesmo frame.
-- Ending pendente ao retomar, restart a partir do ending.
-- HUD, prompt contextual e dica de controles com botões de gamepad (B/Start/X).
-- Game over e retorno ao menu.
-
-### 3.3 Conteúdo
-
-O `content_smoke` cobre coleta A/B, ending automático, troca de setor, ending
-explícito, game over e reinício de sessão.
+**Re-run:** full gate green, no `ERROR`/`WARNING`.
 
 ---
 
-## 4. Soak e stress
+## 3. Covered edge cases
 
-| Teste | Carga | Resultado |
+### 3.1 Audio
+
+Added to `audio_smoke.gd` in this phase:
+
+- Unknown UI and SFX IDs are ignored without changing the current stream.
+- Repeating the active ambience does not restart the loop or change volume.
+- Unknown ambience ID turns off the layer without error.
+- All 4 buses have audible volume, are not muted, and send to `Master`.
+- All 21 expected streams (UI, SFX, music, and ambience) exist and have duration.
+- Music and ambience loop; one-shots have no forced loop.
+- 4-voice SFX pool and ambience player pair.
+
+### 3.2 UI / flow
+
+`ui_smoke` covers, among others:
+
+- Boot in menu, new game, pause via menu and via lore.
+- Queue of two lore entries in the same frame.
+- Pending ending on resume, restart from the ending.
+- HUD, contextual prompt, and controls hint with gamepad buttons (B/Start/X).
+- Game over and return to menu.
+
+### 3.3 Content
+
+`content_smoke` covers A/B collection, automatic ending, sector transition,
+explicit ending, game over, and session restart.
+
+---
+
+## 4. Soak and stress
+
+| Test | Load | Result |
 |---|---|---|
-| Soak de boot headless | 900 frames | Sem `ERROR`/`WARNING`; exit 0 |
-| Ciclos de setor | 20 transições (`leak_cycles`) | `delta_objects=6` (≤10), `delta_mem=0.13 MB` (≤2 MB), 0 órfãos |
-| Frame p95 (windowed) | menu/setor 01/setor 02 | 0,53 / 0,83 / 1,13 ms (orçamento 16,67 ms) |
-| Draw calls | pior cenário | 46 (orçamento 500) |
-| Primitivas | pior cenário | 644 (orçamento 1.000.000) |
-| VRAM | pior cenário | 88,46 MB (orçamento 512 MB) |
-| RAM estática | pior cenário | 94,99 MB (orçamento 300 MB) |
-| Luzes com sombra | setor 01 / setor 02 | 3 / 2 (orçamento ≤3) |
-| Carga do setor | startup | 204 ms (orçamento 1.000 ms) |
+| Headless boot soak | 900 frames | No `ERROR`/`WARNING`; exit 0 |
+| Sector cycles | 20 transitions (`leak_cycles`) | `delta_objects=6` (≤10), `delta_mem=0.13 MB` (≤2 MB), 0 orphans |
+| Frame p95 (windowed) | menu/sector 01/sector 02 | 0.53 / 0.83 / 1.13 ms (16.67 ms budget) |
+| Draw calls | worst case | 46 (500 budget) |
+| Primitives | worst case | 644 (1,000,000 budget) |
+| VRAM | worst case | 88.46 MB (512 MB budget) |
+| Static RAM | worst case | 94.99 MB (300 MB budget) |
+| Shadowed lights | sector 01 / sector 02 | 3 / 2 (≤3 budget) |
+| Sector load | startup | 204 ms (1,000 ms budget) |
 
-O soak com driver de áudio real confirmou que o **fechamento normal** libera
-playbacks e streams sem vazamento.
+The soak with a real audio driver confirmed that **normal close** releases
+playbacks and streams without leaks.
 
 ---
 
-## 5. Limitação conhecida
+## 5. Known limitation
 
-`--quit-after` força o encerramento e ignora o gancho de quit gracioso do
-`SoundManager`. Com driver de áudio real, esse caminho específico reporta:
+`--quit-after` forces shutdown and bypasses `SoundManager`'s graceful quit hook.
+With a real audio driver, this specific path reports:
 
 ```
 WARNING: 4 ObjectDB instances were leaked at exit
 ERROR: 2 resources still in use at exit
 ```
 
-Isso **não ocorre** no fluxo do jogador (menu → Sair ou fechar janela) nem no
-gate headless, que não inicia playback. A limitação está documentada no cabeçalho
-de `sound_manager.gd` e no relatório de áudio. Não foi tratada como bug de release
-porque o binário exportado usa o caminho normal de encerramento.
+This **does not occur** in the player flow (menu → Quit or close window) nor in
+the headless gate, which does not start playback. The limitation is documented in
+the `sound_manager.gd` header and in the audio report. It was not treated as a
+release bug because the exported binary uses the normal shutdown path.
 
 ---
 
-## 6. Export de release
+## 6. Release export
 
-`tools/export_release.sh` foi reexecutado após todo o polimento:
+`tools/export_release.sh` was rerun after all polishing:
 
-- Staging limpo sem `addons/godot_ai`, `_mcp_game_helper`, `[editor_plugins]`,
-  `tests/`, `tools/` e `.godot/`.
-- Binário: `build/linux/HorrorTemplate.x86_64`.
-- Boot headless do binário: sem `ERROR`/`WARNING`.
-- `-- --release-smoke`: menu + carga de `sector_01` validados.
-- Nenhuma referência a ferramentas de dev no binário ou nos logs.
+- Clean staging without `addons/godot_ai`, `_mcp_game_helper`, `[editor_plugins]`,
+  `tests/`, `tools/`, and `.godot/`.
+- Binary: `build/linux/HorrorTemplate.x86_64`.
+- Headless boot of the binary: no `ERROR`/`WARNING`.
+- `-- --release-smoke`: menu + `sector_01` load validated.
+- No reference to dev tools in the binary or logs.
 
 ---
 
-## 7. Riscos residuais
+## 7. Residual risks
 
-| Risco | Prob. | Impacto | Mitigação |
+| Risk | Prob. | Impact | Mitigation |
 |---|---|---|---|
-| Balanço de áudio subjetivo | Média | Baixo | Placeholders CC0; revisar com assets finais. |
-| Vazamento no quit forçado | Baixa | Baixo | Documentado; caminho real limpo. |
-| Setor novo sem ambiência | Baixa | Baixo | Registrar ID em `DEFAULT_AMBIENCE_PATHS`/`SECTOR_AMBIENCE`. |
-| Arte final elevar draw calls/VRAM | Média | Médio | Orçamento e `tools/perf_check.sh` já disponíveis. |
+| Subjective audio balance | Medium | Low | CC0 placeholders; revisit with final assets. |
+| Leak on forced quit | Low | Low | Documented; real path clean. |
+| New sector without ambience | Low | Low | Register the ID in `DEFAULT_AMBIENCE_PATHS`/`SECTOR_AMBIENCE`. |
+| Final art raising draw calls/VRAM | Medium | Medium | Budget and `tools/perf_check.sh` already available. |
 
 ---
 
-## 8. Recomendação
+## 8. Recommendation
 
-**Aprovado para sign-off do primeiro polimento.** O template mantém o loop
-jogável, o gate está limpo, o orçamento de performance tem folga ampla e o
-binário de release foi revalidado com o conteúdo final desta rodada.
+**Approved for first polish sign-off.** The template keeps the playable loop, the
+gate is clean, the performance budget has wide margin, and the release binary was
+revalidated with this round's final content.

@@ -1,30 +1,30 @@
 class_name AudioComponent
 extends Component
-## Sons do passo atrelados ao movimento (ADR-0003).
+## Footstep sounds tied to movement (ADR-0003).
 ##
-## O SoundManager cuida de UI e música; este componente cuida do áudio do
-## personagem. Consome context.movement_velocity/is_grounded em vez de recalcular
-## movimento. Sem stream atribuído, o componente permanece silencioso.
+## The SoundManager handles UI and music; this component handles character
+## audio. Consumes context.movement_velocity/is_grounded instead of recalculating
+## movement. Without an assigned stream, the component stays silent.
 
 
-## Player de passos na cena; se ausente, um AudioStreamPlayer3D é criado em
-## runtime no bus SFX.
+## Footstep player in the scene; if absent, an AudioStreamPlayer3D is created at
+## runtime on the SFX bus.
 @export var footstep_player_path: NodePath
-## Intervalo base entre passos (segundos), modulado pela velocidade.
+## Base interval between steps (seconds), modulated by speed.
 @export var step_interval: float = 0.45
-## Velocidade horizontal mínima para emitir passos.
+## Minimum horizontal speed to emit footsteps.
 @export var min_speed: float = 0.5
-## Stream do passo. Atribuído no Player; se nulo, o componente fica silencioso.
+## Footstep stream. Assigned on the Player; if null, the component stays silent.
 @export var footstep_stream: AudioStream
 
-@export_group("Variação de passos")
-## Variantes de passo andando; vazio usa os placeholders CC0 do template.
+@export_group("Footstep Variation")
+## Walking footstep variants; empty uses the template's CC0 placeholders.
 @export var walk_variants: Array[AudioStream] = []
-## Variantes de passo correndo; vazio usa os placeholders CC0 do template.
+## Running footstep variants; empty uses the template's CC0 placeholders.
 @export var run_variants: Array[AudioStream] = []
-## Velocidade horizontal (unidades/s) a partir da qual usa as variantes de corrida.
+## Horizontal speed (units/s) from which running variants are used.
 @export var run_speed_threshold: float = 4.0
-## Jitter de pitch por passo, em fração (0,04 = ±4%).
+## Pitch jitter per step, as a fraction (0.04 = ±4%).
 @export_range(0.0, 0.2, 0.005) var pitch_jitter: float = 0.04
 
 
@@ -50,8 +50,8 @@ func component_id() -> StringName:
 	return &"Audio"
 
 
-## Resolve o player de passos; se não houver, cria um no bus SFX para não
-## depender da cena. O stream é opcional e pode ser atribuído depois.
+## Resolves the footstep player; if absent, creates one on the SFX bus so it
+## does not depend on the scene. The stream is optional and can be assigned later.
 func on_initialized() -> void:
 	_footstep_player = get_node_or_null(footstep_player_path) as AudioStreamPlayer3D
 
@@ -61,17 +61,17 @@ func on_initialized() -> void:
 		_footstep_player.bus = &"SFX"
 		add_child(_footstep_player)
 
-	# O stream pode vir da cena (player.tscn); não sobrescreve um stream já
-	# configurado diretamente no player.
+	# The stream may come from the scene (player.tscn); does not overwrite a stream
+	# already configured directly on the player.
 	if _footstep_player.stream == null and footstep_stream != null:
 		_footstep_player.stream = footstep_stream
 
 	_load_variants()
 
 
-## Carrega as variantes de passo: usa os arrays exportados quando preenchidos e,
-## caso contrário, os placeholders CC0 do template. Ausências são ignoradas para
-## não derrubar o componente em instalações parciais.
+## Loads the footstep variants: uses the exported arrays when filled and,
+## otherwise, the template's CC0 placeholders. Missing files are ignored so the
+## component does not break in partial installations.
 func _load_variants() -> void:
 	_walk_variants.clear()
 	_run_variants.clear()
@@ -87,7 +87,7 @@ func _load_variants() -> void:
 		_append_non_null(run_variants, _run_variants)
 
 
-## Carrega os caminhos existentes para o pool de destino.
+## Loads existing paths into the target pool.
 func _append_loaded(paths: Array[String], target: Array[AudioStream]) -> void:
 	for path in paths:
 		var stream := load(path) as AudioStream
@@ -96,16 +96,16 @@ func _append_loaded(paths: Array[String], target: Array[AudioStream]) -> void:
 			target.append(stream)
 
 
-## Copia streams não nulos de um array exportado para o pool interno.
+## Copies non-null streams from an exported array into the internal pool.
 func _append_non_null(source: Array[AudioStream], target: Array[AudioStream]) -> void:
 	for stream in source:
 		if stream != null:
 			target.append(stream)
 
 
-## Emite passos com base na velocidade horizontal e no contato com o chão.
-## Zera o timer quando parado ou no ar; toca apenas se houver stream. O intervalo
-## diminui com o aumento da velocidade, dentro de uma faixa limitada.
+## Emits footsteps based on horizontal speed and floor contact.
+## Resets the timer when stopped or airborne; plays only if there is a stream. The
+## interval decreases with increasing speed, within a limited range.
 func update_from_context(delta: float) -> void:
 	if not is_initialized or _footstep_player == null:
 		return
@@ -142,8 +142,8 @@ func update_from_context(delta: float) -> void:
 	_footstep_player.play()
 
 
-## Escolhe a variante em round-robin conforme a velocidade: corrida acima do
-## limiar, caminhada abaixo. Sem variantes, mantém o stream base da cena.
+## Picks the variant round-robin according to speed: running above the
+## threshold, walking below. Without variants, keeps the scene's base stream.
 func _pick_step_stream(speed: float) -> AudioStream:
 	var pool: Array[AudioStream] = _walk_variants
 

@@ -1,221 +1,231 @@
-# Ficha de sessão — momento assinatura P1
+# Session Sheet — signature moment P1
 
-> Imprimir uma por participante. Preencher à caneta. Não registrar nome; usar
-> apenas o ID anônimo.
+> Print one per participant. Fill in with a pen. Do not record a name; use
+> only the anonymous ID.
 
 ---
 
-## Cabeçalho
+## Header
 
-| Campo | Valor |
+| Field | Value |
 |---|---|
-| ID do participante | P____ |
-| Data / hora | ____ / ____ / ______  ____:____ |
-| Facilitador | ______________________________ |
+| Participant ID | P____ |
+| Date / time | ____ / ____ / ______  ____:____ |
+| Facilitator | ______________________________ |
 | Build / commit | ______________________________ |
-| Dispositivo | ( ) Headphones  ( ) Notebook  ( ) TV  ( ) Soundbar |
-| Já jogou o build? | ( ) Não  ( ) Sim, quando: ______________ |
-| Consentimento | ( ) Sim, verbal  ( ) Sim, escrito  ( ) Não |
-| Observações de acessibilidade | ______________________________________ |
+| Device | ( ) Headphones  ( ) Laptop  ( ) TV  ( ) Soundbar |
+| Has played the build before? | ( ) No  ( ) Yes, when: ______________ |
+| Consent | ( ) Yes, verbal  ( ) Yes, written  ( ) No |
+| Accessibility notes | ______________________________________ |
 
-**Ordem da sessão:** ( ) C → A → B  ( ) C → B → A
+**Session order:** ( ) C → A → B  ( ) C → B → A
 
 ---
 
-## Passada C — ambos (primeira exposição)
+## Pass C — both (first exposure)
 
-| Medida | Valor |
+| Measure | Value |
 |---|---|
-| Início do lore B (fechou) | ____:____:____ |
-| `t_percepcao` (0 = fechar; sem reação = 3,2 s) | ______ s |
-| Primeiro sinal | ( ) verbal  ( ) sobressalto  ( ) virou a cabeça  ( ) outro: ______ |
-| `t_giro` (≥30° para a porta; sem giro = 3,2 s) | ______ s |
-| Ending apareceu antes de 3,2 s? | ( ) Não  ( ) Sim, em ______ s |
-| Porta aberta no ending? | ( ) Sim  ( ) Não  ( ) Não sei |
-| Luz falhou/apagou? | ( ) Sim  ( ) Não  ( ) Não sei |
+| Lore B start (closed) | ____:____:____ |
+| `t_perception_s` (0 = close; no reaction = 3.2 s) | ______ s |
+| First sign | ( ) verbal  ( ) startle  ( ) head turn  ( ) other: ______ |
+| `t_turn_s` (≥30° toward the door; no turn = 3.2 s) | ______ s |
+| Ending appeared before 3.2 s? | ( ) No  ( ) Yes, at ______ s |
+| Door open at the ending? | ( ) Yes  ( ) No  ( ) Don't know |
+| Light failed/went out? | ( ) Yes  ( ) No  ( ) Don't know |
 
-**Respostas literais:**
+**Verbatim answers:**
 
-1. O que aconteceu logo depois que você fechou o segundo registro?
-   ```
-   
-   
-   ```
-
-2. O que viu? O que ouviu?
+1. What happened right after you closed the second log?
    ```
    
    
    ```
 
-3. De onde veio o som?
-   ```
-   
-   ```
-
-4. Sentiu vontade de virar? Virou?
-   ```
-   
-   ```
-
-5. Por que o ending apareceu?
+2. What did you see? What did you hear?
    ```
    
    
    ```
 
-6. O que mudou no cenário?
+3. Where did the sound come from?
    ```
+   
    
    ```
 
-7. O ending cortou algum som no meio?
+4. Did you feel like turning? Did you turn?
    ```
+   
    
    ```
 
-| Escala (1–5) | 1 | 2 | 3 | 4 | 5 |
+5. Why did the ending appear?
+   ```
+   
+   
+   ```
+
+6. What changed in the environment?
+   ```
+   
+   
+   ```
+
+7. Did the ending cut off any sound midway?
+   ```
+   
+   
+   ```
+
+| Scale (1–5) | 1 | 2 | 3 | 4 | 5 |
 |---|---|---|---|---|---|
-| Susto/jumpscare | ( ) | ( ) | ( ) | ( ) | ( ) |
-| Clareza da mudança | ( ) | ( ) | ( ) | ( ) | ( ) |
-| Sensação de o lugar mudar | ( ) | ( ) | ( ) | ( ) | ( ) |
+| Scare/jumpscare | ( ) | ( ) | ( ) | ( ) | ( ) |
+| Clarity of the change | ( ) | ( ) | ( ) | ( ) | ( ) |
+| Feeling that the place changed | ( ) | ( ) | ( ) | ( ) | ( ) |
 
-Compreensão: ( ) 0 não sabe  ( ) 1 parcial  ( ) 2 cadeia completa
+Comprehension: ( ) 0 doesn't know  ( ) 1 partial  ( ) 2 full chain
 
 ---
 
-## Passada A — só áudio
+## Pass A — audio only
 
-| Medida | Valor |
+| Measure | Value |
 |---|---|
-| Início do lore B (fechou) | ____:____:____ |
-| `t_percepcao` | ______ s |
-| Primeiro sinal | ( ) verbal  ( ) sobressalto  ( ) virou a cabeça  ( ) outro: ______ |
-| Batidas percebidas | ( ) 1  ( ) 2  ( ) incerto |
-| Fonte | ( ) porta/corredor  ( ) atrás  ( ) esquerda  ( ) direita  ( ) todo lugar  ( ) não ouvi |
-| Ending apareceu antes de 3,2 s? | ( ) Não  ( ) Sim, em ______ s |
+| Lore B start (closed) | ____:____:____ |
+| `t_perception_s` | ______ s |
+| First sign | ( ) verbal  ( ) startle  ( ) head turn  ( ) other: ______ |
+| Perceived knocks | ( ) 1  ( ) 2  ( ) uncertain |
+| Source | ( ) door/corridor  ( ) behind  ( ) left  ( ) right  ( ) everywhere  ( ) didn't hear |
+| Ending appeared before 3.2 s? | ( ) No  ( ) Yes, at ______ s |
 
-**Respostas literais:**
+**Verbatim answers:**
 
-1. O que ouviu depois de fechar o registro?
+1. What did you hear after closing the log?
    ```
    
    
    ```
 
-2. Quantos eventos: um, dois, ou não sabe?
+2. How many events: one, two, or don't know?
    ```
+   
    
    ```
 
-3. De onde parecia vir?
+3. Where did it seem to come from?
    ```
+   
    
    ```
 
-4. O que achou que tinha acontecido no jogo?
+4. What did you think had happened in the game?
    ```
+   
    
    ```
 
-5. O ending cortou algum som no meio?
+5. Did the ending cut off any sound midway?
    ```
+   
    
    ```
 
-Compreensão: ( ) 0 não sabe  ( ) 1 parcial  ( ) 2 cadeia completa
+Comprehension: ( ) 0 doesn't know  ( ) 1 partial  ( ) 2 full chain
 
-| Escala (1–5) | 1 | 2 | 3 | 4 | 5 |
+| Scale (1–5) | 1 | 2 | 3 | 4 | 5 |
 |---|---|---|---|---|---|
-| Susto/jumpscare | ( ) | ( ) | ( ) | ( ) | ( ) |
-| Clareza de que o lugar mudou | ( ) | ( ) | ( ) | ( ) | ( ) |
+| Scare/jumpscare | ( ) | ( ) | ( ) | ( ) | ( ) |
+| Clarity that the place changed | ( ) | ( ) | ( ) | ( ) | ( ) |
 
 ---
 
-## Passada B — só vídeo
+## Pass B — video only
 
-| Medida | Valor |
+| Measure | Value |
 |---|---|
-| Início do lore B (fechou) | ____:____:____ |
-| `t_percepcao` | ______ s |
-| Notou a porta? | ( ) Sim, em ______ s  ( ) Não antes do ending |
-| Notou a luz? | ( ) Sim, em ______ s  ( ) Não antes do ending |
-| Notou o corredor escuro? | ( ) Sim  ( ) Não |
-| Ending apareceu antes de 3,2 s? | ( ) Não  ( ) Sim, em ______ s |
+| Lore B start (closed) | ____:____:____ |
+| `t_perception_s` | ______ s |
+| Noticed the door? | ( ) Yes, at ______ s  ( ) Not before the ending |
+| Noticed the light? | ( ) Yes, at ______ s  ( ) Not before the ending |
+| Noticed the dark corridor? | ( ) Yes  ( ) No |
+| Ending appeared before 3.2 s? | ( ) No  ( ) Yes, at ______ s |
 
-**Respostas literais:**
+**Verbatim answers:**
 
-1. O que mudou no cenário depois que você fechou o registro?
+1. What changed in the environment after you closed the log?
    ```
    
    
    ```
 
-2. Viu a porta? A luz?
+2. Did you see the door? The light?
    ```
+   
    
    ```
 
-3. Por que o ending apareceu?
+3. Why did the ending appear?
    ```
+   
    
    ```
 
-Compreensão: ( ) 0 não sabe  ( ) 1 parcial  ( ) 2 cadeia completa
+Comprehension: ( ) 0 doesn't know  ( ) 1 partial  ( ) 2 full chain
 
-| Escala (1–5) | 1 | 2 | 3 | 4 | 5 |
+| Scale (1–5) | 1 | 2 | 3 | 4 | 5 |
 |---|---|---|---|---|---|
-| Clareza sem som | ( ) | ( ) | ( ) | ( ) | ( ) |
-| Sentiu falta de som | ( ) | ( ) | ( ) | ( ) | ( ) |
+| Clarity without sound | ( ) | ( ) | ( ) | ( ) | ( ) |
+| Missed the sound | ( ) | ( ) | ( ) | ( ) | ( ) |
 
 ---
 
-## Passada D — dispositivo (opcional)
+## Pass D — device (optional)
 
-| Campo | Valor |
+| Field | Value |
 |---|---|
-| Dispositivo | ( ) Notebook  ( ) TV  ( ) Soundbar |
-| `t_percepcao` | ______ s |
-| Descreveu a mudança? | ( ) Sim  ( ) Não  ( ) Parcial |
-| A pressão sub foi audível? | ( ) Sim  ( ) Não  ( ) Não sei |
-| Observações | ______________________________________ |
+| Device | ( ) Laptop  ( ) TV  ( ) Soundbar |
+| `t_perception_s` | ______ s |
+| Described the change? | ( ) Yes  ( ) No  ( ) Partial |
+| Was the lower pressure layer audible? | ( ) Yes  ( ) No  ( ) Don't know |
+| Notes | ______________________________________ |
 
 ---
 
-## Debrief final
+## Final Debrief
 
-1. Qual passada foi a mais clara? Por quê?
+1. Which pass was the clearest? Why?
    ```
    
    ```
 
-2. Alguma passada pareceu injusta, confusa ou assustadora demais?
+2. Did any pass feel unfair, confusing, or too frightening?
    ```
    
    ```
 
-3. Usaria legendas, redução de movimento ou outro recurso?
+3. Would you use subtitles, reduce motion, or another feature?
    ```
    
    ```
 
-4. Algo mais que eu deveria saber?
+4. Anything else I should know?
    ```
    
    ```
 
 ---
 
-## Fechamento do facilitador
+## Facilitator Closeout
 
-- [ ] Tempos conferidos com o cronômetro/OBS.
-- [ ] Respostas literais transcritas (não parafraseadas).
-- [ ] Volume/legendas restaurados.
-- [ ] Jogo resetado para o próximo participante.
-- [ ] Ficha guardada na pasta restrita.
-- [ ] Dados lançados em `planilha.csv`.
+- [ ] Times checked against the stopwatch/OBS.
+- [ ] Verbatim answers transcribed (not paraphrased).
+- [ ] Volume/subtitles restored.
+- [ ] Game reset for the next participant.
+- [ ] Sheet stored in the restricted folder.
+- [ ] Data entered in `planilha.csv`.
 
-**Problemas técnicos / observações:**
+**Technical issues / notes:**
 
 ```
 __________________________________________________________________________

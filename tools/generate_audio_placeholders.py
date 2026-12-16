@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
-"""Gera os WAVs placeholder do template de horror (CC0).
+"""Generates the template's placeholder WAV files for the horror template (CC0).
 
-Os arquivos são sintetizados localmente, sem samples de terceiros. Rode com:
+The files are synthesized locally, with no third-party samples. Run with:
 
     python3 tools/generate_audio_placeholders.py
 
-A saída fica em assets/audio/. Os loops de música e ambiente usam frequências
-com ciclos inteiros no período (ou crossfade circular) para emendar sem clique;
-o loop em si é configurado no arquivo .import do Godot.
+Output goes to assets/audio/. Music and ambience loops use frequencies with
+whole cycles in the period (or circular crossfade) so they join without a click;
+the loop itself is configured in Godot's .import file.
 
-Formato: PCM mono, 22.050 Hz, 16 bits.
+Format: mono PCM, 22,050 Hz, 16-bit.
 """
 
 from __future__ import annotations
@@ -26,7 +26,7 @@ TAU = 2.0 * math.pi
 
 
 def write_wav(relative_path: str, samples: list[float]) -> None:
-    """Grava uma lista de amostras em WAV PCM 16 bits mono e imprime a duração."""
+    """Writes a list of samples to a mono 16-bit PCM WAV and prints the duration."""
     path = ROOT / relative_path
     path.parent.mkdir(parents=True, exist_ok=True)
 
@@ -46,7 +46,7 @@ def write_wav(relative_path: str, samples: list[float]) -> None:
 
 
 def normalize(samples: list[float], peak: float) -> list[float]:
-    """Escala o sinal para o pico desejado, evitando clipping e mantendo timbre."""
+    """Scales the signal to the target peak, avoiding clipping while keeping timbre."""
     max_abs = max((abs(sample) for sample in samples), default=0.0)
 
     if max_abs <= 1e-9:
@@ -61,7 +61,7 @@ def apply_fade(
     fade_in: float = 0.01,
     fade_out: float = 0.02,
 ) -> list[float]:
-    """Aplica fades suaves para one-shots não começarem/terminarem com degrau."""
+    """Applies smooth fades so one-shots do not start/end with a step."""
     count = len(samples)
     fade_in_samples = min(count, max(1, int(fade_in * SAMPLE_RATE)))
     fade_out_samples = min(count, max(1, int(fade_out * SAMPLE_RATE)))
@@ -83,7 +83,7 @@ def loop_pad(
     amplitude: float,
     lfo_hz: float,
 ) -> list[float]:
-    """Pad contínuo; todas as frequências e o LFO fecham ciclos no período."""
+    """Continuous pad; all frequencies and the LFO complete whole cycles in the period."""
     samples: list[float] = []
     count = int(duration * SAMPLE_RATE)
 
@@ -157,7 +157,7 @@ def ui_cancel() -> list[float]:
 
 
 def footstep() -> list[float]:
-    """Batida curta: ruído filtrado + thump grave, com decaimento rápido."""
+    """Short hit: filtered noise + low thump, with fast decay."""
     return footstep_variant(seed=7, duration=0.14, thump_hz=72.0, decay=34.0)
 
 
@@ -170,7 +170,7 @@ def footstep_variant(
     lowpass: float = 0.18,
     noise_mix: float = 0.55,
 ) -> list[float]:
-    """Variação de passo para round-robin; seeds diferentes evitam repetição."""
+    """Footstep variation for round-robin; different seeds avoid repetition."""
     count = int(duration * SAMPLE_RATE)
     rng = random.Random(seed)
     filtered_noise = 0.0
@@ -190,7 +190,7 @@ def footstep_variant(
 
 
 def interaction_focus() -> list[float]:
-    """Tick curtíssimo e discreto para mudança de foco de interação."""
+    """Very short, subtle tick for interaction focus changes."""
     duration = 0.075
     count = int(duration * SAMPLE_RATE)
     rng = random.Random(21)
@@ -210,7 +210,7 @@ def interaction_focus() -> list[float]:
 
 
 def item_pickup() -> list[float]:
-    """Chime curto de coleta com duas notas ascendentes e brilho de ruído."""
+    """Short pickup chime with two ascending notes and a noise shimmer."""
     duration = 0.6
     count = int(duration * SAMPLE_RATE)
     rng = random.Random(33)
@@ -233,7 +233,7 @@ def item_pickup() -> list[float]:
             value += 0.18 * math.sin(TAU * frequency * 3.03 * time)
             samples[index] += amplitude * envelope * value / 1.53
 
-    # Pequeno "sparkle" de ruído no ataque para dar textura de vidro/metal.
+    # Small noise "sparkle" in the attack for glass/metal texture.
     for index in range(min(count, int(0.12 * SAMPLE_RATE))):
         time = index / SAMPLE_RATE
         sparkle = rng.uniform(-1.0, 1.0) * math.exp(-time * 55.0) * 0.08
@@ -243,7 +243,7 @@ def item_pickup() -> list[float]:
 
 
 def gate_transition() -> list[float]:
-    """Porta pesada: deslize metálico que abre e baque curto que fecha atrás."""
+    """Heavy gate: metallic slide that opens and a short thud that closes behind."""
     duration = 1.25
     count = int(duration * SAMPLE_RATE)
     rng = random.Random(51)
@@ -257,17 +257,17 @@ def gate_transition() -> list[float]:
         cutoff = 0.05 + 0.30 * min(1.0, time / 0.55)
         filtered_noise += cutoff * (noise - filtered_noise)
 
-        # Deslize: ruído filtrado com envelope que abre e fecha.
+        # Slide: filtered noise with an envelope that opens and closes.
         slide_env = math.sin(math.pi * min(1.0, time / 0.8)) ** 1.4
         value = 0.55 * filtered_noise * slide_env
 
-        # Corpo mecânico grave com leve queda de altura.
+        # Low mechanical body with a slight pitch drop.
         frequency = 96.0 - 28.0 * min(1.0, time / 0.8)
         phase += TAU * frequency / SAMPLE_RATE
         value += 0.28 * slide_env * math.sin(phase)
         value += 0.10 * slide_env * math.sin(phase * 2.0)
 
-        # Baque de fechamento a partir de 0,86 s.
+        # Closing thud starting at 0.86 s.
         if time > 0.86:
             thump_time = time - 0.86
             thump_env = math.exp(-thump_time * 18.0)
@@ -280,7 +280,7 @@ def gate_transition() -> list[float]:
 
 
 def death_stinger() -> list[float]:
-    """Stinger de morte: queda grave, cluster dissonante e sopro de ruído."""
+    """Death stinger: low drop, dissonant cluster, and noise breath."""
     duration = 1.8
     count = int(duration * SAMPLE_RATE)
     rng = random.Random(77)
@@ -311,7 +311,7 @@ def death_stinger() -> list[float]:
 
 
 def ending_stinger() -> list[float]:
-    """Stinger de ending: acorde que sobe com brilho alto e release longo."""
+    """Ending stinger: rising chord with high shimmer and long release."""
     duration = 2.4
     count = int(duration * SAMPLE_RATE)
     chord = ending_chord(duration)
@@ -352,7 +352,7 @@ def ambient_loop(
     partials: int = 56,
     lfo_cycles: tuple[int, int] = (1, 3),
 ) -> list[float]:
-    """Ambiente periódico: parciais em ciclos inteiros => loop sem clique."""
+    """Periodic ambience: partials at whole cycles => click-free loop."""
     rng = random.Random(seed)
     count = int(duration * SAMPLE_RATE)
     components: list[tuple[float, float, float]] = []

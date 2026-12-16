@@ -1,14 +1,14 @@
 extends Node
-## Destaque visual do alvo de interação (S1-13).
+## Visual highlight for the interaction target (S1-13).
 ##
-## Conecta-se a EventBus.interaction_focus_changed e aplica um overlay de
-## material (fresnel aditivo) no MeshInstance3D do alvo focado. O overlay é
-## um Material compartilhado (const) para não alocar por frame/por foco.
-## O componente é estritamente visual: não altera interação, estado global
-## nem lógica de gameplay. Pode ser desligado pelo export enabled.
+## Connects to EventBus.interaction_focus_changed and applies a material
+## overlay (additive fresnel) on the focused target's MeshInstance3D. The overlay
+## is a shared Material (const) to avoid allocating per frame/per focus.
+## The component is strictly visual: it does not change interaction, global state,
+## or gameplay logic. It can be disabled via the enabled export.
 
 @export var enabled: bool = true
-## Cor e intensidade do destaque.
+## Highlight color and intensity.
 @export var highlight_color: Color = Color(0.95, 0.86, 0.55, 0.55)
 
 const SHADER: Shader = preload("res://assets/shaders/interaction_highlight.gdshader")
@@ -30,8 +30,8 @@ func _exit_tree() -> void:
 		EventBus.interaction_focus_changed.disconnect(_on_focus_changed)
 
 
-## Troca o destaque quando o alvo de foco muda. Aceita o próprio nó ou um
-## ancestral que contenha MeshInstance3D (o raycast pode focar o collider).
+## Switches the highlight when the focus target changes. Accepts the node itself or an
+## ancestor that contains a MeshInstance3D (the raycast may focus the collider).
 func _on_focus_changed(target: Node) -> void:
 	_clear_highlight()
 	if not enabled or target == null:
@@ -39,14 +39,14 @@ func _on_focus_changed(target: Node) -> void:
 	var mesh := _resolve_mesh(target)
 	if mesh == null:
 		return
-	# Não sobrescreve um overlay que não seja nosso (defensivo).
+	# Does not overwrite an overlay that is not ours (defensive).
 	if mesh.material_overlay != null and mesh.material_overlay != _material:
 		return
 	mesh.material_overlay = _material
 	_focused_mesh = mesh
 
 
-## Remove o overlay apenas se ainda for o material deste componente.
+## Removes the overlay only if it is still this component's material.
 func _clear_highlight() -> void:
 	if _focused_mesh != null and is_instance_valid(_focused_mesh):
 		if _focused_mesh.material_overlay == _material:
@@ -54,9 +54,9 @@ func _clear_highlight() -> void:
 	_focused_mesh = null
 
 
-## Localiza um MeshInstance3D no próprio alvo ou em seus descendentes.
-## Alvos sem malha própria (ex.: SectorGate/Area3D) podem apontar a malha a
-## destacar pelo metadado `highlight_mesh` (NodePath relativo ao alvo).
+## Finds a MeshInstance3D on the target itself or its descendants.
+## Targets without their own mesh (e.g. SectorGate/Area3D) can point to the mesh to
+## highlight via the `highlight_mesh` metadata (NodePath relative to the target).
 func _resolve_mesh(target: Node) -> MeshInstance3D:
 	if target is MeshInstance3D:
 		return target as MeshInstance3D
@@ -72,8 +72,8 @@ func _resolve_mesh(target: Node) -> MeshInstance3D:
 		if node is MeshInstance3D:
 			return node as MeshInstance3D
 
-	# Busca rasa primeiro (caso comum: alvo com uma malha filha direta) e só
-	# depois recursiva, para manter o custo baixo em alvos compostos.
+	# Search shallow first (common case: target with a direct mesh child) and only
+	# then recursively, to keep cost low on composite targets.
 	for child in target.get_children():
 		if child is MeshInstance3D:
 			return child as MeshInstance3D

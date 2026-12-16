@@ -1,9 +1,9 @@
 extends Node
-## Composition root de game.tscn (ADR-0005).
+## Composition root of game.tscn (ADR-0005).
 ##
-## Inicia a sessão, garante o estado RUNNING e pede ao LevelManager o setor
-## inicial. Não conhece setores nem conteúdo de jogo: apenas orquestra a entrada.
-## Não cria o Player nem carrega setores diretamente (isso é do LevelManager).
+## Starts the session, ensures the RUNNING state, and asks LevelManager for the initial
+## sector. Knows neither sectors nor game content: only orchestrates entry.
+## Does not create the Player or load sectors directly (that is LevelManager's job).
 
 
 const INITIAL_SECTOR: StringName = &"sector_01"
@@ -14,9 +14,9 @@ const RELEASE_SMOKE_ARG := "--release-smoke"
 @onready var level_manager: LevelManager = get_node_or_null("LevelManager") as LevelManager
 
 
-## Garante que a sessão está em RUNNING (quando a cena é aberta diretamente) e
-## solicita o setor inicial. Ao vir do menu, start_new_game() já resetou a sessão
-## e deixou o estado em RUNNING. Sem LevelManager, registra erro e não carrega.
+## Ensures the session is RUNNING (when the scene is opened directly) and
+## requests the initial sector. When coming from the menu, start_new_game() has already reset the session
+## and left the state as RUNNING. Without LevelManager, logs an error and does not load.
 func _ready() -> void:
 	if GameManager.get_state() != &"RUNNING":
 		GameManager.start_new_game()
@@ -25,7 +25,7 @@ func _ready() -> void:
 		return
 
 	if level_manager == null:
-		push_error("game.tscn precisa de um LevelManager.")
+		push_error("game.tscn requires a LevelManager.")
 		return
 
 	level_manager.request_sector_change(INITIAL_SECTOR, INITIAL_SPAWN)
@@ -34,16 +34,16 @@ func _ready() -> void:
 		_run_release_smoke()
 
 
-## Retorna true quando o binário foi iniciado com `-- --release-smoke`.
+## Returns true when the binary was started with `-- --release-smoke`.
 func _is_release_smoke() -> bool:
 	return OS.get_cmdline_user_args().has(RELEASE_SMOKE_ARG)
 
 
-## Validação de release: aguarda o setor inicial e encerra com marcador estável.
+## Release validation: waits for the initial sector and exits with a stable marker.
 func _run_release_smoke() -> void:
 	if ProjectSettings.has_setting("autoload/_mcp_game_helper") \
 		or get_tree().root.get_node_or_null("_mcp_game_helper") != null:
-		push_error("RELEASE_SMOKE_FAILED: _mcp_game_helper presente no binário.")
+		push_error("RELEASE_SMOKE_FAILED: _mcp_game_helper present in the binary.")
 		get_tree().quit(1)
 		return
 
@@ -61,5 +61,5 @@ func _run_release_smoke() -> void:
 			get_tree().quit(0)
 			return
 
-	push_error("RELEASE_SMOKE_FAILED: setor inicial não carregou.")
+	push_error("RELEASE_SMOKE_FAILED: initial sector did not load.")
 	get_tree().quit(1)

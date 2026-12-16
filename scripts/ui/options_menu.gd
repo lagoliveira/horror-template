@@ -1,21 +1,21 @@
 extends Control
-## Painel de opções reutilizável (S1-08, ampliado no S1-10).
+## Reusable options panel (S1-08, expanded in S1-10).
 ##
-## Instanciado no menu principal e na pausa. Organiza áudio, controles e
-## acessibilidade em abas, lê e escreve em SettingsManager e não altera o estado
-## do jogo. Processa com a árvore pausada para funcionar dentro do PauseMenu.
+## Instantiated in the main menu and in pause. Organizes audio, controls, and
+## accessibility into tabs, reads from and writes to SettingsManager, and does not change
+## game state. Processes with the tree paused so it works inside PauseMenu.
 ##
-## Controles: clique em Teclado ou Gamepad e pressione a nova entrada; Esc
-## cancela a captura. Navegação: setas/analógico ajustam sliders, ui_cancel
-## fecha e o sinal `closed` devolve o foco ao dono.
+## Controls: click Keyboard or Gamepad and press the new input; Esc
+## cancels capture. Navigation: arrows/analog adjust sliders, ui_cancel
+## closes, and the `closed` signal returns focus to the owner.
 
 signal closed
 
-## Dispositivos de captura da aba Controles.
+## Capture devices for the Controls tab.
 const CAPTURE_KEY := &"key"
 const CAPTURE_JOYPAD := &"joypad"
 
-## Sliders de volume: bus -> chave de tradução do rótulo.
+## Volume sliders: bus -> label translation key.
 const VOLUME_ROWS: Array[Dictionary] = [
 	{"bus": &"Master", "label": "VOLUME_MASTER"},
 	{"bus": &"Music", "label": "VOLUME_MUSIC"},
@@ -24,7 +24,7 @@ const VOLUME_ROWS: Array[Dictionary] = [
 	{"bus": &"Ambience", "label": "VOLUME_AMBIENCE"},
 ]
 
-## Ações remapeáveis expostas na aba Controles.
+## Remappable actions exposed in the Controls tab.
 const ACTION_ROWS: Array[Dictionary] = [
 	{"action": &"move_forward", "label": "ACTION_MOVE_FORWARD"},
 	{"action": &"move_backward", "label": "ACTION_MOVE_BACKWARD"},
@@ -36,7 +36,7 @@ const ACTION_ROWS: Array[Dictionary] = [
 	{"action": &"check_status", "label": "ACTION_STATUS"},
 ]
 
-## Códigos do seletor de idioma, na ordem exibida. Vazio = automático.
+## Language selector codes, in displayed order. Empty = automatic.
 const LANGUAGE_CODES: Array[String] = ["", "en", "pt_BR", "es"]
 const LANGUAGE_KEYS: Array[String] = [
 	"LANGUAGE_AUTO",
@@ -45,7 +45,7 @@ const LANGUAGE_KEYS: Array[String] = [
 	"LANGUAGE_ES",
 ]
 
-## Ignora o evento que ativou o botão de remapeamento por este intervalo.
+## Ignores the event that activated the remap button for this interval.
 const CAPTURE_GUARD_MSEC := 120
 
 @onready var _tabs: TabContainer = %Tabs
@@ -72,7 +72,7 @@ var _haptics_check: CheckButton
 var _key_buttons: Dictionary[StringName, Button] = {}
 var _joypad_buttons: Dictionary[StringName, Button] = {}
 
-## Ação e dispositivo em captura; vazio quando não está remapeando.
+## Action and device being captured; empty when not remapping.
 var _capture_action: StringName = &""
 var _capture_device: StringName = &""
 var _capture_button: Button
@@ -90,14 +90,14 @@ func _ready() -> void:
 	_language_option.item_selected.connect(_on_language_selected)
 
 
-## Define os títulos das abas (nomes de nó ficam em ASCII).
+## Sets the tab titles (node names stay ASCII).
 func _setup_tabs() -> void:
 	_tabs.set_tab_title(0, tr("TAB_AUDIO"))
 	_tabs.set_tab_title(1, tr("TAB_CONTROLS"))
 	_tabs.set_tab_title(2, tr("TAB_ACCESSIBILITY"))
 
 
-## Monta o seletor de idioma com os códigos suportados pelo SettingsManager.
+## Builds the language selector with the codes supported by SettingsManager.
 func _setup_language_option() -> void:
 	_language_option.clear()
 
@@ -107,13 +107,13 @@ func _setup_language_option() -> void:
 	_sync_language_option()
 
 
-## Reflete o idioma atual no seletor sem disparar item_selected.
+## Reflects the current language in the selector without emitting item_selected.
 func _sync_language_option() -> void:
 	var index := LANGUAGE_CODES.find(SettingsManager.language)
 	_language_option.select(index if index >= 0 else 0)
 
 
-## Aplica o idioma escolhido, grava e reconstrói os textos criados em runtime.
+## Applies the selected language, saves it, and rebuilds runtime-created texts.
 func _on_language_selected(index: int) -> void:
 	if index < 0 or index >= LANGUAGE_CODES.size():
 		return
@@ -123,8 +123,8 @@ func _on_language_selected(index: int) -> void:
 	_refresh_localized_ui()
 
 
-## Reaplica os textos de abas, seletor e linhas construídas por código depois
-## que o locale muda. Labels estáticos são atualizados pelo próprio Godot.
+## Reapplies tab, selector, and code-built row texts after
+## the locale changes. Static labels are updated by Godot itself.
 func _refresh_localized_ui() -> void:
 	_setup_tabs()
 	_setup_language_option()
@@ -140,14 +140,14 @@ func _refresh_localized_ui() -> void:
 	_sync_from_settings()
 
 
-## Remove os filhos imediatamente para que o rebuild não duplique linhas.
+## Removes children immediately so the rebuild does not duplicate rows.
 func _clear_container(container: Node) -> void:
 	for child in container.get_children():
 		container.remove_child(child)
 		child.queue_free()
 
 
-## Monta as três abas uma única vez, na ordem de navegação.
+## Builds the three tabs once, in navigation order.
 func _build_controls() -> void:
 	for row in VOLUME_ROWS:
 		var bus: StringName = row["bus"]
@@ -175,7 +175,7 @@ func _build_controls() -> void:
 	_build_accessibility_rows()
 
 
-## Cria uma linha por ação remapeável, com botões de teclado e gamepad.
+## Creates one row per remappable action, with keyboard and gamepad buttons.
 func _build_binding_rows() -> void:
 	for row in ACTION_ROWS:
 		var action: StringName = row["action"]
@@ -203,7 +203,7 @@ func _build_binding_rows() -> void:
 		_joypad_buttons[action] = joypad_button
 
 
-## Cria um botão de captura com a largura fixa da coluna.
+## Creates a capture button with the fixed column width.
 func _add_binding_button(parent: HBoxContainer, width: float) -> Button:
 	var button := Button.new()
 	button.custom_minimum_size = Vector2(width, 36)
@@ -212,7 +212,7 @@ func _add_binding_button(parent: HBoxContainer, width: float) -> Button:
 	return button
 
 
-## Cria os controles de leitura e conforto.
+## Creates the reading and comfort controls.
 func _build_accessibility_rows() -> void:
 	_text_scale_slider = _add_slider_row(
 		_accessibility_rows, "OPTION_TEXT_SCALE", 100.0, 150.0, 5.0
@@ -241,7 +241,7 @@ func _build_accessibility_rows() -> void:
 	_haptics_check.toggled.connect(_on_haptics_toggled)
 
 
-## Cria uma linha rótulo + slider + valor no contêiner informado.
+## Creates a label + slider + value row in the given container.
 func _add_slider_row(
 	parent: VBoxContainer,
 	label_text: String,
@@ -278,11 +278,11 @@ func _add_slider_row(
 	return slider
 
 
-## Label de valor recém-criado por `_add_slider_row`.
+## Value label just created by `_add_slider_row`.
 var _last_value_label: Label
 
 
-## Cria um CheckButton alinhado à esquerda na coluna informada.
+## Creates a left-aligned CheckButton in the given column.
 func _add_check_row(parent: VBoxContainer, text: String) -> CheckButton:
 	var check := CheckButton.new()
 	check.text = tr(text)
@@ -291,7 +291,7 @@ func _add_check_row(parent: VBoxContainer, text: String) -> CheckButton:
 	return check
 
 
-## Abre o painel sincronizado com as preferências atuais e foca o primeiro item.
+## Opens the panel synced with current preferences and focuses the first item.
 func open() -> void:
 	_cancel_capture()
 	_sync_from_settings()
@@ -302,7 +302,7 @@ func open() -> void:
 		_volume_sliders[&"Master"].grab_focus()
 
 
-## Fecha, grava as preferências e avisa o dono para restaurar o foco.
+## Closes, saves preferences, and notifies the owner to restore focus.
 func close() -> void:
 	if not visible:
 		return
@@ -313,13 +313,13 @@ func close() -> void:
 	closed.emit()
 
 
-## Fecha sem gravar (usado ao sair da pausa/menu por fora).
+## Closes without saving (used when leaving pause/menu externally).
 func force_close() -> void:
 	_cancel_capture()
 	visible = false
 
 
-## Captura a próxima entrada do dispositivo selecionado ou fecha com ui_cancel.
+## Captures the next input from the selected device or closes with ui_cancel.
 func _unhandled_input(event: InputEvent) -> void:
 	if not visible:
 		return
@@ -336,7 +336,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 
-## Lê a tecla física durante o remapeamento; Esc cancela.
+## Reads the physical key during remapping; Esc cancels.
 func _handle_key_capture(event: InputEvent) -> void:
 	var key_event := event as InputEventKey
 
@@ -360,8 +360,8 @@ func _handle_key_capture(event: InputEvent) -> void:
 	get_viewport().set_input_as_handled()
 
 
-## Lê o próximo botão do gamepad. Esc do teclado cancela; botões do controle,
-## inclusive Voltar/Start/B, continuam disponíveis para mapeamento.
+## Reads the next gamepad button. Keyboard Esc cancels; controller buttons,
+## including Back/Start/B, remain available for mapping.
 func _handle_joypad_capture(event: InputEvent) -> void:
 	if event is InputEventKey:
 		var key_event := event as InputEventKey
@@ -391,7 +391,7 @@ func _handle_joypad_capture(event: InputEvent) -> void:
 	get_viewport().set_input_as_handled()
 
 
-## Entra no modo de captura para a ação/dispositivo e desabilita o foco do botão.
+## Enters capture mode for the action/device and disables the button's focus.
 func _begin_capture(
 	action: StringName,
 	button: Button,
@@ -416,7 +416,7 @@ func _on_joypad_bind_pressed(action: StringName, button: Button) -> void:
 	_begin_capture(action, button, CAPTURE_JOYPAD)
 
 
-## Sai da captura aplicando o resultado (ou cancelando) e devolve o foco.
+## Leaves capture by applying the result (or canceling) and returns focus.
 func _finish_capture() -> void:
 	var button := _capture_button
 	_capture_action = &""
@@ -429,7 +429,7 @@ func _finish_capture() -> void:
 		button.grab_focus()
 
 
-## Cancela a captura sem alterar a entrada atual.
+## Cancels capture without changing the current input.
 func _cancel_capture() -> void:
 	if _capture_action.is_empty():
 		return
@@ -437,7 +437,7 @@ func _cancel_capture() -> void:
 	_finish_capture()
 
 
-## Copia os valores do SettingsManager para os controles sem disparar sinais.
+## Copies values from SettingsManager to the controls without emitting signals.
 func _sync_from_settings() -> void:
 	for bus in _volume_sliders:
 		var percent := SettingsManager.get_bus_volume(bus) * 100.0
@@ -466,7 +466,7 @@ func _sync_from_settings() -> void:
 	_refresh_binding_buttons()
 
 
-## Atualiza os textos dos botões de teclado e gamepad a partir do estado atual.
+## Updates the keyboard and gamepad button texts from the current state.
 func _refresh_binding_buttons() -> void:
 	for action in _key_buttons:
 		_key_buttons[action].text = SettingsManager.get_key_binding_label(action)
@@ -524,6 +524,6 @@ func _on_reset_pressed() -> void:
 		_volume_sliders[&"Master"].grab_focus()
 
 
-## Garante a gravação ao sair da árvore (troca de cena/fechamento).
+## Ensures saving when leaving the tree (scene change/close).
 func _exit_tree() -> void:
 	SettingsManager.save_settings()

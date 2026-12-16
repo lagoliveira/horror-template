@@ -1,26 +1,26 @@
 class_name PlayerTriggerArea
 extends Area3D
-## Base de volumes que reagem à entrada do Player (ADR-0004).
+## Base for volumes that react to Player entry (ADR-0004).
 ##
-## Cuida da camada/máscara e do filtro de corpo. Subclasses implementam apenas o
-## efeito em _on_player_entered(), mantendo o gatilho desacoplado do estado
-## global e de qualquer componente do personagem. Não decide morte/ending.
+## Handles the layer/mask and body filter. Subclasses implement only the
+## effect in _on_player_entered(), keeping the trigger decoupled from global
+## state and from any character component. Does not decide death/ending.
 
 
-## Configura as camadas canônicas (trigger detecta player) e conecta a detecção.
-## A conexão é feita aqui para que subclasses não repliquem a fiação.
+## Configures the canonical layers (trigger detects player) and connects detection.
+## The connection is made here so subclasses do not duplicate the wiring.
 func _ready() -> void:
 	collision_layer = PhysicsLayers.layer_value(&"trigger")
 	collision_mask = PhysicsLayers.layer_value(&"player")
 	body_entered.connect(_on_body_entered)
 
 
-## Filtra a entrada por tipo Player antes de delegar ao hook da subclasse.
+## Filters entry by Player type before delegating to the subclass hook.
 func _on_body_entered(body: Node3D) -> void:
 	if body is Player:
 		_on_player_entered(body)
 
 
-## Hook de efeito da subclasse quando o Player entra no volume. O padrão é no-op.
+## Subclass effect hook when the Player enters the volume. Default is no-op.
 func _on_player_entered(_body: Node3D) -> void:
 	pass

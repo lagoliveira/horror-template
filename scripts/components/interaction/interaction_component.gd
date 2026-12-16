@@ -1,18 +1,18 @@
 class_name InteractionComponent
 extends Component
-## Foco e hold para interação contextual (ADR-0002).
+## Focus and hold for contextual interaction (ADR-0002).
 ##
-## Usa um RayCast3D fornecido pela cena e chama métodos do alvo por duck typing:
-## interact(character) e, opcionalmente, interact_hold(character, delta). Não
-## conhece tipos concretos de interativo nem altera o estado global.
+## Uses a RayCast3D provided by the scene and calls target methods by duck typing:
+## interact(character) and, optionally, interact_hold(character, delta). Does not
+## know concrete interactive types or alter global state.
 
 
-@export_group("Referências")
-## RayCast3D que define direção/alcance do foco de interação.
+@export_group("References")
+## RayCast3D that defines the interaction focus direction/range.
 @export var raycast_path: NodePath
 
-@export_group("Alcance")
-## Distância de interação aplicada ao target_position do raycast.
+@export_group("Range")
+## Interaction distance applied to the raycast's target_position.
 @export_range(0.1, 20.0, 0.1) var interaction_distance: float = 3.0
 
 
@@ -24,13 +24,13 @@ func component_id() -> StringName:
 	return &"Interaction"
 
 
-## Resolve o RayCast3D, ajusta o alcance e restringe a máscara a interactable e
-## item. Sem raycast, registra erro e o componente fica inerte.
+## Resolves the RayCast3D, sets the range, and restricts the mask to interactable
+## and item. Without a raycast, logs an error and the component stays inert.
 func on_initialized() -> void:
 	_raycast = get_node_or_null(raycast_path) as RayCast3D
 
 	if _raycast == null:
-		push_error("InteractionComponent precisa de um RayCast3D válido.")
+		push_error("InteractionComponent needs a valid RayCast3D.")
 		return
 
 	_raycast.target_position = Vector3(0.0, 0.0, -interaction_distance)
@@ -38,10 +38,10 @@ func on_initialized() -> void:
 	_raycast.enabled = true
 
 
-## Atualiza o foco de interação e despacha a intenção do frame. Emite
-## EventBus.interaction_focus_changed apenas quando o foco muda. Se houver
-## interact_pressed, chama interact(); senão, se interact_held e o alvo suportar,
-## chama interact_hold(). Alvo nulo encerra sem erro.
+## Updates the interaction focus and dispatches the frame's intent. Emits
+## EventBus.interaction_focus_changed only when focus changes. If
+## interact_pressed, calls interact(); otherwise, if interact_held and the target
+## supports it, calls interact_hold(). A null target finishes without error.
 func evaluate() -> void:
 	if not is_initialized or _raycast == null:
 		return
@@ -64,14 +64,14 @@ func evaluate() -> void:
 		_focus.interact_hold(character, get_physics_process_delta_time())
 
 
-## Retorna o alvo de foco atual, ou null quando não há interação disponível.
+## Returns the current focus target, or null when no interaction is available.
 func get_focus() -> Node:
 	return _focus
 
 
-## Resolve o alvo a partir da colisão do raycast, aceitando o próprio collider ou
-## seu pai (para interativos cujo colisor é filho). Retorna null se não houver
-## colisão ou se o candidato não expõe interact/interact_hold.
+## Resolves the target from the raycast collision, accepting the collider itself
+## or its parent (for interactives whose collider is a child). Returns null if
+## there is no collision or the candidate does not expose interact/interact_hold.
 func _find_focus() -> Node:
 	if not _raycast.is_colliding():
 		return null
@@ -92,8 +92,8 @@ func _find_focus() -> Node:
 	return null
 
 
-## Retorna true se o candidato implementa o contrato de interação por duck
-## typing (interact ou interact_hold).
+## Returns true if the candidate implements the interaction contract by duck
+## typing (interact or interact_hold).
 func _is_interactable(candidate: Node) -> bool:
 	return (
 		candidate.has_method(&"interact")

@@ -1,26 +1,26 @@
 class_name ItemDefinition
 extends Resource
-## Dados de um item narrativo ou utilitário (ADR-0006).
+## Data for a narrative or utility item (ADR-0006).
 ##
-## Recurso puramente descritivo: não coleta, não equipa e não abre UI. O
-## ItemManager registra/consulta, o PickupItem dispara a coleta e o ItemComponent
-## apresenta a cena visual.
+## Purely descriptive resource: does not collect, equip, or open UI. ItemManager
+## registers/queries it, PickupItem triggers collection, and ItemComponent
+## presents the visual scene.
 
 
-## ID estável do item em snake_case; obrigatório para is_valid().
+## Stable item ID in snake_case; required for is_valid().
 @export var id: StringName = &""
-## Nome exibível em UI.
+## Display name shown in UI.
 @export var display_name: String = ""
-## Descrição para UI/lore; texto livre.
+## Description for UI/lore; free text.
 @export_multiline var description: String = ""
-## Ícone para UI (inventário/leitor), quando houver.
+## Icon for UI (inventory/reader), when available.
 @export var icon: Texture2D
-## Cena visual instanciada pelo ItemComponent ao equipar o item.
+## Visual scene instantiated by ItemComponent when equipping the item.
 @export var world_scene: PackedScene
-## Entradas de lore registradas/desbloqueadas junto com o item.
+## Lore entries registered/unlocked together with the item.
 @export var lore_entries: Array[LoreEntry] = []
 
 
-## Retorna true quando o item tem o mínimo necessário: um id não vazio.
+## Returns true when the item has the required minimum: a non-empty id.
 func is_valid() -> bool:
 	return not id.is_empty()

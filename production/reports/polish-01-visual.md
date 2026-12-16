@@ -1,118 +1,118 @@
-# Relatório de Polimento Visual — Template de Horror (FASE 3 / team-polish)
+# Visual Polish Report — Horror Template (PHASE 3 / team-polish)
 
-> **Data:** 2026-12-08  
-> **Responsável:** Technical Artist  
-> **Escopo:** primeiro passe de atmosfera/feedback visual (graybox) nos setores 01/02, player e HUD de interação.  
-> **Restrições respeitadas:** sem assets externos de licença incerta; sem edição de `project.godot`, `tools/**`, áudio/bus/sound_manager, EventBus, LevelManager, Game, interaction_component, testes, README, sprints, addons. Nenhum `tools/validate.sh`, `--editor --quit` ou `tools/export_release.sh` executado.
+> **Date:** 2026-12-08  
+> **Owner:** Technical Artist  
+> **Scope:** first pass of visual atmosphere/feedback (graybox) in sectors 01/02, player, and interaction HUD.  
+> **Constraints respected:** no external assets of uncertain license; no edits to `project.godot`, `tools/**`, audio/bus/sound_manager, EventBus, LevelManager, Game, interaction_component, tests, README, sprints, addons. No `tools/validate.sh`, `--editor --quit`, or `tools/export_release.sh` executed.
 
-## 1. Direção visual (contida, coerente com graybox)
+## 1. Visual direction (restrained, coherent with graybox)
 
-Objetivo: reforçar leitura de horror industrial/liminal sem refazer arte.
+Goal: reinforce industrial/liminal horror reading without redoing art.
 
-- **Tom:** frio, baixo contraste de cor, sombras pesadas, névoa curta para "apagar" o fundo.
-- **Guia de luz:** quente âmbar = zona de interesse/coleta; frio azulado = saída; vermelho = perigo (void). A lanterna do player continua sendo a ferramenta de leitura.
-- **Legibilidade:** sinais "SAÍDA"/"NÃO PISE" mais visíveis; destaque sutil no item focado.
-- **Conforto:** bob/sway e shake são pequenos e desligáveis por export; sem shake no ending.
+- **Tone:** cold, low color contrast, heavy shadows, short fog to "erase" the background.
+- **Light guide:** warm amber = area of interest/collection; blue cold = exit; red = danger (void). The player's flashlight remains the reading tool.
+- **Legibility:** "EXIT"/"DO NOT STEP" signs more visible; subtle highlight on the focused item.
+- **Comfort:** bob/sway and shake are small and can be disabled via exports; no shake on the ending.
 
-## 2. Mudanças por arquivo/cena
+## 2. Changes by file/scene
 
-| Arquivo | Mudança | Motivo / custo |
+| File | Change | Reason / cost |
 |---|---|---|
-| `scenes/main/game.tscn` (somente `WorldEnvironment`) | Ambiente ajustado: `ambient_light_energy` 0.35→0.28, cor ambiente mais fria, `tonemap_exposure` 1.05, `adjustment` ligado (brightness 0.98, contrast 1.12, saturation 0.85), `fog_enabled` leve (`density` 0.012, cor escura, `volumetric_fog_enabled=false`, `ssao_enabled=false`, `glow_enabled=false`). | Atmosfera mais opressiva com custo baixo. Fog não-volumétrico e sem SSAO/glow evita custo de pós-processo pesado. |
-| `scenes/levels/sector_01.tscn` | `LightCold` (saída) levemente mais fria/brilhante (0.9→1.1, range 8.0→8.5) para guiar saída; `LightVoid` ganhou flicker sutil via script; placas `ExitSign`/`VoidWarning` com modulate mais legível. ExtResource do flicker adicionada. | Guia de leitura + tensão localizada no perigo. Sem novas luzes. |
-| `scenes/levels/sector_02.tscn` | `LightExit` reforçada (1.6→1.8, range 8.0→8.5) com flicker muito leve; `ExitSign` mais legível. ExtResource do flicker adicionada. | Reforça objetivo de escape; mantém orçamento. |
-| `scenes/player/player.tscn` | Adicionado nó `InteractionHighlight` (Node) com script de destaque. Nenhuma mudança em física/input/colisão/câmera/áudio. | Feedback visual de interação sem tocar em `interaction_component.gd`. |
-| `scripts/components/camera/camera_component.gd` | Bob/sway sutil baseado na velocidade horizontal real do corpo (não no input) + shake curto no sinal `EventBus.player_died`; ambos desligáveis por exports (`bob_enabled`, `shake_enabled`). Retorno suave ao repouso; sem bob quando gameplay desabilitado. Preserva pitch/yaw existentes. | Juice contido; sem motion sickness por padrão baixo; sem alterar jogabilidade. |
-| `scripts/components/light/light_flicker.gd` (**novo**) | Flicker determinístico (senos) modulando `light_energy` em torno do valor base; exports para habilitar/ajuste. Sem alocação por frame, sem Timer/Random por tick. | Custo desprezível (1 cálculo/frame por luz com script). |
-| `scripts/vfx/interaction_highlight.gd` (**novo**) | Escuta `EventBus.interaction_focus_changed`; aplica `material_overlay` Fresnel aditivo compartilhado no `MeshInstance3D` do alvo focado; aceita o metadado `highlight_mesh` para alvos sem malha própria (gates); limpa ao perder foco/sair. Não aloca material por foco. | S1-13: feedback de foco. 1 draw extra apenas no alvo focado. |
-| `assets/shaders/interaction_highlight.gdshader` (**novo**) | Shader espacial `unshaded`, `blend_add`, `depth_draw_never`, `cull_disabled`; fresnel + pulso suave. | Barato e legível sobre graybox. |
-| `scripts/ui/hud.gd` | **Não alterado** (conforme propriedade). | — |
-| `scripts/components/interaction/interaction_component.gd` | **Não alterado** (conforme restrição). | — |
+| `scenes/main/game.tscn` (only `WorldEnvironment`) | Adjusted environment: `ambient_light_energy` 0.35→0.28, colder ambient color, `tonemap_exposure` 1.05, `adjustment` on (brightness 0.98, contrast 1.12, saturation 0.85), light `fog_enabled` (`density` 0.012, dark color, `volumetric_fog_enabled=false`, `ssao_enabled=false`, `glow_enabled=false`). | More oppressive atmosphere at low cost. Non-volumetric fog and no SSAO/glow avoids heavy post-processing cost. |
+| `scenes/levels/sector_01.tscn` | `LightCold` (exit) slightly colder/brighter (0.9→1.1, range 8.0→8.5) to guide the exit; `LightVoid` got subtle flicker via script; `ExitSign`/`VoidWarning` plates with more legible modulate. Flicker ExtResource added. | Reading guide + localized tension at the danger. No new lights. |
+| `scenes/levels/sector_02.tscn` | `LightExit` reinforced (1.6→1.8, range 8.0→8.5) with very light flicker; `ExitSign` more legible. Flicker ExtResource added. | Reinforces the escape objective; keeps budget. |
+| `scenes/player/player.tscn` | Added `InteractionHighlight` node (Node) with highlight script. No change to physics/input/collision/camera/audio. | Visual interaction feedback without touching `interaction_component.gd`. |
+| `scripts/components/camera/camera_component.gd` | Subtle bob/sway based on the body's actual horizontal velocity (not input) + short shake on `EventBus.player_died`; both disableable via exports (`bob_enabled`, `shake_enabled`). Smooth return to rest; no bob when gameplay is disabled. Preserves existing pitch/yaw. | Restrained juice; no motion sickness due to low default; no gameplay change. |
+| `scripts/components/light/light_flicker.gd` (**new**) | Deterministic flicker (sines) modulating `light_energy` around the base value; exports to enable/adjust. No per-frame allocation, no Timer/Random per tick. | Negligible cost (1 calculation/frame per scripted light). |
+| `scripts/vfx/interaction_highlight.gd` (**new**) | Listens to `EventBus.interaction_focus_changed`; applies shared additive Fresnel `material_overlay` to the focused target's `MeshInstance3D`; accepts `highlight_mesh` metadata for targets without their own mesh (gates); clears on focus loss/exit. Does not allocate material per focus. | S1-13: focus feedback. 1 extra draw only on the focused target. |
+| `assets/shaders/interaction_highlight.gdshader` (**new**) | Spatial `unshaded`, `blend_add`, `depth_draw_never`, `cull_disabled` shader; fresnel + soft pulse. | Cheap and legible over graybox. |
+| `scripts/ui/hud.gd` | **Not modified** (per ownership). | — |
+| `scripts/components/interaction/interaction_component.gd` | **Not modified** (per constraint). | — |
 
-## 3. Contagem de luzes e sombras (por setor)
+## 3. Light and shadow count (per sector)
 
 ### Sector 01 (`sector_01.tscn`)
-| Luz | Tipo | Sombra | Observação |
-|---|---:|:---:|---|
-| LightWarm | OmniLight3D | **SIM** | Zona quente/itens |
-| LightCold | OmniLight3D | **SIM** | Guia da saída |
-| LightVoid | OmniLight3D | **SIM** | Perigo (flicker sutil) |
-| LightFill | OmniLight3D | não | Preenchimento barato |
-| PickupItem Glow (x2 instâncias) | OmniLight3D | não | Já existente, shadow off |
+| Light | Type | Shadow | Observation |
+|---|---:|---:|---|
+| LightWarm | OmniLight3D | **YES** | Warm/item zone |
+| LightCold | OmniLight3D | **YES** | Exit guide |
+| LightVoid | OmniLight3D | **YES** | Danger (subtle flicker) |
+| LightFill | OmniLight3D | no | Cheap fill |
+| PickupItem Glow (x2 instances) | OmniLight3D | no | Already existing, shadow off |
 
-**Total setor 01:** 4 luzes Omni no cenário, **3 com sombra**.
+**Sector 01 total:** 4 Omni lights in the scene, **3 with shadows**.
 
 ### Sector 02 (`sector_02.tscn`)
-| Luz | Tipo | Sombra | Observação |
-|---|---:|:---:|---|
-| LightWarm | OmniLight3D | **SIM** | Centro |
-| LightExit | OmniLight3D | **SIM** | Guia da saída (flicker leve) |
-| LightFill | OmniLight3D | não | Preenchimento |
+| Light | Type | Shadow | Observation |
+|---|---:|---:|---|
+| LightWarm | OmniLight3D | **YES** | Center |
+| LightExit | OmniLight3D | **YES** | Exit guide (light flicker) |
+| LightFill | OmniLight3D | no | Fill |
 
-**Total setor 02:** 3 luzes Omni no cenário, **2 com sombra**.
+**Sector 02 total:** 3 Omni lights in the scene, **2 with shadows**.
 
 ### Player (`player.tscn`)
-| Luz | Tipo | Sombra | Observação |
-|---|---:|:---:|---|
-| Flashlight | SpotLight3D | **SIM** | Desligada por padrão (`visible=false`); controlada pelo LightComponent. |
+| Light | Type | Shadow | Observation |
+|---|---:|---:|---|
+| Flashlight | SpotLight3D | **YES** | Off by default (`visible=false`); controlled by LightComponent. |
 
-**Orçamento:** ≤3 luzes com sombra por setor — **ATENDIDO** (3 no setor 01, 2 no setor 02; lanterna do player é única e sob controle do jogador). Nenhuma sombra em props pequenos.
+**Budget:** ≤3 shadowed lights per sector — **MET** (3 in sector 01, 2 in sector 02; player flashlight is single and under player control). No shadows on small props.
 
-## 4. Custo estimado
+## 4. Estimated cost
 
-- **Fog não-volumétrico + adjustment:** custo fixo baixo de pós-processo de tela (1 pass de fog/adjustment do ambiente). Sem SSAO, sem glow, sem volumetric fog.
-- **Flicker:** 2 luzes com script (1 por setor), ~algumas operações trigonométricas/frame por luz. Desprezível.
-- **Highlight de interação:** 1 `ShaderMaterial` compartilhado + 1 draw extra apenas enquanto há alvo com `MeshInstance3D` focado. Zero alocação por frame.
-- **Bob/sway/shake:** aritmética simples no `_process` da câmera; sem nós extras.
-- **Draw calls/primitivas:** sem novas malhas; overlay adiciona no máximo 1 draw quando ativo.
-- **VRAM:** sem texturas novas.
+- **Non-volumetric fog + adjustment:** low fixed screen post-processing cost (1 environment fog/adjustment pass). No SSAO, no glow, no volumetric fog.
+- **Flicker:** 2 scripted lights (1 per sector), ~a few trigonometric operations/frame per light. Negligible.
+- **Interaction highlight:** 1 shared `ShaderMaterial` + 1 extra draw only while a target with `MeshInstance3D` is focused. Zero allocation per frame.
+- **Bob/sway/shake:** simple arithmetic in camera `_process`; no extra nodes.
+- **Draw calls/primitives:** no new meshes; overlay adds at most 1 draw when active.
+- **VRAM:** no new textures.
 
-Estimativa: impacto esperado bem abaixo da margem do baseline (`polish-01-performance.md`: 0,40–0,78 ms frame; orçamento 16,67 ms). Requer confirmação do performance-analyst no próximo passe de medição.
+Estimate: expected impact well below the baseline margin (`polish-01-performance.md`: 0.40–0.78 ms frame; 16.67 ms budget). Needs confirmation from the performance-analyst in the next measurement pass.
 
-## 5. Flags/parâmetros de desligamento (degradação graciosa)
+## 5. Disable flags/parameters (graceful degradation)
 
-| Efeito | Onde | Flag/parâmetro | Default |
+| Effect | Where | Flag/parameter | Default |
 |---|---|---|---|
-| Bob/sway de câmera | `CameraComponent` (CameraComponent no player) | `bob_enabled` | `true` |
-| Shake de morte | `CameraComponent` | `shake_enabled` | `true` |
-| Intensidade/frequência do bob | `CameraComponent` | `bob_amplitude`, `bob_sway`, `bob_frequency`, `bob_run_multiplier`, `bob_return_speed` | valores contidos |
-| Intensidade/duração shake | `CameraComponent` | `shake_intensity`, `shake_duration` | 0.03 / 0.22s |
-| Destaque de interação | `InteractionHighlight` (player.tscn) | `enabled`, `highlight_color` | `true` |
-| Flicker por luz | nó `LightVoid`/`LightExit` | `enabled`, `flicker_amount`, `flicker_speed`, `dip_strength` | `true` (leve) |
-| Fog/ajuste/tonemap | `WorldEnvironment` em `game.tscn` | propriedades do `Environment` (`fog_enabled`, `adjustment_enabled`, etc.) | fog+adjustment ligados, SSAO/glow/volumetric desligados |
+| Camera bob/sway | `CameraComponent` (CameraComponent on player) | `bob_enabled` | `true` |
+| Death shake | `CameraComponent` | `shake_enabled` | `true` |
+| Bob intensity/frequency | `CameraComponent` | `bob_amplitude`, `bob_sway`, `bob_frequency`, `bob_run_multiplier`, `bob_return_speed` | restrained values |
+| Shake intensity/duration | `CameraComponent` | `shake_intensity`, `shake_duration` | 0.03 / 0.22s |
+| Interaction highlight | `InteractionHighlight` (player.tscn) | `enabled`, `highlight_color` | `true` |
+| Per-light flicker | `LightVoid`/`LightExit` node | `enabled`, `flicker_amount`, `flicker_speed`, `dip_strength` | `true` (light) |
+| Fog/adjustment/tonemap | `WorldEnvironment` in `game.tscn` | `Environment` properties (`fog_enabled`, `adjustment_enabled`, etc.) | fog+adjustment on, SSAO/glow/volumetric off |
 
-Não há menu de opções ainda; os exports ficam prontos para wiring futuro.
+There is no options menu yet; the exports are ready for future wiring.
 
-## 6. Comandos de verificação executados
+## 6. Verification commands executed
 
 ```bash
-# Boot/headless rápido (não mexe em .godot de forma invasiva além do normal)
+# Quick boot/headless (does not touch .godot invasively beyond normal)
 GODOT=/mnt/Xray256/Godot_v4.7.2-stable_linux.x86_64/Godot_v4.7.2-stable_linux.x86_64
 $GODOT --headless --path . --quit-after 3
 
-# Smoke UI (existente)
+# UI smoke (existing)
 /usr/bin/timeout 120 $GODOT --headless --path . --script res://tests/ui_smoke.gd
 
-# Smoke de conteúdo (existente)
+# Content smoke (existing)
 /usr/bin/timeout 180 $GODOT --headless --path . --script res://tests/content_smoke.gd
 ```
 
-**Resultados:** `--quit-after 3` OK (boot limpo). `tests/ui_smoke.gd` **PASS** (todos os checks OK). `tests/content_smoke.gd` **PASS** ("OK: conteúdo S1-04 validado").
+**Results:** `--quit-after 3` OK (clean boot). `tests/ui_smoke.gd` **PASS** (all checks OK). `tests/content_smoke.gd` **PASS** ("OK: content S1-04 validated").
 
-Não executei `tools/validate.sh`, `--editor --quit` nem `tools/export_release.sh` (conflito com trabalho paralelo no mesmo `.godot`).
+I did not run `tools/validate.sh`, `--editor --quit`, or `tools/export_release.sh` (conflict with parallel work in the same `.godot`).
 
-## 7. Riscos / pendências
+## 7. Risks / pending items
 
-1. **Highlight no gate/porta (resolvido)**: o `SectorGate` é um `Area3D` sem `MeshInstance3D` filho. O `InteractionHighlight` agora aceita o metadado `highlight_mesh` (NodePath relativo ao alvo), e os gates apontam para a malha irmã: `GateToSector02` → `../DoorPanel` e `ReturnGate` → `../ReturnPanel`. Nenhuma mudança em interação/gameplay.
-2. **Fog global no `WorldEnvironment`**: afeta os dois setores (carregados sob o mesmo `game.tscn`), o que é coerente aqui; se futuramente houver setores externos/diurnos, mover Environment para por-setor.
-3. **Camera bob usa velocidade horizontal real**: evita balançar parado contra parede; a heurística de "correndo" usa limiar de velocidade (>3.6). Se `MovementData` mudar muito, o limiar pode ficar levemente desalinhado (visual apenas).
-4. **Não medi performance com perf_probe**: ferramenta é do performance-analyst e o `.godot` está em uso paralelo. O custo teórico é baixo (ver seção 4).
-5. **Conflito potencial de merge**: `game.tscn` (WorldEnvironment) foi editado por mim; o performance-analyst informou que mexeria em `project.godot` e `tools/perf_check.sh` — sem sobreposição de arquivo. Sound-designer mexe em áudio/bus/sound_manager — sem sobreposição.
-6. **Aviso de leak de áudio no exit** (pré-existente, documentado no relatório de performance): não relacionado às mudanças visuais.
+1. **Highlight on gate/door (resolved)**: `SectorGate` is an `Area3D` without a child `MeshInstance3D`. `InteractionHighlight` now accepts `highlight_mesh` metadata (NodePath relative to the target), and gates point to the sibling mesh: `GateToSector02` → `../DoorPanel` and `ReturnGate` → `../ReturnPanel`. No change to interaction/gameplay.
+2. **Global fog in `WorldEnvironment`**: affects both sectors (loaded under the same `game.tscn`), which is coherent here; if there are external/daytime sectors in the future, move Environment to per-sector.
+3. **Camera bob uses actual horizontal velocity**: avoids swaying while standing against a wall; the "running" heuristic uses a speed threshold (>3.6). If `MovementData` changes a lot, the threshold may become slightly misaligned (visual only).
+4. **Did not measure performance with perf_probe**: the tool belongs to the performance-analyst and `.godot` is in parallel use. Theoretical cost is low (see section 4).
+5. **Potential merge conflict**: `game.tscn` (WorldEnvironment) was edited by me; the performance-analyst reported they would work on `project.godot` and `tools/perf_check.sh` — no file overlap. Sound-designer works on audio/bus/sound_manager — no overlap.
+6. **Audio leak warning on exit** (pre-existing, documented in the performance report): unrelated to visual changes.
 
-## 8. Arquivos novos
+## 8. New files
 
 - `assets/shaders/interaction_highlight.gdshader`
 - `scripts/vfx/interaction_highlight.gd`
 - `scripts/components/light/light_flicker.gd`
-- `production/reports/polish-01-visual.md` (este relatório)
+- `production/reports/polish-01-visual.md` (this report)

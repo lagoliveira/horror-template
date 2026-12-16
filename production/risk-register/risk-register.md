@@ -1,17 +1,17 @@
-# Registro de Riscos — Horror Template
+# Risk Register — Horror Template
 
-**Atualizado:** 2026-12-11
-**Marco:** [Template de Horror Completo](../milestones/milestone-01-template-completo.md)
+**Updated:** 2026-12-11
+**Milestone:** [Complete Horror Template](../milestones/milestone-01-template-completo.md)
 
-| ID | Risco | Probabilidade | Impacto | Mitigação | Dono | Status |
+| ID | Risk | Probability | Impact | Mitigation | Owner | Status |
 |---|---|---|---|---|---|---|
-| R-01 | UI de fluxo ausente deixa o jogo travado após morte/ending e impede o boot em menu. | Alta | Alto | S1-01 entregue; boot, pausa, morte, ending e restart cobertos por runner e smoke tests. | ui-programmer | Mitigado |
-| R-02 | Export incluir `_mcp_game_helper`/`addons/godot_ai` e quebrar o build de release. | Média | Alto | Staging limpo em `tools/export_release.sh`; binário validado com `--release-smoke`. | devops-engineer | Mitigado |
-| R-03 | Ausência de repositório git e CI remoto impede rastreabilidade e regressão automatizada. | Alta | Médio | Repositório git em `main` com tags `v1.0.0-rc.1`/`v1.0.0`; remote e branch protection ativos; workflow `.github/workflows/ci.yml` verde nos jobs de gate e export. | producer | Mitigado |
-| R-04 | Warnings de inferência tratados como erro quebram a suíte headless. | Média | Médio | Gate roda `--editor --quit` e trata `ERROR`/`WARNING` como falha; evitar `:=` a partir de `Variant`. | godot-specialist | Mitigado |
-| R-05 | Escopo do template virar produção de um jogo completo. | Média | Alto | Demo mínima de 2 setores; critérios de aceite fechados; arte final fora de escopo. | producer | Aberto |
-| R-06 | Assets de áudio com licença incerta. | Baixa | Médio | 21 WAVs CC0 gerados localmente; créditos em `assets/audio/CREDITS.md`. | sound-designer | Mitigado |
-| R-07 | Incompatibilidade entre Godot 4.8 e LimboAI 1.8.1. | Baixa | Alto | Versões pinadas; gate headless e export Linux verdes. | godot-specialist | Mitigado |
-| R-08 | Múltiplos `lore_unlocked` no mesmo frame causarem soft-lock e perda de ending. | Alta | Alto | Fila no `LoreReader` e ending pendente no `GameManager`; caso coberto por teste dedicado. | gameplay-programmer | Mitigado |
-| R-09 | Textos hardcoded e falta de pipeline de tradução impedem a distribuição externa do template. | Alta | Médio | CSV único (`pt_BR`/`en`/`es`), chaves em cenas/recursos, seletor em runtime e `tests/localization_smoke.gd` no gate; binários `.translation` versionados. | localization-lead | Mitigado |
-| R-10 | Binário `.translation` divergir do CSV por esquecimento de reimport. | Média | Médio | `localization_smoke` compara cada mensagem carregada com o CSV versionado e falha o gate. | godot-specialist | Mitigado |
+| R-01 | Missing flow UI leaves the game stuck after death/ending and prevents booting into the menu. | High | High | S1-01 delivered; boot, pause, death, ending, and restart covered by runner and smoke tests. | ui-programmer | Mitigated |
+| R-02 | Export includes `_mcp_game_helper`/`addons/godot_ai` and breaks the release build. | Medium | High | Clean staging in `tools/export_release.sh`; binary validated with `--release-smoke`. | devops-engineer | Mitigated |
+| R-03 | Absence of a git repository and remote CI prevents traceability and automated regression. | High | Medium | Git repository on `main` with tags `v1.0.0-rc.1`/`v1.0.0`; remote and branch protection active; `.github/workflows/ci.yml` workflow green in the gate and export jobs. | producer | Mitigated |
+| R-04 | Inference warnings treated as errors break the headless suite. | Medium | Medium | Gate runs `--editor --quit` and treats `ERROR`/`WARNING` as failure; avoid `:=` from `Variant`. | godot-specialist | Mitigated |
+| R-05 | Template scope turns into full game production. | Medium | High | Minimal 2-sector demo; acceptance criteria closed; final art out of scope. | producer | Open |
+| R-06 | Audio assets with uncertain license. | Low | Medium | 21 locally generated CC0 WAVs; credits in `assets/audio/CREDITS.md`. | sound-designer | Mitigated |
+| R-07 | Incompatibility between Godot 4.8 and LimboAI 1.8.1. | Low | High | Versions pinned; headless gate and Linux export green. | godot-specialist | Mitigated |
+| R-08 | Multiple `lore_unlocked` in the same frame cause a soft-lock and lost ending. | High | High | Queue in `LoreReader` and pending ending in `GameManager`; case covered by a dedicated test. | gameplay-programmer | Mitigated |
+| R-09 | Hardcoded texts and lack of a translation pipeline prevent external distribution of the template. | High | Medium | Single CSV (`keys,en,pt_BR,es`, fallback `en`), keys in scenes/resources, runtime selector, and `tests/localization_smoke.gd` in the gate; `.translation` binaries versioned. | localization-lead | Mitigated |
+| R-10 | `.translation` binary diverges from the CSV due to a forgotten reimport. | Medium | Medium | `localization_smoke` compares every loaded message with the versioned CSV and fails the gate. | godot-specialist | Mitigated |

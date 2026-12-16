@@ -1,28 +1,28 @@
 class_name UIScale
 extends RefCounted
-## Escala de texto da interface (S1-10).
+## UI text scaling (S1-10).
 ##
-## Ajusta o tamanho das fontes de controles de texto já existentes, sem tocar em
-## layout, cores ou lógica. O tamanho base de cada controle é guardado em
-## metadado na primeira aplicação; chamadas seguintes sempre recalculam
-## `base * escala`, evitando acumular multiplicações.
+## Adjusts the font sizes of existing text controls without touching
+## layout, colors, or logic. Each control's base size is stored in
+## metadata on first application; subsequent calls always recompute
+## `base * scale`, avoiding accumulating multiplications.
 ##
-## Uso: `UIScale.apply_tree(get_tree().root, 1.25)` ou
-## `UIScale.apply_control(control, 1.25)` quando um nó entra na árvore.
+## Usage: `UIScale.apply_tree(get_tree().root, 1.25)` or
+## `UIScale.apply_control(control, 1.25)` when a node enters the tree.
 
-## Tamanho de fonte padrão do projeto (fallback do Godot).
+## Project default font size (Godot fallback).
 const BASE_FALLBACK_FONT_SIZE := 16
 
 const META_PREFIX := "_ui_scale_base_"
 
 
-## Aplica a escala em toda a subárvore a partir de root.
+## Applies the scale to the entire subtree starting at root.
 static func apply_tree(root: Node, scale: float) -> void:
 	ThemeDB.fallback_font_size = maxi(1, roundi(BASE_FALLBACK_FONT_SIZE * scale))
 	_apply_recursive(root, scale)
 
 
-## Aplica a escala apenas no controle informado (usado no sinal node_added).
+## Applies the scale only to the given control (used in the node_added signal).
 static func apply_control(control: Control, scale: float) -> void:
 	if control == null:
 		return
@@ -36,7 +36,7 @@ static func apply_control(control: Control, scale: float) -> void:
 		_apply_font_size(control, &"font_size", scale)
 
 
-## Percorre a árvore aplicando a escala em todo Control de texto.
+## Walks the tree applying the scale to every text Control.
 static func _apply_recursive(node: Node, scale: float) -> void:
 	if node is Control:
 		apply_control(node as Control, scale)
@@ -45,8 +45,8 @@ static func _apply_recursive(node: Node, scale: float) -> void:
 		_apply_recursive(child, scale)
 
 
-## Lê o tamanho base (override atual ou tema), guarda em metadado e reaplica o
-## valor escalado como override. Idempotente por controle/propriedade.
+## Reads the base size (current override or theme), stores it in metadata, and reapplies the
+## scaled value as an override. Idempotent per control/property.
 static func _apply_font_size(control: Control, theme_name: StringName, scale: float) -> void:
 	var meta_key := StringName(META_PREFIX + String(theme_name))
 	var base: int

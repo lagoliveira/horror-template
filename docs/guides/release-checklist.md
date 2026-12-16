@@ -1,52 +1,53 @@
-# Checklist de release
+# Release checklist
 
-Checklist para publicar um jogo derivado deste template (ou uma nova versão do
-próprio template). Siga na ordem: cada bloco depende do anterior.
+Checklist for publishing a game derived from this template (or a new version of
+the template itself). Follow it in order: each block depends on the previous one.
 
-> Comandos assumem a raiz do projeto. O gate oficial é `tools/validate.sh`; o
-> job de performance é `tools/perf_check.sh`; o empacotamento é
+> Commands assume the project root. The official gate is `tools/validate.sh`; the
+> performance job is `tools/perf_check.sh`; packaging is
 > `tools/export_release.sh`.
 
-## 1. Congelamento de escopo
+## 1. Scope freeze
 
-- [ ] Escopo da versão fechado; nenhuma feature nova entra depois deste ponto.
-- [ ] Bugs conhecidos triados: bloqueadores corrigidos, o restante documentado.
-- [ ] Conteúdo placeholder substituído (arte, áudio, lore, nomes).
-- [ ] `config/name`, `config/version` e `config/description` em `project.godot`
-      refletem a versão que será publicada.
+- [ ] Release scope is closed; no new features enter after this point.
+- [ ] Known bugs triaged: blockers fixed, the rest documented.
+- [ ] Placeholder content replaced (art, audio, lore, names).
+- [ ] `config/name`, `config/version`, and `config/description` in `project.godot`
+      reflect the version being published.
 
-## 2. Licenças e créditos
+## 2. Licenses and credits
 
-- [ ] `LICENSE` na raiz define a licença do **código** do projeto derivado.
-- [ ] Créditos de assets atualizados; o áudio placeholder é CC0
-      (`assets/audio/CREDITS.md`), mas assets substituídos precisam da licença
-      deles registrada.
-- [ ] Nenhum asset de terceiros sem permissão de redistribuição.
-- [ ] Avisos de licença de dependências incluídos (Godot, LimboAI).
-- [ ] Nome, marca e ícone não violam direitos de terceiros.
+- [ ] `LICENSE` at the root defines the **code** license of the derived project.
+- [ ] Asset credits updated; placeholder audio is CC0
+      (`assets/audio/CREDITS.md`), but replaced assets need their license
+      recorded.
+- [ ] No third-party asset without redistribution permission.
+- [ ] Dependency license notices included (Godot, LimboAI).
+- [ ] Name, brand, and icon do not violate third-party rights.
 
-## 3. Gate de qualidade
+## 3. Quality gate
 
 ```bash
 tools/validate.sh
 ```
 
-Critérios de aprovação:
+Pass criteria:
 
 - [ ] Exit code `0`.
-- [ ] Nenhum `ERROR` ou `WARNING` no log.
+- [ ] No `ERROR` or `WARNING` in the log.
 - [ ] `editor_import`, `boot`, `runner`, `audio_smoke`, `settings_smoke`,
-      `localization_smoke`, `accessibility_smoke`, `ui_smoke` e `content_smoke`
-      verdes.
-- [ ] Contagem do runner igual ou maior que a da versão anterior (sem testes
-      removidos silenciosamente).
-- [ ] Localização manual: trocar entre Português/English/Español no painel,
-      confirmar menus/HUD/lore/opções traduzidos e persistência após reiniciar.
-- [ ] Acessibilidade manual: texto a 150% em 720p sem cortes, abas roláveis,
-      remapeamento de teclado e gamepad com troca em conflito, legendas on/off e
-      redução de movimento.
-- [ ] Workflow `.github/workflows/ci.yml` verde no commit da release (jobs
-      `Gate headless` e `Export Linux`).
+      `localization_smoke`, `accessibility_smoke`, `ui_smoke`, and `content_smoke`
+      are green.
+- [ ] Runner count equal to or greater than the previous version (no silently
+      removed tests).
+- [ ] Manual localization: switch between Automatic/English/Português (BR)/Español
+      in the panel, confirm menus/HUD/lore/options are translated, and confirm
+      persistence after restarting.
+- [ ] Manual accessibility: text at 150% in 720p without clipping, scrollable tabs,
+      keyboard and gamepad remapping with conflict swapping, subtitles on/off, and
+      reduced motion.
+- [ ] `.github/workflows/ci.yml` workflow green on the release commit (`Gate headless`
+      and `Export Linux` jobs).
 
 ## 4. Performance
 
@@ -55,61 +56,61 @@ tools/perf_check.sh --headless
 tools/perf_check.sh --windowed
 ```
 
-Orçamento aprovado:
+Approved budget:
 
-| Métrica | Limite |
+| Metric | Limit |
 |---|---|
-| Frame | ≤ 16,67 ms (60 FPS) |
+| Frame | ≤ 16.67 ms (60 FPS) |
 | Draw calls | ≤ 500 |
-| Triângulos | ≤ 1.000.000 |
+| Triangles | ≤ 1,000,000 |
 | RAM | ≤ 300 MB |
 | VRAM | ≤ 512 MB |
-| Carga de setor | ≤ 1.000 ms |
-| Luzes com sombra por setor | ≤ 3 |
+| Sector load | ≤ 1,000 ms |
+| Shadow-casting lights per sector | ≤ 3 |
 
-- [ ] Ambos os jobs retornam `RESULTADO: OK`.
-- [ ] Nenhum vazamento novo (`leak.*` dentro do limite).
-- [ ] Teste manual em 1080p e 720p, com vsync ligado
+- [ ] Both jobs return `RESULT: OK`.
+- [ ] No new leaks (`leak.*` within the limit).
+- [ ] Manual test at 1080p and 720p, with vsync on
       (`display/window/vsync/vsync_mode=1`, `max_fps=0`).
-- [ ] Sem stutter perceptível ao trocar de setor ou abrir os menus.
+- [ ] No noticeable stutter when changing sectors or opening menus.
 
-## 5. Conteúdo e fluxo
+## 5. Content and flow
 
-Jogue a build do início ao fim e confirme:
+Play the build from start to finish and confirm:
 
-- [ ] Boot cai no menu principal; mouse visível e foco em **Novo Jogo**.
-- [ ] Novo jogo, pausa, retomada, reinício, game over e ending funcionam.
-- [ ] Opções abrem no menu e na pausa; volumes, sensibilidade, inverter Y e FOV
-      aplicam na hora e persistem após fechar e reabrir o jogo.
-- [ ] **Restaurar padrões** volta aos valores originais.
-- [ ] Todos os setores carregam, portas ligam origem/destino e o Player aparece
-      no spawn correto.
-- [ ] Itens coletáveis, lore e endings disparam como projetado.
-- [ ] Navegação só por teclado e só por gamepad, sem mouse.
-- [ ] Textos de UI, prompts, placas, itens e lore aparecem traduzidos no idioma
-      escolhido; nenhuma chave crua (`MENU_...`, `ITEM_...`) vaza para a tela.
-- [ ] Nenhum texto cortado ou fora da tela em 16:9.
+- [ ] Boot lands on the main menu; mouse visible and focus on **New Game**.
+- [ ] New game, pause, resume, restart, game over, and ending work.
+- [ ] Options open from the menu and from pause; volumes, sensitivity, invert Y, and FOV
+      apply immediately and persist after closing and reopening the game.
+- [ ] **Restore defaults** returns to the original values.
+- [ ] All sectors load, doors connect origin/destination, and the Player appears
+      at the correct spawn.
+- [ ] Collectible items, lore, and endings fire as designed.
+- [ ] Navigation with keyboard only and gamepad only, without a mouse.
+- [ ] UI text, prompts, signs, items, and lore appear translated in the chosen
+      language; no raw keys (`MENU_...`, `ITEM_...`) leak onto the screen.
+- [ ] No text clipped or off-screen at 16:9.
 
 ## 6. Export
 
 ```bash
-GODOT_TEMPLATES_TPZ=/caminho/Godot_v4.8-stable_export_templates.tpz \
+GODOT_TEMPLATES_TPZ=/path/to/Godot_v4.8-stable_export_templates.tpz \
   tools/export_release.sh
 ```
 
-- [ ] Templates oficiais do Godot 4.8 instalados (ou `.tpz` informado).
-- [ ] Script termina com `Export OK` e `Smoke: menu + sector_01 validados`.
-- [ ] `build/linux/HorrorTemplate.x86_64` existe e executa.
-- [ ] `liblimboai.linux.template_release.x86_64.so` está junto do executável.
-- [ ] Staging limpo: sem `addons/godot_ai`, `_mcp_game_helper`, `[editor_plugins]`,
-      `tests/`, `tools/` nem `.godot/`.
-- [ ] Log de inicialização não cita `godot_ai` nem `_mcp_game_helper`.
-- [ ] `-- --release-smoke` passa no binário exportado.
+- [ ] Official Godot 4.8 templates installed (or `.tpz` provided).
+- [ ] Script ends with `Export OK` and `Smoke: menu + sector_01 validated via --release-smoke`.
+- [ ] `build/linux/HorrorTemplate.x86_64` exists and runs.
+- [ ] `liblimboai.linux.template_release.x86_64.so` is next to the executable.
+- [ ] Clean staging: no `addons/godot_ai`, `_mcp_game_helper`, `[editor_plugins]`,
+      `tests/`, `tools/`, or `.godot/`.
+- [ ] Boot log does not mention `godot_ai` or `_mcp_game_helper`.
+- [ ] `-- --release-smoke` passes on the exported binary.
 
-## 7. Validação da build empacotada
+## 7. Packaged build validation
 
-Execute o binário fora da pasta do projeto (para provar que o `.pck` embutido
-basta):
+Run the binary outside the project folder (to prove the embedded `.pck` is
+enough):
 
 ```bash
 mkdir -p /tmp/horror-release-test
@@ -120,46 +121,46 @@ cd /tmp/horror-release-test
 ./HorrorTemplate.x86_64
 ```
 
-- [ ] Abre sem erro de recurso ausente.
-- [ ] Áudio toca (música, UI, passos) em máquina com driver real.
-- [ ] Fecha pelo menu **Sair** sem travar e sem mensagem de vazamento no console.
-- [ ] `user://settings.cfg` é criado e reutilizado entre execuções.
+- [ ] Opens with no missing-resource error.
+- [ ] Audio plays (music, UI, footsteps) on a machine with a real driver.
+- [ ] Closes through the **Quit** menu without hanging and without a leak message in the console.
+- [ ] `user://settings.cfg` is created and reused across runs.
 
-## 8. Empacotamento e distribuição
+## 8. Packaging and distribution
 
-- [ ] Nome do arquivo e versão definidos (ex.: `HorrorTemplate-1.0.0-linux.zip`).
-- [ ] Zip contém executável + biblioteca do LimboAI + `LICENSE` + créditos.
-- [ ] Checksum gerado e publicado junto do download.
-- [ ] Instruções de execução no README de distribuição (permissão de execução,
-      dependências de sistema).
-- [ ] Página de loja/repositório com descrição, capturas e requisitos.
+- [ ] File name and version defined (e.g., `HorrorTemplate-1.0.0-linux.zip`).
+- [ ] Zip contains executable + LimboAI library + `LICENSE` + credits.
+- [ ] Checksum generated and published alongside the download.
+- [ ] Run instructions in the distribution README (execute permission,
+      system dependencies).
+- [ ] Store/repository page with description, screenshots, and requirements.
 
-## 9. Limitações conhecidas
+## 9. Known limitations
 
-Registre no changelog da release quando aplicável:
+Record in the release changelog when applicable:
 
-- **`--quit-after` com driver de áudio real** pode reportar 4 `ObjectDB`
-  instances e 2 resources vivos. É limitação de encerramento abrupto do motor; o
-  caminho normal de quit (menu **Sair**) encerra limpo.
-- **Mix final** exige escuta manual; os testes validam streams, loops, buses e
-  roteamento, não balanço artístico.
-- **Conteúdo de demo** é placeholder CC0; revise antes de publicar.
+- **`--quit-after` with a real audio driver** may report 4 `ObjectDB`
+  instances and 2 live resources. It is an engine abrupt-shutdown limitation; the
+  normal quit path (**Quit** menu) exits cleanly.
+- **Final mix** requires manual listening; the tests validate streams, loops, buses,
+  and routing, not artistic balance.
+- **Demo content** is CC0 placeholder; review before publishing.
 
 ## 10. Sign-off
 
-| Área | Responsável | OK |
+| Area | Owner | OK |
 |---|---|---|
-| Código e gate | Programação | [ ] |
-| Performance | Programação/TA | [ ] |
-| Conteúdo e narrativa | Design/Narrativa | [ ] |
-| Áudio | Áudio | [ ] |
-| UI e acessibilidade | UI/UX | [ ] |
-| Licenças e créditos | Produção | [ ] |
-| Build e distribuição | Produção/DevOps | [ ] |
+| Code and gate | Programming | [ ] |
+| Performance | Programming/TA | [ ] |
+| Content and narrative | Design/Narrative | [ ] |
+| Audio | Audio | [ ] |
+| UI and accessibility | UI/UX | [ ] |
+| Licenses and credits | Production | [ ] |
+| Build and distribution | Production/DevOps | [ ] |
 
-Data da release: `____-__-__`
-Versão: `______`
-Hash do commit/artefato: `________________`
+Release date: `____-__-__`
+Version: `______`
+Commit/artifact hash: `________________`
 
-> Registre a tag git (`vX.Y.Z`), o hash do commit e, quando houver, o checksum
-> do zip publicado. Eles são o identificador do artefato.
+> Record the git tag (`vX.Y.Z`), the commit hash, and, when applicable, the checksum
+> of the published zip. They are the artifact identifier.

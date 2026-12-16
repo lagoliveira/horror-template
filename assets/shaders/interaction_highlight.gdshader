@@ -2,9 +2,9 @@ shader_type spatial;
 render_mode unshaded, cull_disabled, depth_draw_never, blend_add;
 
 /*
- * Destaque sutil de interação (S1-13).
- * Rim/fresnel aditivo aplicado como material_overlay no alvo em foco.
- * Barato: um draw extra apenas enquanto o alvo está focado.
+ * Subtle interaction highlight (S1-13).
+ * Additive rim/fresnel applied as material_overlay on the focused target.
+ * Cheap: one extra draw only while the target is focused.
  */
 uniform vec4 highlight_color : source_color = vec4(0.95, 0.86, 0.55, 0.55);
 uniform float fresnel_power : hint_range(0.5, 8.0) = 3.0;

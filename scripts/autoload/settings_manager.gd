@@ -1,18 +1,19 @@
 extends Node
-## Preferências persistentes do jogador (S1-08, ampliado no S1-10).
+## Persistent player preferences (S1-08, expanded in S1-10).
 ##
-## Centraliza volume por bus, sensibilidade do look, inversão do eixo Y, FOV e
-## as opções de acessibilidade: escala de texto, redução de movimento, legendas
-## de narração, legendas de sons, vibração do gamepad e remapeamento das teclas
-## principais. Aplica os volumes no AudioServer, as teclas no InputMap e a
-## escala na árvore de UI; os demais valores são consultados pela câmera, pelo
-## leitor de lore, pelo HUD e pelo próprio SettingsManager ao vibrar o controle.
+## Centralizes per-bus volume, look sensitivity, Y-axis inversion, FOV, and the
+## accessibility options: text scale, reduced motion, narration subtitles, sound
+## captions, gamepad haptics, and remapping of the main keys. Applies volumes to
+## the AudioServer, keys to the InputMap, and scale to the UI tree; the remaining
+## values are queried by the camera, the lore reader, the HUD, and the
+## SettingsManager itself when vibrating the controller.
 ##
-## Persiste em `user://settings.cfg`; os volumes são multiplicadores lineares
-## sobre o volume definido em `default_bus_layout.tres`, então trocar o layout
-## não apaga o ajuste do jogador.
+## Persists to `user://settings.cfg`; volumes are linear multipliers over the
+## volume defined in `default_bus_layout.tres`, so changing the layout does not
+## erase the player's adjustment.
 ##
-## Autoload: SettingsManager. Não guarda estado de gameplay e não altera cenas.
+## Autoload: SettingsManager. Does not store gameplay state and does not alter
+## scenes.
 
 signal changed
 
@@ -23,7 +24,7 @@ const SECTION_CAMERA := "camera"
 const SECTION_ACCESSIBILITY := "accessibility"
 const SECTION_UI := "ui"
 
-## Buses com controle de volume exposto no menu.
+## Buses with volume control exposed in the menu.
 const BUS_NAMES: Array[StringName] = [&"Master", &"Music", &"SFX", &"UI", &"Ambience"]
 
 const MIN_VOLUME := 0.0
@@ -38,22 +39,22 @@ const DEFAULT_LOOK_SENSITIVITY := 1.0
 const DEFAULT_INVERT_Y := false
 const DEFAULT_FOV := 75.0
 
-## Escala de texto da UI: 100% a 150% (S1-10).
+## UI text scale: 100% to 150% (S1-10).
 const MIN_TEXT_SCALE := 1.0
 const MAX_TEXT_SCALE := 1.5
 const DEFAULT_TEXT_SCALE := 1.0
 const DEFAULT_REDUCE_MOTION := false
 const DEFAULT_SUBTITLES := true
-## Legendas de sons não verbais no HUD (porta, estalos, batidas).
+## Non-verbal sound captions in the HUD (doors, creaks, knocks).
 const DEFAULT_SOUND_CAPTIONS := true
-## Vibração curta em eventos de gameplay quando há gamepad conectado.
+## Short vibration on gameplay events when a gamepad is connected.
 const DEFAULT_HAPTICS := true
 
-## Idioma da interface. Vazio significa automático (locale do sistema).
+## Interface language. Empty means automatic (system locale).
 const DEFAULT_LANGUAGE := "en"
 const SUPPORTED_LANGUAGES: Array[String] = ["en", "pt_BR", "es"]
 
-## Ações com tecla remapeável pelo menu. Pausa e zoom ficam fixos.
+## Actions with a key remappable by the menu. Pause and zoom remain fixed.
 const BINDABLE_ACTIONS: Array[StringName] = [
 	&"move_forward",
 	&"move_backward",
@@ -65,7 +66,7 @@ const BINDABLE_ACTIONS: Array[StringName] = [
 	&"check_status",
 ]
 
-## Teclas padrão do template. Servem de fallback e de base para "Restaurar".
+## Default template keys. They serve as fallback and as the base for "Restore".
 const DEFAULT_KEY_BINDINGS := {
 	&"move_forward": KEY_W,
 	&"move_backward": KEY_S,
@@ -77,8 +78,8 @@ const DEFAULT_KEY_BINDINGS := {
 	&"check_status": KEY_T,
 }
 
-## Botões padrão do gamepad por ação. Os eixos analógicos (sticks e gatilhos)
-## continuam fixos no InputMap; apenas os botões são remapeáveis.
+## Default gamepad buttons per action. Analog axes (sticks and triggers)
+## remain fixed in the InputMap; only buttons are remappable.
 const DEFAULT_JOYPAD_BINDINGS := {
 	&"move_forward": JOY_BUTTON_DPAD_UP,
 	&"move_backward": JOY_BUTTON_DPAD_DOWN,
@@ -90,10 +91,10 @@ const DEFAULT_JOYPAD_BINDINGS := {
 	&"check_status": JOY_BUTTON_B,
 }
 
-## Sentinela para "sem botão de gamepad". O índice 0 é o botão A, válido.
+## Sentinel for "no gamepad button". Index 0 is the A button, valid.
 const NO_JOYPAD_BUTTON := -1
 
-## Rótulos curtos para os botões mais comuns; desconhecidos usam "Botão N".
+## Short labels for the most common buttons; unknown buttons use "GAMEPAD_BUTTON_N".
 const JOYPAD_BUTTON_LABELS := {
 	JOY_BUTTON_A: "A",
 	JOY_BUTTON_B: "B",
@@ -118,42 +119,42 @@ const JOYPAD_BUTTON_LABELS := {
 	JOY_BUTTON_TOUCHPAD: "GAMEPAD_TOUCHPAD",
 }
 
-## Multiplicador linear por bus (0..1), aplicado sobre o volume do layout.
+## Linear multiplier per bus (0..1), applied over the layout volume.
 var _bus_volume: Dictionary[StringName, float] = {}
-## Volume base do layout no momento do boot, antes de aplicar preferências.
+## Base layout volume at boot, before applying preferences.
 var _base_db: Dictionary[StringName, float] = {}
 
-## Multiplicador de sensibilidade do mouse e do analógico (1.0 = padrão).
+## Mouse and analog sensitivity multiplier (1.0 = default).
 var look_sensitivity: float = DEFAULT_LOOK_SENSITIVITY
-## Inverte o eixo vertical do look.
+## Inverts the vertical look axis.
 var invert_y: bool = DEFAULT_INVERT_Y
-## FOV base da câmera em graus.
+## Base camera FOV in degrees.
 var field_of_view: float = DEFAULT_FOV
 
-## Escala aplicada às fontes da interface (1.0 = 100%, 1.5 = 150%).
+## Scale applied to interface fonts (1.0 = 100%, 1.5 = 150%).
 var ui_text_scale: float = DEFAULT_TEXT_SCALE
-## Desliga bob e shake da câmera para conforto.
+## Turns off camera bob and shake for comfort.
 var reduce_motion: bool = DEFAULT_REDUCE_MOTION
-## Mostra a transcrição quando um lore tem narração em áudio.
+## Shows the transcript when a lore entry has audio narration.
 var subtitles_enabled: bool = DEFAULT_SUBTITLES
-## Mostra legendas de sons não verbais no HUD.
+## Shows non-verbal sound captions in the HUD.
 var sound_captions_enabled: bool = DEFAULT_SOUND_CAPTIONS
-## Vibra o gamepad em eventos de gameplay.
+## Vibrates the gamepad on gameplay events.
 var haptics_enabled: bool = DEFAULT_HAPTICS
-## Diagnóstico: pulsos de vibração aceitos (mesmo sem controle conectado).
-## Usado pelos smoke tests para verificar a fiação em headless.
+## Diagnostics: accepted vibration pulses (even without a connected controller).
+## Used by smoke tests to verify wiring in headless.
 var haptic_pulse_count: int = 0
-## Idioma atual da interface (código de locale; vazio = automático).
+## Current interface language (locale code; empty = automatic).
 var language: String = DEFAULT_LANGUAGE
 
-## Tecla física atual por ação remapeável.
+## Current physical key per remappable action.
 var _key_bindings: Dictionary[StringName, int] = {}
-## Botão de gamepad atual por ação remapeável.
+## Current gamepad button per remappable action.
 var _joypad_bindings: Dictionary[StringName, int] = {}
 
 
-## Captura o volume de referência do layout, carrega as preferências salvas e
-## passa a aplicar a escala de texto em controles criados depois do boot.
+## Captures the layout reference volume, loads saved preferences, and starts
+## applying text scale to controls created after boot.
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_capture_base_volumes()
@@ -164,7 +165,7 @@ func _ready() -> void:
 	get_tree().node_added.connect(_on_node_added)
 
 
-## Guarda o volume original de cada bus e assume multiplicador 1.0.
+## Stores each bus's original volume and assumes a multiplier of 1.0.
 func _capture_base_volumes() -> void:
 	for bus in BUS_NAMES:
 		var index := AudioServer.get_bus_index(bus)
@@ -172,8 +173,8 @@ func _capture_base_volumes() -> void:
 		_bus_volume[bus] = 1.0
 
 
-## Carrega o arquivo de preferências, saneia os valores e aplica tudo. Arquivo
-## ausente ou inválido mantém os padrões.
+## Loads the settings file, sanitizes values, and applies everything. A missing
+## or invalid file keeps defaults.
 func load_settings() -> void:
 	var config := ConfigFile.new()
 
@@ -241,8 +242,8 @@ func load_settings() -> void:
 	apply_all()
 
 
-## Grava as preferências atuais. Falhas de escrita são reportadas sem derrubar
-## o jogo; o menu continua funcionando com os valores em memória.
+## Writes the current preferences. Write failures are reported without crashing
+## the game; the menu keeps working with the in-memory values.
 func save_settings() -> void:
 	var config := ConfigFile.new()
 
@@ -276,10 +277,10 @@ func save_settings() -> void:
 	var error := config.save(SETTINGS_PATH)
 
 	if error != OK:
-		push_error("Falha ao salvar preferências em %s (erro %d)." % [SETTINGS_PATH, error])
+		push_error("Failed to save settings to %s (error %d)." % [SETTINGS_PATH, error])
 
 
-## Aplica volumes, teclas e escala de texto. Chamado no boot e após carregar.
+## Applies volumes, keys, and text scale. Called at boot and after loading.
 func apply_all() -> void:
 	for bus in BUS_NAMES:
 		_apply_bus_volume(bus)
@@ -289,12 +290,12 @@ func apply_all() -> void:
 	_apply_text_scale()
 
 
-## Retorna o multiplicador linear do bus (0..1). Bus desconhecido retorna 1.0.
+## Returns the linear multiplier for the bus (0..1). Unknown bus returns 1.0.
 func get_bus_volume(bus: StringName) -> float:
 	return _bus_volume.get(bus, 1.0)
 
 
-## Ajusta o volume linear do bus e aplica imediatamente no AudioServer.
+## Sets the bus linear volume and applies it to the AudioServer immediately.
 func set_bus_volume(bus: StringName, value: float) -> void:
 	if not _bus_volume.has(bus):
 		return
@@ -309,7 +310,7 @@ func set_bus_volume(bus: StringName, value: float) -> void:
 	changed.emit()
 
 
-## Ajusta o multiplicador de sensibilidade do look, com limite seguro.
+## Sets the look sensitivity multiplier, with a safe limit.
 func set_look_sensitivity(value: float) -> void:
 	var clamped := clampf(value, MIN_LOOK_SENSITIVITY, MAX_LOOK_SENSITIVITY)
 
@@ -320,7 +321,7 @@ func set_look_sensitivity(value: float) -> void:
 	changed.emit()
 
 
-## Liga/desliga a inversão do eixo vertical do look.
+## Enables/disables vertical look axis inversion.
 func set_invert_y(enabled: bool) -> void:
 	if invert_y == enabled:
 		return
@@ -329,7 +330,7 @@ func set_invert_y(enabled: bool) -> void:
 	changed.emit()
 
 
-## Ajusta o FOV base da câmera, com limite seguro.
+## Sets the base camera FOV, with a safe limit.
 func set_field_of_view(value: float) -> void:
 	var clamped := clampf(value, MIN_FOV, MAX_FOV)
 
@@ -340,7 +341,7 @@ func set_field_of_view(value: float) -> void:
 	changed.emit()
 
 
-## Ajusta a escala das fontes da interface (1.0 a 1.5) e reaplica na árvore.
+## Sets the interface font scale (1.0 to 1.5) and reapplies it to the tree.
 func set_text_scale(value: float) -> void:
 	var clamped := clampf(value, MIN_TEXT_SCALE, MAX_TEXT_SCALE)
 
@@ -352,7 +353,7 @@ func set_text_scale(value: float) -> void:
 	changed.emit()
 
 
-## Liga/desliga a redução de bob/shake da câmera.
+## Enables/disables camera bob/shake reduction.
 func set_reduce_motion(enabled: bool) -> void:
 	if reduce_motion == enabled:
 		return
@@ -361,7 +362,7 @@ func set_reduce_motion(enabled: bool) -> void:
 	changed.emit()
 
 
-## Liga/desliga as legendas de narração no leitor de lore.
+## Enables/disables narration subtitles in the lore reader.
 func set_subtitles_enabled(enabled: bool) -> void:
 	if subtitles_enabled == enabled:
 		return
@@ -370,7 +371,7 @@ func set_subtitles_enabled(enabled: bool) -> void:
 	changed.emit()
 
 
-## Liga/desliga as legendas de sons não verbais no HUD.
+## Enables/disables non-verbal sound captions in the HUD.
 func set_sound_captions_enabled(enabled: bool) -> void:
 	if sound_captions_enabled == enabled:
 		return
@@ -379,7 +380,7 @@ func set_sound_captions_enabled(enabled: bool) -> void:
 	changed.emit()
 
 
-## Liga/desliga a vibração do gamepad.
+## Enables/disables gamepad vibration.
 func set_haptics_enabled(enabled: bool) -> void:
 	if haptics_enabled == enabled:
 		return
@@ -388,8 +389,8 @@ func set_haptics_enabled(enabled: bool) -> void:
 	changed.emit()
 
 
-## Executa um pulso curto em todos os controles conectados quando a preferência
-## está ligada. Sem gamepad o pedido é contado, mas não produz efeito físico.
+## Executes a short pulse on all connected controllers when the preference is
+## enabled. Without a gamepad the request is counted but produces no physical effect.
 func _on_haptic_requested(weak: float, strong: float, duration: float) -> void:
 	if not haptics_enabled or duration <= 0.0:
 		return
@@ -407,13 +408,13 @@ func _on_haptic_requested(weak: float, strong: float, duration: float) -> void:
 		)
 
 
-## Retorna uma cópia das locales suportadas (códigos de tradução).
+## Returns a copy of the supported locales (translation codes).
 func get_supported_languages() -> Array[String]:
 	return SUPPORTED_LANGUAGES.duplicate()
 
 
-## Troca o idioma da interface. Código vazio significa automático (sistema).
-## Retorna false para um código não suportado, sem alterar o idioma atual.
+## Changes the interface language. Empty code means automatic (system).
+## Returns false for an unsupported code, without changing the current language.
 func set_language(code: String) -> bool:
 	if not code.is_empty() and not SUPPORTED_LANGUAGES.has(code):
 		return false
@@ -427,15 +428,15 @@ func set_language(code: String) -> bool:
 	return true
 
 
-## Aplica o idioma no TranslationServer. No modo automático, resolve o locale
-## do sistema para um dos idiomas suportados e usa pt_BR como último recurso.
+## Applies the language to the TranslationServer. In automatic mode, resolves the
+## system locale to one of the supported languages and uses en as the last resort.
 func _apply_language() -> void:
 	TranslationServer.set_locale(
 		language if not language.is_empty() else _system_locale()
 	)
 
 
-## Mapeia o locale do sistema para a variante suportada mais próxima.
+## Maps the system locale to the closest supported variant.
 func _system_locale() -> String:
 	var locale := OS.get_locale()
 
@@ -451,12 +452,12 @@ func _system_locale() -> String:
 	return DEFAULT_LANGUAGE
 
 
-## Retorna a tecla física da ação, ou 0 quando a ação não é remapeável.
+## Returns the physical key for the action, or 0 when the action is not remappable.
 func get_key_binding(action: StringName) -> int:
 	return int(_key_bindings.get(action, 0))
 
 
-## Retorna o nome legível da tecla atual (ex.: "W", "Shift").
+## Returns the readable name of the current key (e.g. "W", "Shift").
 func get_key_binding_label(action: StringName) -> String:
 	var key := get_key_binding(action)
 
@@ -466,8 +467,8 @@ func get_key_binding_label(action: StringName) -> String:
 	return OS.get_keycode_string(key)
 
 
-## Remapeia a tecla de uma ação. Se a tecla já pertence a outra ação
-## remapeável, as duas trocam de tecla. Retorna false para ação/tecla inválida.
+## Remaps an action's key. If the key already belongs to another remappable
+## action, the two swap keys. Returns false for an invalid action/key.
 func set_key_binding(action: StringName, key: int) -> bool:
 	if not _key_bindings.has(action) or key == 0:
 		return false
@@ -488,19 +489,19 @@ func set_key_binding(action: StringName, key: int) -> bool:
 	return true
 
 
-## Restaura as teclas padrão sem gravar; o chamador decide quando salvar.
+## Restores the default keys without saving; the caller decides when to save.
 func reset_key_bindings() -> void:
 	_key_bindings = _default_bindings()
 	_apply_key_bindings()
 	changed.emit()
 
 
-## Retorna o botão de gamepad da ação, ou -1 quando não há botão.
+## Returns the action's gamepad button, or -1 when there is no button.
 func get_joypad_binding(action: StringName) -> int:
 	return int(_joypad_bindings.get(action, NO_JOYPAD_BUTTON))
 
 
-## Retorna o rótulo curto do botão de gamepad (ex.: "A", "D-pad ↑").
+## Returns the short label for the gamepad button (e.g. "A", "D-pad ↑").
 func get_joypad_binding_label(action: StringName) -> String:
 	var button := get_joypad_binding(action)
 
@@ -515,8 +516,8 @@ func get_joypad_binding_label(action: StringName) -> String:
 	return tr(label)
 
 
-## Remapeia o botão de gamepad de uma ação. Se o botão já pertence a outra ação
-## remapeável, as duas trocam de botão. Retorna false para ação/botão inválido.
+## Remaps an action's gamepad button. If the button already belongs to another
+## remappable action, the two swap buttons. Returns false for an invalid action/button.
 func set_joypad_binding(action: StringName, button: int) -> bool:
 	if not _joypad_bindings.has(action) or button < 0:
 		return false
@@ -537,14 +538,14 @@ func set_joypad_binding(action: StringName, button: int) -> bool:
 	return true
 
 
-## Restaura os botões de gamepad padrão sem gravar.
+## Restores the default gamepad buttons without saving.
 func reset_joypad_bindings() -> void:
 	_joypad_bindings = _default_joypad_bindings()
 	_apply_joypad_bindings()
 	changed.emit()
 
 
-## Restaura todos os padrões, aplica e grava.
+## Restores all defaults, applies them, and saves.
 func reset_defaults() -> void:
 	for bus in BUS_NAMES:
 		_bus_volume[bus] = 1.0
@@ -567,7 +568,7 @@ func reset_defaults() -> void:
 	changed.emit()
 
 
-## Converte o multiplicador em dB sobre o volume do layout; 0 vira mute real.
+## Converts the multiplier to dB over the layout volume; 0 becomes a real mute.
 func _apply_bus_volume(bus: StringName) -> void:
 	var index := AudioServer.get_bus_index(bus)
 
@@ -582,7 +583,7 @@ func _apply_bus_volume(bus: StringName) -> void:
 	)
 
 
-## Cópia tipada dos padrões; evita conversão implícita de Dictionary sem tipo.
+## Typed copy of the defaults; avoids untyped Dictionary implicit conversion.
 func _default_bindings() -> Dictionary[StringName, int]:
 	var bindings: Dictionary[StringName, int] = {}
 
@@ -592,7 +593,7 @@ func _default_bindings() -> Dictionary[StringName, int]:
 	return bindings
 
 
-## Cópia tipada dos botões de gamepad padrão.
+## Typed copy of the default gamepad buttons.
 func _default_joypad_bindings() -> Dictionary[StringName, int]:
 	var bindings: Dictionary[StringName, int] = {}
 
@@ -602,8 +603,8 @@ func _default_joypad_bindings() -> Dictionary[StringName, int]:
 	return bindings
 
 
-## Normaliza o dicionário salvo (chaves String ou StringName) para as ações
-## conhecidas, mantendo o padrão quando o valor é inválido.
+## Normalizes the saved dictionary (String or StringName keys) to the known
+## actions, keeping the default when the value is invalid.
 func _read_saved_bindings(value: Variant) -> void:
 	var saved: Dictionary = value if value is Dictionary else {}
 
@@ -614,7 +615,7 @@ func _read_saved_bindings(value: Variant) -> void:
 		_key_bindings[action] = key if key != 0 else default_key
 
 
-## Normaliza os botões de gamepad salvos, mantendo o padrão quando inválido.
+## Normalizes saved gamepad buttons, keeping the default when invalid.
 func _read_saved_joypad_bindings(value: Variant) -> void:
 	var saved: Dictionary = value if value is Dictionary else {}
 
@@ -629,7 +630,7 @@ func _read_saved_joypad_bindings(value: Variant) -> void:
 		_joypad_bindings[action] = button if button >= 0 else default_button
 
 
-## Substitui apenas eventos de teclado de cada ação, preservando gamepad e mouse.
+## Replaces only keyboard events for each action, preserving gamepad and mouse.
 func _apply_key_bindings() -> void:
 	for action in BINDABLE_ACTIONS:
 		var key := get_key_binding(action)
@@ -646,8 +647,8 @@ func _apply_key_bindings() -> void:
 		InputMap.action_add_event(action, key_event)
 
 
-## Substitui apenas eventos de botão do gamepad, preservando eixos analógicos,
-## teclado e mouse.
+## Replaces only gamepad button events, preserving analog axes, keyboard, and
+## mouse.
 func _apply_joypad_bindings() -> void:
 	for action in BINDABLE_ACTIONS:
 		var button := get_joypad_binding(action)
@@ -664,13 +665,13 @@ func _apply_joypad_bindings() -> void:
 		InputMap.action_add_event(action, button_event)
 
 
-## Aplica a escala de texto na árvore atual e no fallback global.
+## Applies text scale to the current tree and the global fallback.
 func _apply_text_scale() -> void:
 	UIScale.apply_tree(get_tree().root, ui_text_scale)
 
 
-## Aplica a escala em controles que entram na árvore depois do boot (menus
-## instanciados sob demanda, linhas criadas em runtime).
+## Applies scale to controls that enter the tree after boot (menus instantiated
+## on demand, rows created at runtime).
 func _on_node_added(node: Node) -> void:
 	if node is Control:
 		UIScale.apply_control(node as Control, ui_text_scale)

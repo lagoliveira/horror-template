@@ -1,13 +1,13 @@
 class_name MoveState
 extends CharacterLimboState
-## Estado de locomoção: traduz input em move_intent (ADR-0002).
+## Locomotion state: translates input into move_intent (ADR-0002).
 ##
-## Não aplica física e não chama move_and_slide(); isso é do MovementComponent.
-## O estado apenas publica a intenção e despacha a volta para IdleState.
+## Does not apply physics and does not call move_and_slide(); that is MovementComponent's job.
+## The state only publishes intent and dispatches the return to IdleState.
 
 
-## Enquanto há intenção, copia o eixo de input para move_intent; quando o eixo
-## zera, limpa a intenção, despacha to_idle e retorna no mesmo frame.
+## While there is intent, copies the input axis to move_intent; when the axis
+## reaches zero, clears the intent, dispatches to_idle, and returns in the same frame.
 func _update(_delta: float) -> void:
 	if character_context == null:
 		return

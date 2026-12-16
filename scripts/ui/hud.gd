@@ -1,10 +1,10 @@
 extends Control
-## HUD mínimo do template.
+## Minimal template HUD.
 ##
-## Exibe crosshair, prompt de interação, toast de item, legendas de som e
-## painel de status.
-## Apenas lê ItemManager/LevelManager e escuta o EventBus; não altera estado
-## global, não lê input diretamente e não intercepta cliques do gameplay.
+## Displays the crosshair, interaction prompt, item toast, sound captions, and
+## status panel.
+## Only reads ItemManager/LevelManager and listens to EventBus; does not change
+## global state, does not read input directly, and does not intercept gameplay clicks.
 
 
 @onready var crosshair: ColorRect = get_node_or_null("%Crosshair") as ColorRect
@@ -21,15 +21,15 @@ extends Control
 @onready var caption_label: Label = get_node_or_null("%CaptionLabel") as Label
 @onready var caption_timer: Timer = get_node_or_null("%CaptionTimer") as Timer
 
-## Último alvo em foco; permite reconstruir o prompt quando o idioma muda.
+## Last focused target; allows rebuilding the prompt when the language changes.
 var _last_target: Node
-## Fila de legendas de som: uma por vez, na ordem em que os eventos tocam.
+## Sound caption queue: one at a time, in the order the events play.
 var _caption_queue: Array[Dictionary] = []
-## Chave da legenda visível; permite re-traduzir quando o idioma muda.
+## Key of the visible caption; allows re-translating when the language changes.
 var _caption_key: StringName = &""
 
 
-## Liga sinais, configura o filtro de mouse e sincroniza com o estado atual.
+## Connects signals, configures the mouse filter, and syncs with the current state.
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 
@@ -45,7 +45,7 @@ func _ready() -> void:
 	_on_game_state_changed(&"", GameManager.get_state())
 
 
-## Desconecta os sinais ao sair da árvore para não deixar conexões penduradas.
+## Disconnects signals when leaving the tree to avoid dangling connections.
 func _exit_tree() -> void:
 	if EventBus.interaction_focus_changed.is_connected(_on_interaction_focus_changed):
 		EventBus.interaction_focus_changed.disconnect(_on_interaction_focus_changed)
@@ -66,7 +66,7 @@ func _exit_tree() -> void:
 		SettingsManager.changed.disconnect(_on_settings_changed)
 
 
-## Mostra o HUD apenas em RUNNING e limpa sobreposições ao sair do gameplay.
+## Shows the HUD only in RUNNING and clears overlays when leaving gameplay.
 func _on_game_state_changed(_previous: StringName, current: StringName) -> void:
 	var running: bool = current == &"RUNNING"
 
@@ -83,7 +83,7 @@ func _on_game_state_changed(_previous: StringName, current: StringName) -> void:
 	toast_panel.visible = false
 
 
-## Atualiza o prompt contextual quando o alvo de interação muda.
+## Updates the contextual prompt when the interaction target changes.
 func _on_interaction_focus_changed(target: Node) -> void:
 	if not visible:
 		return
@@ -104,7 +104,7 @@ func _on_interaction_focus_changed(target: Node) -> void:
 	interaction_prompt.visible = true
 
 
-## Exibe um toast curto com o nome do item coletado.
+## Displays a short toast with the collected item's name.
 func _on_item_collected(item_id: StringName) -> void:
 	if not visible:
 		return
@@ -120,7 +120,7 @@ func _on_item_collected(item_id: StringName) -> void:
 	toast_timer.start()
 
 
-## Alterna o painel de status, atualizando os contadores ao abrir.
+## Toggles the status panel, updating the counters when opening.
 func _on_status_requested() -> void:
 	if not visible:
 		return
@@ -133,7 +133,7 @@ func _on_status_requested() -> void:
 	status_panel.visible = true
 
 
-## Preenche contadores de itens/lore e o setor atual.
+## Fills the item/lore counters and the current sector.
 func _refresh_status() -> void:
 	items_label.text = tr("HUD_ITEMS") % [
 		ItemManager.get_collected_item_count(),
@@ -146,7 +146,7 @@ func _refresh_status() -> void:
 	sector_label.text = tr("HUD_SECTOR") % _get_sector_label()
 
 
-## Retorna o nome exibível do setor atual ou um travessão quando indisponível.
+## Returns the display name of the current sector or an em dash when unavailable.
 func _get_sector_label() -> String:
 	var level_manager: LevelManager = (
 		get_tree().get_first_node_in_group(&"level_manager") as LevelManager
@@ -168,9 +168,9 @@ func _get_sector_label() -> String:
 	return String(sector_id)
 
 
-## Monta o texto do prompt a partir do alvo. Portas automáticas não mostram
-## prompt; alvos com interact_hold pedem "Segure". O verbo vem da propriedade
-## opcional interaction_prompt, com fallback genérico.
+## Builds the prompt text from the target. Automatic doors show no
+## prompt; targets with interact_hold ask for "Hold". The verb comes from the optional
+## interaction_prompt property, with a generic fallback.
 func _resolve_prompt(target: Node) -> String:
 	var requires_value: Variant = target.get(&"requires_interaction")
 
@@ -199,7 +199,7 @@ func _resolve_prompt(target: Node) -> String:
 	return tr("HUD_PROMPT_ACTION") % prompt
 
 
-## Reaplica textos montados em código quando preferências ou idioma mudam.
+## Reapplies code-built texts when preferences or language change.
 func _on_settings_changed() -> void:
 	if status_panel.visible:
 		_refresh_status()
@@ -215,8 +215,8 @@ func _on_settings_changed() -> void:
 		caption_label.text = tr(String(_caption_key))
 
 
-## Enfileira legendas de sons não verbais; respeita a preferência e mostra uma
-## por vez, na ordem dos eventos.
+## Queues non-verbal sound captions; respects the preference and displays one
+## at a time, in event order.
 func _on_caption_requested(caption_key: StringName, duration: float) -> void:
 	if (
 		not visible
@@ -234,7 +234,7 @@ func _on_caption_requested(caption_key: StringName, duration: float) -> void:
 		_show_next_caption()
 
 
-## Troca a legenda visível ou encerra a fila quando não há mais eventos.
+## Switches the visible caption or ends the queue when there are no more events.
 func _show_next_caption() -> void:
 	if _caption_queue.is_empty():
 		caption_panel.visible = false
@@ -248,12 +248,12 @@ func _show_next_caption() -> void:
 	caption_timer.start(float(entry["duration"]))
 
 
-## Avança a fila quando o tempo de leitura da legenda atual termina.
+## Advances the queue when the reading time for the current caption ends.
 func _on_caption_timeout() -> void:
 	_show_next_caption()
 
 
-## Limpa a fila e esconde a legenda ao sair do gameplay ou desligar a opção.
+## Clears the queue and hides the caption when leaving gameplay or disabling the option.
 func _clear_captions() -> void:
 	_caption_queue.clear()
 	_caption_key = &""
@@ -261,6 +261,6 @@ func _clear_captions() -> void:
 	caption_panel.visible = false
 
 
-## Oculta o toast quando o timer expira.
+## Hides the toast when the timer expires.
 func _on_toast_timeout() -> void:
 	toast_panel.visible = false

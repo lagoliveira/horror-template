@@ -1,110 +1,109 @@
-# Créditos e licenças de áudio
+# Audio credits and licenses
 
-Todos os arquivos em `assets/audio/` são **placeholders CC0** sintetizados
-localmente pelos scripts `tools/generate_audio_placeholders.py` (base) e
-`tools/generate_signature_audio.py` (momento assinatura). Não há samples,
-gravações ou trechos de terceiros.
+All files in `assets/audio/` are **CC0 placeholders** synthesized locally by the
+scripts `tools/generate_audio_placeholders.py` (base) and
+`tools/generate_signature_audio.py` (signature moment). There are no third-party
+samples, recordings, or excerpts.
 
-- **Licença:** CC0 1.0 Universal (domínio público). Use, modifique e redistribua
-  livremente, inclusive em projetos comerciais, sem exigência de atribuição.
-- **Texto da licença:** https://creativecommons.org/publicdomain/zero/1.0/
-- **Gerado em:** 2026-12-08; camadas do momento assinatura em 2026-12-13;
-  porta distante, falha elétrica e coleta como evidência em 2026-12-14.
-- **Formato:** WAV PCM mono, 22.050 Hz, 16 bits.
-- **Loops:** música e ambiência usam `edit/loop_mode=2` (Forward) no `.wav.import`
-  e são sintetizadas com ciclos inteiros no período para emendar sem clique.
-  Ambiência fica sem compressão (`compress/mode=0`); one-shots usam QOA
+- **License:** CC0 1.0 Universal (public domain). Use, modify, and redistribute
+  freely, including in commercial projects, with no attribution requirement.
+- **License text:** https://creativecommons.org/publicdomain/zero/1.0/
+- **Generated on:** 2026-12-08; signature moment layers on 2026-12-13;
+  distant door, electrical failure, and collection as evidence on 2026-12-14.
+- **Format:** Mono PCM WAV, 22,050 Hz, 16-bit.
+- **Loops:** music and ambience use `edit/loop_mode=2` (Forward) in `.wav.import`
+  and are synthesized with whole cycles over the period so they seam without a click.
+  Ambience has no compression (`compress/mode=0`); one-shots use QOA
   (`compress/mode=2`).
 
-## Música
+## Music
 
-| Arquivo | Papel | Duração | Loop | Observação |
+| File | Role | Duration | Loop | Notes |
 |---|---|---|---|---|
-| `music/menu_loop.wav` | Trilha de menu | 8,00 s | Sim | Pad grave sintetizado; loop fechado em ciclo inteiro. |
-| `music/gameplay_loop.wav` | Trilha de gameplay | 10,00 s | Sim | Pad mais denso para exploração. |
-| `music/game_over.wav` | Música de game over | 3,00 s | Não | Tom descendente com decaimento. |
-| `music/ending.wav` | Música de ending | 4,00 s | Não | Acorde sustentado com ataque e release. |
+| `music/menu_loop.wav` | Menu track | 8.00 s | Yes | Synthesized low pad; loop closed on a whole cycle. |
+| `music/gameplay_loop.wav` | Gameplay track | 10.00 s | Yes | Denser pad for exploration. |
+| `music/game_over.wav` | Game over music | 3.00 s | No | Descending tone with decay. |
+| `music/ending.wav` | Ending music | 4.00 s | No | Sustained chord with attack and release. |
 
 ## UI
 
-| Arquivo | Papel | Duração | Loop | Observação |
+| File | Role | Duration | Loop | Notes |
 |---|---|---|---|---|
-| `ui/ui_confirm.wav` | Confirmação de UI | 0,13 s | Não | Dois tons curtos ascendentes. |
-| `ui/ui_cancel.wav` | Cancelar/voltar | 0,16 s | Não | Tom curto descendente. |
-| `ui/ui_pause.wav` | Pausa de menu | 0,20 s | Não | Sweep descendente; disparado em RUNNING→PAUSED (motivo `menu`). |
-| `ui/ui_resume.wav` | Retomada | 0,20 s | Não | Sweep ascendente; disparado em PAUSED→RUNNING. |
+| `ui/ui_confirm.wav` | UI confirmation | 0.13 s | No | Two short ascending tones. |
+| `ui/ui_cancel.wav` | Cancel/back | 0.16 s | No | Short descending tone. |
+| `ui/ui_pause.wav` | Menu pause | 0.20 s | No | Descending sweep; fired on RUNNING→PAUSED (`menu` reason). |
+| `ui/ui_resume.wav` | Resume | 0.20 s | No | Ascending sweep; fired on PAUSED→RUNNING. |
 
 ## SFX
 
-| Arquivo | Papel | Duração | Loop | Observação |
+| File | Role | Duration | Loop | Notes |
 |---|---|---|---|---|
-| `sfx/footstep.wav` | Passo base (andando) | 0,14 s | Não | Ruído filtrado + thump grave; primeira variante do round-robin. |
-| `sfx/footstep_walk_02.wav` | Passo andando, variação 2 | 0,14 s | Não | Seed e altura diferentes da base. |
-| `sfx/footstep_walk_03.wav` | Passo andando, variação 3 | 0,14 s | Não | Mais ruído, thump mais grave. |
-| `sfx/footstep_run_01.wav` | Passo correndo, variação 1 | 0,11 s | Não | Mais curto, thump mais alto; usado acima de 4 u/s. |
-| `sfx/footstep_run_02.wav` | Passo correndo, variação 2 | 0,11 s | Não | Seed alternativa para corrida. |
-| `sfx/interaction_focus.wav` | Foco de interação | 0,07 s | Não | Tick curto; SoundManager aplica debounce de 120 ms. |
-| `sfx/item_pickup.wav` | Coleta de item (legado) | 0,60 s | Não | Chime de duas notas com brilho de ruído. Mantido no disco, mas fora do mapa padrão desde o P2. |
-| `sfx/sfx_item_evidence_01.wav` | Coleta como evidência (P2) | 0,95 s | Não | Papel/fita: farfalhar curto + clique de fita. Substitui o chime em `item_pickup`. |
-| `sfx/gate_transition.wav` | Transição de porta/setor | 1,25 s | Não | Deslize metálico + baque de fechamento; disparado em `sector_changed` (após a primeira carga). |
-| `sfx/sfx_signature_distant_door_01.wav` | Porta distante do momento assinatura (L2) | 2,60 s | Não | Madeira sob tensão: modos 41–89 Hz + médios 145–330 Hz para presença em notebook/TV. |
-| `sfx/sfx_signature_light_failure_01.wav` | Falha elétrica do momento assinatura (L3) | 1,50 s | Não | Estalo + zumbido curto + queda de energia; sincronizado com a luz do corredor. |
-| `sfx/sfx_signature_pressure_01.wav` | Pressão não posicional do momento assinatura | 2,80 s | Não | Sub lento + harmônico + ar; ataque 0,25 s, pico 0,7 s, cauda longa. |
-| `sfx/sfx_signature_second_beat_01.wav` | Segunda batida posicional | 1,60 s | Não | Metal se acomodando: 70–110 Hz + ressonâncias 317–761 Hz, sem transiente forte. |
-| `sfx/sfx_signature_second_pulse_01.wav` | Pulso não posicional da segunda batida | 0,80 s | Não | Sub curto de 38 Hz para confirmar o beat de costas. |
-| `sfx/death_stinger.wav` | Game over | 1,80 s | Não | Queda grave, cluster dissonante e sopro de ruído. |
-| `sfx/ending_stinger.wav` | Ending | 2,40 s | Não | Acorde ascendente com brilho e release longo. |
+| `sfx/footstep.wav` | Base footstep (walking) | 0.14 s | No | Filtered noise + low thump; first round-robin variant. |
+| `sfx/footstep_walk_02.wav` | Walking footstep, variant 2 | 0.14 s | No | Different seed and pitch from the base. |
+| `sfx/footstep_walk_03.wav` | Walking footstep, variant 3 | 0.14 s | No | More noise, lower thump. |
+| `sfx/footstep_run_01.wav` | Running footstep, variant 1 | 0.11 s | No | Shorter, louder thump; used above 4 u/s. |
+| `sfx/footstep_run_02.wav` | Running footstep, variant 2 | 0.11 s | No | Alternate seed for running. |
+| `sfx/interaction_focus.wav` | Interaction focus | 0.07 s | No | Short tick; SoundManager applies a 120 ms debounce. |
+| `sfx/item_pickup.wav` | Item collection (legacy) | 0.60 s | No | Two-note chime with noise shimmer. Kept on disk, but out of the default map since P2. |
+| `sfx/sfx_item_evidence_01.wav` | Collection as evidence (P2) | 0.95 s | No | Paper/tape: short rustle + tape click. Replaces the chime in `item_pickup`. |
+| `sfx/gate_transition.wav` | Door/sector transition | 1.25 s | No | Metallic slide + closing thud; fired on `sector_changed` (after the first load). |
+| `sfx/sfx_signature_distant_door_01.wav` | Distant door of the signature moment (L2) | 2.60 s | No | Wood under strain: modes 41–89 Hz + mids 145–330 Hz for presence on laptops/TVs. |
+| `sfx/sfx_signature_light_failure_01.wav` | Electrical failure of the signature moment (L3) | 1.50 s | No | Crackle + short hum + power drop; synchronized with the corridor light. |
+| `sfx/sfx_signature_pressure_01.wav` | Non-positional pressure of the signature moment | 2.80 s | No | Slow sub + harmonic + air; attack 0.25 s, peak 0.7 s, long tail. |
+| `sfx/sfx_signature_second_beat_01.wav` | Positional second beat | 1.60 s | No | Metal settling: 70–110 Hz + resonances 317–761 Hz, no strong transient. |
+| `sfx/sfx_signature_second_pulse_01.wav` | Non-positional pulse of the second beat | 0.80 s | No | Short 38 Hz sub to confirm the beat from behind. |
+| `sfx/death_stinger.wav` | Game over | 1.80 s | No | Low drop, dissonant cluster, and noise burst. |
+| `sfx/ending_stinger.wav` | Ending | 2.40 s | No | Ascending chord with shimmer and long release. |
 
-## Ambiência
+## Ambience
 
-| Arquivo | Papel | Duração | Loop | Observação |
+| File | Role | Duration | Loop | Notes |
 |---|---|---|---|---|
-| `ambience/menu_ambience.wav` | Ambiente do menu | 8,00 s | Sim | Drone grave + ruído filtrado; crossfade de 0,8 s. |
-| `ambience/sector_01_ambience.wav` | Ambiente do setor 01 | 12,00 s | Sim | Camada tonal + banda de ruído média. |
-| `ambience/sector_02_ambience.wav` | Ambiente do setor 02 | 12,00 s | Sim | Mais grave e escuro que o setor 01. |
+| `ambience/menu_ambience.wav` | Menu ambience | 8.00 s | Yes | Low drone + filtered noise; 0.8 s crossfade. |
+| `ambience/sector_01_ambience.wav` | Sector 01 ambience | 12.00 s | Yes | Tonal layer + mid noise band. |
+| `ambience/sector_02_ambience.wav` | Sector 02 ambience | 12.00 s | Yes | Lower and darker than sector 01. |
 
 ## Mix
 
-Definido em `default_bus_layout.tres`:
+Defined in `default_bus_layout.tres`:
 
-| Bus | Volume | Destino | Uso |
+| Bus | Volume | Destination | Use |
 |---|---|---|---|
-| `Master` | 0 dB | saída | Soma final + `AudioEffectHardLimiter` (teto -0,3 dB). |
-| `Music` | -16 dB | `Master` | Trilhas de menu, gameplay, game over e ending. |
-| `SFX` | -4 dB | `Master` | Passos 3D, foco, coleta, porta e stingers. |
-| `UI` | -8 dB | `Master` | Confirmação, cancelamento, pausa e retomada. |
-| `Ambience` | -14 dB | `Master` | Loops não posicionais por setor/menu. |
+| `Master` | 0 dB | output | Final sum + `AudioEffectHardLimiter` (ceiling -0.3 dB). |
+| `Music` | -16 dB | `Master` | Menu, gameplay, game over, and ending tracks. |
+| `SFX` | -4 dB | `Master` | 3D footsteps, focus, collection, door, and stingers. |
+| `UI` | -8 dB | `Master` | Confirmation, cancel, pause, and resume. |
+| `Ambience` | -14 dB | `Master` | Non-positional loops per sector/menu. |
 
-O rebalanceamento P2 (`Music -16` / `Ambience -14`) foi medido no Master real
-(ver `production/reports/listening-signature-p2.md`): o bed caiu de ~−31,2 para
-~−32,2 dBFS RMS e o duck da música passou de ~−37,4 para ~−41,3 dBFS RMS,
-abrindo ~4 dB para as camadas do evento. Continua **provisório** até a escuta
-humana do kit.
+The P2 rebalance (`Music -16` / `Ambience -14`) was measured on the real Master
+(see `production/reports/listening-signature-p2.md`): the bed dropped from ~−31.2 to
+~−32.2 dBFS RMS and the music duck went from ~−37.4 to ~−41.3 dBFS RMS,
+opening ~4 dB for the event layers. It remains **provisional** until the
+human listening session of the kit.
 
-O limitador no Master protege contra a soma de stinger + porta + coleta, que
-pode passar de 0 dBFS com os placeholders normalizados. O balanço é provisório
-e deve ser confirmado pelo audio-director ao substituir os placeholders.
+The limiter on Master protects against the sum of stinger + door + collection, which
+can exceed 0 dBFS with the normalized placeholders. The balance is provisional
+and must be confirmed by the audio director when replacing the placeholders.
 
-## Variações de passo
+## Footstep variations
 
-O `AudioComponent` do Player carrega as variantes CC0 por padrão (arrays
-exportados podem sobrescrevê-las), alterna em round-robin e aplica jitter de
-pitch de ±4%. Acima de `run_speed_threshold` (4 u/s) usa as variantes de
-corrida; abaixo, as de caminhada. O player continua sendo um
-`AudioStreamPlayer3D` no bus `SFX`.
+The Player's `AudioComponent` loads the CC0 variants by default (exported arrays
+can override them), cycles in round-robin, and applies ±4% pitch jitter. Above
+`run_speed_threshold` (4 u/s) it uses the running variants; below it, the walking
+ones. The player remains an `AudioStreamPlayer3D` on the `SFX` bus.
 
-## Como substituir
+## How to replace
 
-1. Troque os WAVs mantendo os nomes e caminhos, ou registre outros streams em
-   `SoundManager.ui_sounds`, `music_tracks`, `sfx_sounds` e `ambience_tracks`
-   (ou nos arrays do `AudioComponent`).
-2. Se o loop mudar, ajuste `edit/loop_mode` no `.wav.import` correspondente
-   (`2` = Forward) e reimporte.
-3. Atualize esta tabela com a nova origem, licença e autoria.
-4. Rode `godot --headless --path . --script res://tests/audio_smoke.gd` para
-   validar streams, loops, buses e roteamento.
+1. Swap the WAVs while keeping the names and paths, or register other streams in
+   `SoundManager.ui_sounds`, `music_tracks`, `sfx_sounds`, and `ambience_tracks`
+   (or in the `AudioComponent` arrays).
+2. If the loop changes, adjust `edit/loop_mode` in the corresponding `.wav.import`
+   (`2` = Forward) and reimport.
+3. Update this table with the new source, license, and authorship.
+4. Run `godot --headless --path . --script res://tests/audio_smoke.gd` to
+   validate streams, loops, buses, and routing.
 
-## Como regenerar os placeholders
+## How to regenerate the placeholders
 
 ```bash
 python3 tools/generate_audio_placeholders.py

@@ -1,37 +1,37 @@
 extends SceneTree
-## Sonda de performance reutilizável (Fase 1 / team-polish).
+## Reusable performance probe (Phase 1 / team-polish).
 ##
-## Mede o loop jogável do template sem alterar cenas, scripts de jogo ou
-## project.godot. Roda como main loop de teste (--script) e troca de cena por
-## conta própria, exatamente como tests/runner.gd faz.
+## Measures the template's playable loop without modifying scenes, game scripts,
+## or project.godot. Runs as a test main loop (--script) and switches scenes on
+## its own, exactly as tests/runner.gd does.
 ##
-## Uso típico (com janela real e GPU, para medir render):
+## Typical usage (with a real window and GPU, to measure render):
 ##   godot --path . --disable-vsync --script res://tools/perf_probe.gd -- \
 ##       --scenario=sector01
 ##
-## Uso headless (renderer dummy): mede CPU/física/memória, mas NÃO mede render.
+## Headless usage (dummy renderer): measures CPU/physics/memory, but NOT render.
 ##
-## Cenários disponíveis:
-##   menu             - cena do menu principal
-##   sector01         - game.tscn com sector_01 parado no spawn
-##   sector01_active  - sector_01 com movimento/corrida/câmera/lanterna ligada
-##   sector02         - game.tscn com transição real para sector_02
-##   sector02_active  - sector_02 com movimento/corrida/câmera/lanterna ligada
-##   pause            - sector_01 com a árvore pausada (overlay de pausa)
-##   game_over        - sector_01 no estado GAME_OVER
-##   ending           - sector_01 no estado ENDING
-##   startup          - tempos de carga até o menu e até o setor jogável
-##   leak_cycles      - alterna setores N vezes e observa crescimento de objetos
+## Available scenarios:
+##   menu             - main menu scene
+##   sector01         - game.tscn with sector_01 idle at spawn
+##   sector01_active  - sector_01 with movement/sprint/camera/flashlight active
+##   sector02         - game.tscn with a real transition to sector_02
+##   sector02_active  - sector_02 with movement/sprint/camera/flashlight active
+##   pause            - sector_01 with the tree paused (pause overlay)
+##   game_over        - sector_01 in the GAME_OVER state
+##   ending           - sector_01 in the ENDING state
+##   startup          - load times to the menu and to the playable sector
+##   leak_cycles      - switches sectors N times and watches object growth
 ##
-## Saída: linhas estáveis com prefixo PERF_ para parsing (ver
-## production/reports/polish-01-performance.md). Nunca usa push_warning/push_error.
+## Output: stable lines prefixed with PERF_ for parsing (see
+## production/reports/polish-01-performance.md). Never uses push_warning/push_error.
 
 const MENU_SCENE := "res://scenes/ui/main_menu.tscn"
 const GAME_SCENE := "res://scenes/main/game.tscn"
 const SECTOR_01 := &"sector_01"
 const SECTOR_02 := &"sector_02"
 
-## Aquecimento e janela de medição padrão, em frames.
+## Default warmup and measurement window, in frames.
 const DEFAULT_WARMUP_FRAMES := 120
 const DEFAULT_MEASURE_FRAMES := 600
 
@@ -45,11 +45,11 @@ var _last_frame_usec: int = 0
 var _recording: bool = false
 var _samples: Array[Dictionary] = []
 
-## Nó do jogador e componente de câmera do cenário atual (quando aplicável).
+## Player node and camera component of the current scenario (when applicable).
 var _player: Node = null
 var _camera_component: Node = null
 
-## Modo "ativo": liga input de movimento, corrida, lanterna e giro de câmera.
+## "Active" mode: enables movement input, sprint, flashlight, and camera sweep.
 var _active: bool = false
 var _sweep_yaw: bool = false
 
@@ -63,7 +63,7 @@ func _initialize() -> void:
 	_run.call_deferred()
 
 
-## Lê argumentos após `--` (OS.get_cmdline_user_args), no formato --chave=valor.
+## Reads arguments after `--` (OS.get_cmdline_user_args), in --key=value format.
 func _parse_args() -> void:
 	for raw in OS.get_cmdline_user_args():
 		if not raw.begins_with("--"):
@@ -88,14 +88,14 @@ func _parse_args() -> void:
 		_measure_frames = maxi(1, int(_args["frames"]))
 
 
-## Ajusta vsync e max_fps. O tamanho da janela é deixado para o gerenciador de
-## janelas / flag --resolution: forçar window_set_size neste ambiente faz a
-## janela parar de apresentar e invalida o tempo de frame (mediria só a CPU).
+## Sets vsync and max_fps. Window size is left to the window manager /
+## --resolution flag: forcing window_set_size in this environment makes the
+## window stop presenting and invalidates frame time (it would measure CPU only).
 ##
-## IMPORTANTE: a sonda mede SEMPRE uncapped. Forçamos `max_fps = 0` inclusive em
-## headless, senão a política de produção (`application/run/max_fps`) limitaria
-## o loop de teste e falsearia o frame_ms (ex.: 16,67 ms de teto). Vsync também
-## é desligado quando há janela real.
+## IMPORTANT: the probe ALWAYS measures uncapped. We force `max_fps = 0` even in
+## headless mode, otherwise the production policy (`application/run/max_fps`)
+## would cap the test loop and skew frame_ms (e.g., a 16.67 ms ceiling). Vsync is
+## also disabled when there is a real window.
 func _configure_window() -> void:
 	Engine.max_fps = 0
 
@@ -105,11 +105,11 @@ func _configure_window() -> void:
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 
 
-## Executa o cenário pedido e encerra com código 0 (falha de carga = código 1).
+## Runs the requested scenario and exits with code 0 (load failure = code 1).
 func _run() -> void:
 	await process_frame
 
-	# Dá alguns frames para a janela estabilizar antes de medir.
+	# Give the window a few frames to stabilize before measuring.
 	await _wait_frames(3)
 
 	if DisplayServer.get_name() != "headless":
@@ -140,25 +140,25 @@ func _run() -> void:
 		"leak_cycles":
 			ok = await _scenario_leak_cycles()
 		_:
-			print("PERF_ERROR motivo=cenario_desconhecido nome=", _scenario)
+			print("PERF_ERROR reason=unknown_scenario nome=", _scenario)
 			ok = false
 
 	await _shutdown(0 if ok else 1)
 
 
 # ---------------------------------------------------------------------------
-# Cenários
+# Scenarios
 # ---------------------------------------------------------------------------
 
 
-## Menu principal: a cena inicial leve do projeto.
+## Main menu: the project's lightweight initial scene.
 func _scenario_menu() -> bool:
 	if change_scene_to_file(MENU_SCENE) != OK:
-		print("PERF_ERROR motivo=falha_ao_carregar_menu")
+		print("PERF_ERROR reason=failed_to_load_menu")
 		return false
 
 	if not await _wait_for_scene(MENU_SCENE, 300):
-		print("PERF_ERROR motivo=menu_nao_carregou")
+		print("PERF_ERROR reason=menu_did_not_load")
 		return false
 
 	await _wait_frames(10)
@@ -166,15 +166,15 @@ func _scenario_menu() -> bool:
 	return true
 
 
-## Setor pedido: sobe game.tscn, espera o setor e mede parado ou em movimento.
-## Para sector_02, faz a transição real a partir de sector_01.
+## Requested sector: boots game.tscn, waits for the sector, and measures idle or
+## in motion. For sector_02, performs the real transition from sector_01.
 func _scenario_sector(target_sector: StringName, active: bool) -> bool:
 	if not await _boot_game(SECTOR_01):
 		return false
 
 	if target_sector == SECTOR_02:
 		if not await _switch_sector(SECTOR_02):
-			print("PERF_ERROR motivo=transicao_sector_02_falhou")
+			print("PERF_ERROR reason=sector_02_transition_failed")
 			return false
 
 	await _wait_frames(10)
@@ -186,7 +186,7 @@ func _scenario_sector(target_sector: StringName, active: bool) -> bool:
 	return true
 
 
-## Estados de tela: pausa, game over e ending a partir de sector_01.
+## Screen states: pause, game over, and ending from sector_01.
 func _scenario_state(kind: StringName) -> bool:
 	if not await _boot_game(SECTOR_01):
 		return false
@@ -196,7 +196,7 @@ func _scenario_state(kind: StringName) -> bool:
 	var game_manager := get_root().get_node_or_null("GameManager")
 
 	if game_manager == null:
-		print("PERF_ERROR motivo=game_manager_ausente")
+		print("PERF_ERROR reason=game_manager_missing")
 		return false
 
 	match kind:
@@ -212,15 +212,15 @@ func _scenario_state(kind: StringName) -> bool:
 	return true
 
 
-## Tempos de carga: até o menu e até o setor jogável, medidos a partir do
-## primeiro frame de script (não inclui a inicialização do engine em si).
+## Load times: to the menu and to the playable sector, measured from the first
+## script frame (does not include engine startup itself).
 func _scenario_startup() -> bool:
 	if change_scene_to_file(MENU_SCENE) != OK:
-		print("PERF_ERROR motivo=falha_ao_carregar_menu")
+		print("PERF_ERROR reason=failed_to_load_menu")
 		return false
 
 	if not await _wait_for_scene(MENU_SCENE, 300):
-		print("PERF_ERROR motivo=menu_nao_carregou")
+		print("PERF_ERROR reason=menu_did_not_load")
 		return false
 
 	var menu_ms := _elapsed_ms(_t0_usec)
@@ -229,14 +229,14 @@ func _scenario_startup() -> bool:
 	var game_manager := get_root().get_node_or_null("GameManager")
 
 	if game_manager == null:
-		print("PERF_ERROR motivo=game_manager_ausente")
+		print("PERF_ERROR reason=game_manager_missing")
 		return false
 
 	var request_usec := Time.get_ticks_usec()
 	game_manager.call("start_new_game")
 
 	if not await _wait_for_playable(SECTOR_01, 900):
-		print("PERF_ERROR motivo=setor_nao_ficou_jogavel")
+		print("PERF_ERROR reason=sector_not_playable")
 		return false
 
 	var sector_from_request_ms := _elapsed_ms(request_usec)
@@ -250,8 +250,8 @@ func _scenario_startup() -> bool:
 	return true
 
 
-## Alterna setores repetidamente e observa crescimento de objetos/memória.
-## Não mede FPS: é um teste de vazamento/recriação de nós na troca de setor.
+## Switches sectors repeatedly and watches for object/memory growth.
+## Does not measure FPS: it is a node leak/recreation test across sector switches.
 func _scenario_leak_cycles() -> bool:
 	if not await _boot_game(SECTOR_01):
 		return false
@@ -265,11 +265,11 @@ func _scenario_leak_cycles() -> bool:
 
 	for cycle in 20:
 		if not await _switch_sector(SECTOR_02):
-			print("PERF_ERROR motivo=transicao_sector_02_falhou ciclo=", cycle)
+			print("PERF_ERROR reason=sector_02_transition_failed cycle=", cycle)
 			return false
 
 		if not await _switch_sector(SECTOR_01):
-			print("PERF_ERROR motivo=transicao_sector_01_falhou ciclo=", cycle)
+			print("PERF_ERROR reason=sector_01_transition_failed cycle=", cycle)
 			return false
 
 		var snap := _snapshot()
@@ -314,24 +314,24 @@ func _scenario_leak_cycles() -> bool:
 
 
 # ---------------------------------------------------------------------------
-# Boot, transições e input simulado
+# Boot, transitions, and simulated input
 # ---------------------------------------------------------------------------
 
 
-## Sobe game.tscn, espera o setor pedido e prepara referências do jogador.
+## Boots game.tscn, waits for the requested sector, and prepares player references.
 func _boot_game(sector_id: StringName) -> bool:
 	if change_scene_to_file(GAME_SCENE) != OK:
-		print("PERF_ERROR motivo=falha_ao_carregar_game")
+		print("PERF_ERROR reason=failed_to_load_game")
 		return false
 
 	if not await _wait_for_playable(sector_id, 900):
-		print("PERF_ERROR motivo=setor_nao_ficou_jogavel id=", sector_id)
+		print("PERF_ERROR reason=sector_not_playable id=", sector_id)
 		return false
 
 	return true
 
 
-## Reposiciona e espera o LevelManager concluir a troca para o setor alvo.
+## Repositions and waits for LevelManager to finish switching to the target sector.
 func _switch_sector(sector_id: StringName) -> bool:
 	var level_manager := get_first_node_in_group(&"level_manager")
 
@@ -347,7 +347,7 @@ func _switch_sector(sector_id: StringName) -> bool:
 	return true
 
 
-## Espera o setor ficar carregado e o Player inicializado e em RUNNING.
+## Waits for the sector to be loaded and the Player initialized and in RUNNING.
 func _wait_for_playable(sector_id: StringName, max_frames: int) -> bool:
 	for _i in max_frames:
 		if await _is_playable(sector_id):
@@ -358,7 +358,7 @@ func _wait_for_playable(sector_id: StringName, max_frames: int) -> bool:
 	return false
 
 
-## Confere setor atual, ausência de carga em andamento e Player pronto.
+## Checks the current sector, that no load is in progress, and that the Player is ready.
 func _is_playable(sector_id: StringName) -> bool:
 	var level_manager := get_first_node_in_group(&"level_manager")
 
@@ -385,7 +385,7 @@ func _is_playable(sector_id: StringName) -> bool:
 	return bool(_player.call("is_gameplay_enabled"))
 
 
-## Guarda referências do Player e do componente de câmera do cenário atual.
+## Stores references to the current scenario's Player and camera component.
 func _resolve_player() -> void:
 	_player = null
 	_camera_component = null
@@ -401,7 +401,7 @@ func _resolve_player() -> void:
 	_camera_component = _player.call("get_component", &"Camera")
 
 
-## Liga o modo ativo: andar, correr, lanterna ligada e giro suave de câmera.
+## Enables active mode: walk, sprint, flashlight on, and smooth camera sweep.
 func _start_active_mode() -> void:
 	_active = true
 	_sweep_yaw = true
@@ -411,7 +411,7 @@ func _start_active_mode() -> void:
 	Input.action_press(&"flashlight")
 
 
-## Desliga o modo ativo ao final do cenário (não altera estado do jogo em si).
+## Disables active mode at the end of the scenario (does not alter game state itself).
 func _stop_active_mode() -> void:
 	_active = false
 	_sweep_yaw = false
@@ -422,11 +422,11 @@ func _stop_active_mode() -> void:
 
 
 # ---------------------------------------------------------------------------
-# Amostragem
+# Sampling
 # ---------------------------------------------------------------------------
 
 
-## Chamado a cada iteração do main loop. Coleta wall-time e monitores.
+## Called on every main loop iteration. Collects wall-time and monitors.
 func _on_process_frame() -> void:
 	var now := Time.get_ticks_usec()
 
@@ -439,9 +439,9 @@ func _on_process_frame() -> void:
 	_last_frame_usec = now
 
 
-## Aplica o giro de câmera e solta a tecla de lanterna após o primeiro frame.
+## Applies camera sweep and releases the flashlight key after the first frame.
 func _tick_active_input() -> void:
-	# Solta o "flashlight" depois de um frame para o one-shot ser consumido uma vez.
+	# Release "flashlight" after one frame so the one-shot is consumed once.
 	if Input.is_action_pressed(&"flashlight"):
 		Input.action_release(&"flashlight")
 
@@ -452,7 +452,7 @@ func _tick_active_input() -> void:
 	_camera_component.set("yaw", wrapf(yaw + 0.012, -PI, PI))
 
 
-## Executa aquecimento + janela de medição e publica o resumo do cenário.
+## Runs warmup + measurement window and publishes the scenario summary.
 func _measure(label: String) -> void:
 	await _wait_frames(_warmup_frames)
 
@@ -469,8 +469,8 @@ func _measure(label: String) -> void:
 	_emit_summary(label)
 
 
-## Monta um dicionário com os monitores do frame. Valores indisponíveis
-## (renderer dummy) aparecem como 0; o resumo marca render=off nesse caso.
+## Builds a dictionary with the frame monitors. Unavailable values
+## (dummy renderer) appear as 0; the summary marks render=off in that case.
 func _collect_sample(now_usec: int) -> Dictionary:
 	var delta_usec: int = now_usec - _last_frame_usec
 
@@ -498,7 +498,7 @@ func _collect_sample(now_usec: int) -> Dictionary:
 	}
 
 
-## Instantâneo único de memória/objetos (usado pelo cenário de vazamento).
+## Single memory/object snapshot (used by the leak scenario).
 func _snapshot() -> Dictionary:
 	return {
 		"mem_static": Performance.get_monitor(Performance.MEMORY_STATIC),
@@ -509,10 +509,10 @@ func _snapshot() -> Dictionary:
 	}
 
 
-## Calcula estatísticas da janela e imprime uma linha PERF_SUMMARY parseável.
+## Computes window statistics and prints a parseable PERF_SUMMARY line.
 func _emit_summary(label: String) -> void:
 	if _samples.is_empty():
-		print("PERF_ERROR motivo=sem_amostras cenario=", label)
+		print("PERF_ERROR reason=no_samples scenario=", label)
 		return
 
 	var dts: Array[float] = []
@@ -522,7 +522,7 @@ func _emit_summary(label: String) -> void:
 	var fps_values: Array[float] = []
 
 	for sample in _samples:
-		# O primeiro delta após ligar a gravação pode incluir o próprio setup.
+		# The first delta after recording starts may include the setup itself.
 		var dt_ms: float = float(sample["dt_us"]) / 1000.0
 
 		if dt_ms <= 0.0:
@@ -532,16 +532,16 @@ func _emit_summary(label: String) -> void:
 		draw_calls.append(float(sample["draw_calls"]))
 		primitives.append(float(sample["primitives"]))
 		objects_in_frame.append(float(sample["objects_in_frame"]))
-		# FPS derivado do delta real: o monitor TIME_FPS do Godot retorna 1.0 em
-		# headless (renderer dummy), então não serve para medir CPU.
+		# FPS derived from the real delta: Godot's TIME_FPS monitor returns 1.0 in
+		# headless mode (dummy renderer), so it cannot be used to measure CPU.
 		fps_values.append(1000.0 / dt_ms)
 
 	var last: Dictionary = _samples[_samples.size() - 1]
 	var headless := DisplayServer.get_name() == "headless"
 	var counts := _count_scene_nodes()
 
-	# O `%` tem precedência maior que `+` em GDScript, então montamos a string de
-	# formato completa numa variável antes de aplicar os argumentos.
+	# `%` has higher precedence than `+` in GDScript, so we build the full format
+	# string in a variable before applying the arguments.
 	var fmt: String = (
 		"PERF_SUMMARY scenario=%s frames=%d headless=%s display=%s window=%dx%d "
 		+ "frame_ms_mean=%.3f frame_ms_p50=%.3f frame_ms_p95=%.3f frame_ms_max=%.3f "
@@ -603,7 +603,7 @@ func _emit_summary(label: String) -> void:
 	)
 
 
-## Conta nós relevantes da cena atual para contextualizar draw calls/luzes.
+## Counts relevant nodes in the current scene to contextualize draw calls/lights.
 func _count_scene_nodes() -> Dictionary:
 	var counts := {
 		"total": 0,
@@ -619,15 +619,15 @@ func _count_scene_nodes() -> Dictionary:
 	if current_scene == null:
 		return counts
 
-	# A lanterna do player também projeta sombra, mas não é uma "luz do setor".
-	# O orçamento de ≤3 luzes com sombra é por setor, então separamos as duas.
+	# The player's flashlight also casts shadows, but is not a "sector light".
+	# The ≤3 shadowed-light budget is per sector, so we separate the two.
 	var player := current_scene.get_node_or_null("Player")
 	_count_recursive(current_scene, counts, player)
 	return counts
 
 
-## Recursão de contagem por tipo de nó. `player` (quando existir) é usado para
-## excluir a lanterna do player da contagem de luzes com sombra do setor.
+## Recursive node counting by node type. `player` (when present) is used to
+## exclude the player's flashlight from the sector's shadowed-light count.
 func _count_recursive(node: Node, counts: Dictionary, player: Node) -> void:
 	counts["total"] = int(counts["total"]) + 1
 
@@ -655,17 +655,17 @@ func _count_recursive(node: Node, counts: Dictionary, player: Node) -> void:
 
 
 # ---------------------------------------------------------------------------
-# Utilitários
+# Utilities
 # ---------------------------------------------------------------------------
 
 
-## Espera N frames de processo.
+## Waits N process frames.
 func _wait_frames(count: int) -> void:
 	for _i in count:
 		await process_frame
 
 
-## Espera a cena atual virar o caminho informado.
+## Waits for the current scene to become the given path.
 func _wait_for_scene(path: String, max_frames: int) -> bool:
 	for _i in max_frames:
 		if current_scene != null and current_scene.scene_file_path == path:
@@ -676,7 +676,7 @@ func _wait_for_scene(path: String, max_frames: int) -> bool:
 	return false
 
 
-## Espera o LevelManager concluir a carga do setor informado.
+## Waits for LevelManager to finish loading the given sector.
 func _wait_for_sector(sector_id: StringName, max_frames: int) -> bool:
 	for _i in max_frames:
 		var level_manager := get_first_node_in_group(&"level_manager")
@@ -691,13 +691,13 @@ func _wait_for_sector(sector_id: StringName, max_frames: int) -> bool:
 	return false
 
 
-## Retorna milissegundos decorridos desde um instante em microssegundos.
+## Returns elapsed milliseconds since a timestamp in microseconds.
 func _elapsed_ms(since_usec: int) -> float:
 	return float(Time.get_ticks_usec() - since_usec) / 1000.0
 
 
-## Para a música e libera o áudio antes de encerrar, evitando o aviso de
-## playback retido que o engine emite em builds com janela (pré-existente).
+## Stops the music and releases audio before exiting, avoiding the held-playback
+## warning the engine emits in windowed builds (pre-existing).
 func _shutdown(exit_code: int) -> void:
 	if _active:
 		_stop_active_mode()
@@ -711,7 +711,7 @@ func _shutdown(exit_code: int) -> void:
 	quit(exit_code)
 
 
-## Média aritmética simples; retorna 0 para lista vazia.
+## Simple arithmetic mean; returns 0 for an empty list.
 func _mean(values: Array[float]) -> float:
 	if values.is_empty():
 		return 0.0
@@ -724,7 +724,7 @@ func _mean(values: Array[float]) -> float:
 	return total / float(values.size())
 
 
-## Máximo de uma lista; retorna 0 para lista vazia.
+## Maximum of a list; returns 0 for an empty list.
 func _max(values: Array[float]) -> float:
 	if values.is_empty():
 		return 0.0
@@ -737,7 +737,7 @@ func _max(values: Array[float]) -> float:
 	return result
 
 
-## Mínimo de uma lista; retorna 0 para lista vazia.
+## Minimum of a list; returns 0 for an empty list.
 func _min(values: Array[float]) -> float:
 	if values.is_empty():
 		return 0.0
@@ -750,7 +750,7 @@ func _min(values: Array[float]) -> float:
 	return result
 
 
-## Percentil por interpolação linear sobre uma cópia ordenada.
+## Percentile via linear interpolation over a sorted copy.
 func _percentile(values: Array[float], pct: float) -> float:
 	if values.is_empty():
 		return 0.0

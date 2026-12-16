@@ -1,2 +1,2 @@
 participant_id,order,condition,pass_index,device,familiar,t_perception_s,t_turn_s,first_signal,perceived_beats,source,comprehension_0_2,scare_1_5,clarity_1_5,presence_1_5,noticed_door,noticed_light,ending_early,notes
-P00,C-A-B,C,1,headphones,nao,1.4,2.1,verbal,2,corredor,2,1,4,4,nao,nao,nao,LINHA DE EXEMPLO — apagar antes da sessao
+P00,C-A-B,C,1,headphones,no,1.4,2.1,verbal,2,hallway,2,1,4,4,no,no,no,EXAMPLE ROW — delete before session

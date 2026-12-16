@@ -1,139 +1,138 @@
-# ADR-0008: Preferências do jogador e painel de opções
+# ADR-0008: Player preferences and options panel
 
 ## Status
-Aceito
+Accepted
 
 ## Date
 2026-12-09
 
 ## Context
 
-O template tinha um painel de opções apenas como placeholder no menu principal.
-Faltavam volume por bus, sensibilidade, inversão do eixo Y, FOV e persistência
-entre sessões (S1-08). O ADR-0003 fixou quatro autoloads de jogo e pediu para
-evitar proliferar singletons, então a inclusão de preferências precisa de uma
-decisão explícita.
+The template had an options panel only as a placeholder in the main menu.
+It lacked per-bus volume, sensitivity, Y-axis inversion, FOV, and persistence
+across sessions (S1-08). ADR-0003 fixed four game autoloads and asked to
+avoid proliferating singletons, so adding preferences needs an explicit
+decision.
 
 ### Constraints
 
-- Godot 4.7.2, sem dependência externa.
-- O painel precisa funcionar no menu e na pausa (árvore pausada).
-- Preferências não podem alterar estado de gameplay nem duplicar o estado do
-  `GameManager`.
-- O gate `tools/validate.sh` não pode emitir `ERROR`/`WARNING`.
-- Volumes devem respeitar `default_bus_layout.tres`; trocar o layout não pode
-  apagar o ajuste do jogador.
+- Godot 4.7.2, no external dependency.
+- The panel must work in the menu and in pause (paused tree).
+- Preferences cannot change gameplay state or duplicate `GameManager` state.
+- The `tools/validate.sh` gate must not emit `ERROR`/`WARNING`.
+- Volumes must respect `default_bus_layout.tres`; changing the layout must not
+  erase the player's adjustment.
 
 ## Decision
 
-Criar o autoload **`SettingsManager`** (`scripts/autoload/settings_manager.gd`),
-com responsabilidade única de preferências persistentes:
+Create the **`SettingsManager`** autoload (`scripts/autoload/settings_manager.gd`),
+with the single responsibility of persistent preferences:
 
-- Volume linear por bus (`Master`, `Music`, `SFX`, `UI`, `Ambience`), aplicado
-  como multiplicador sobre o volume base do layout; 0% usa mute real.
-- Sensibilidade do look, inversão do eixo Y e FOV base.
-- Persistência em `user://settings.cfg` via `ConfigFile`, carregada no `_ready`.
-- Sinal `changed` para consumidores interessados.
-- Nenhuma referência a `GameManager`, `ItemManager` ou `SoundManager`.
+- Linear volume per bus (`Master`, `Music`, `SFX`, `UI`, `Ambience`), applied
+  as a multiplier over the layout's base volume; 0% uses real mute.
+- Look sensitivity, Y-axis inversion, and base FOV.
+- Persistence in `user://settings.cfg` via `ConfigFile`, loaded in `_ready`.
+- `changed` signal for interested consumers.
+- No reference to `GameManager`, `ItemManager`, or `SoundManager`.
 
-A câmera resolve o autoload uma vez em `on_initialized()` e lê sensibilidade,
-inversão e FOV por frame. O painel `scenes/ui/options_menu.tscn` é reutilizado
-pelo menu principal e pela pausa; constrói os controles em runtime, grava ao
-fechar/sair e expõe “Restaurar padrões”.
+The camera resolves the autoload once in `on_initialized()` and reads sensitivity,
+inversion, and FOV per frame. The `scenes/ui/options_menu.tscn` panel is reused
+by the main menu and pause; it builds controls at runtime, saves on
+close/exit, and exposes “Restore Defaults”.
 
 ## Alternatives
 
-### Alternative 1: Guardar preferências no `GameManager`
+### Alternative 1: Store preferences in `GameManager`
 
-- **Pros:** nenhum autoload novo.
-- **Cons:** mistura estado de sessão com configuração do jogador; `GameManager`
-  passaria a depender de `AudioServer` e de persistência.
-- **Rejection Reason:** viola a fronteira de responsabilidades do ADR-0003.
+- **Pros:** no new autoload.
+- **Cons:** mixes session state with player configuration; `GameManager`
+  would depend on `AudioServer` and persistence.
+- **Rejection Reason:** violates the responsibility boundary of ADR-0003.
 
-### Alternative 2: Configuração só em memória
+### Alternative 2: In-memory configuration only
 
-- **Pros:** simples e sem escrita em disco.
-- **Cons:** o jogador perde tudo ao fechar o jogo.
-- **Rejection Reason:** o critério de aceite exige persistência.
+- **Pros:** simple and no disk writes.
+- **Cons:** the player loses everything when closing the game.
+- **Rejection Reason:** the acceptance criterion requires persistence.
 
-### Alternative 3: Um autoload por área (áudio, input, câmera)
+### Alternative 3: One autoload per area (audio, input, camera)
 
-- **Pros:** separação máxima.
-- **Cons:** três singletons para um conjunto pequeno e coeso de preferências.
-- **Rejection Reason:** proliferação de autoloads sem ganho real.
+- **Pros:** maximum separation.
+- **Cons:** three singletons for a small, cohesive set of preferences.
+- **Rejection Reason:** proliferation of autoloads with no real gain.
 
 ## Consequences
 
 ### Positive
 
-- Preferências ficam isoladas em um único dono, testável sem carregar gameplay.
-- `default_bus_layout.tres` continua sendo a referência de mix; o jogador ajusta
-  um multiplicador por cima.
-- O mesmo painel serve menu e pausa, sem duplicar cena/script.
+- Preferences are isolated in a single owner, testable without loading gameplay.
+- `default_bus_layout.tres` remains the mix reference; the player adjusts
+  a multiplier on top.
+- The same panel serves menu and pause, without duplicating scene/script.
 
 ### Negative
 
-- Passa a existir um quinto autoload de jogo (além dos quatro do ADR-0003).
-- O FOV e a sensibilidade são lidos por frame pela câmera; custo desprezível,
-  mas é uma dependência direta da câmera ao autoload (resolvida uma vez).
+- There is now a fifth game autoload (in addition to the four in ADR-0003).
+- FOV and sensitivity are read per frame by the camera; negligible cost,
+  but it is a direct dependency of the camera on the autoload (resolved once).
 
 ### Risks
 
-- **Arquivo de preferências corrompido:** `load_settings()` mantém padrões e
-  não derruba o jogo.
-- **Bus ausente:** `_apply_bus_volume()` ignora o bus sem erro.
-- **Teste contaminar sessão real:** `settings_smoke.gd` salva e restaura o
-  snapshot original.
+- **Corrupted preferences file:** `load_settings()` keeps defaults and
+  does not crash the game.
+- **Missing bus:** `_apply_bus_volume()` ignores the bus without error.
+- **Test contaminating the real session:** `settings_smoke.gd` saves and restores the
+  original snapshot.
 
 ## Implementation Notes
 
-- `project.godot [autoload]`: `SettingsManager` após `SoundManager`.
-- `scripts/autoload/settings_manager.gd`: estado, persistência e aplicação.
-- `scripts/ui/options_menu.gd` + `scenes/ui/options_menu.tscn`: UI reutilizável.
-- `scripts/components/camera/camera_component.gd`: consome as preferências.
-- `tests/settings_smoke.gd`: limites, aplicação de bus, persistência, reset e
-  cena de opções.
+- `project.godot [autoload]`: `SettingsManager` after `SoundManager`.
+- `scripts/autoload/settings_manager.gd`: state, persistence, and application.
+- `scripts/ui/options_menu.gd` + `scenes/ui/options_menu.tscn`: reusable UI.
+- `scripts/components/camera/camera_component.gd`: consumes the preferences.
+- `tests/settings_smoke.gd`: bounds, bus application, persistence, reset, and
+  options scene.
 
-## Emenda 2026-12-10 — Acessibilidade base (S1-10)
+## Amendment 2026-12-10 — Base accessibility (S1-10)
 
-A mesma fronteira de preferências foi ampliada para cobrir acessibilidade, sem
-criar outro autoload nem duplicar estado.
+The same preferences boundary was extended to cover accessibility, without
+creating another autoload or duplicating state.
 
-### Decisão
+### Decision
 
-- **Escala de texto 100%–150%** aplicada por `scripts/ui/ui_scale.gd`, que
-  multiplica o tamanho base das fontes via override de tema e guarda o valor
-  original em metadado para não acumular em reaplicações. O fallback global de
-  fonte também é ajustado.
-- **Remapeamento de teclas e botões de gamepad** para frente, trás, esquerda,
-  direita, correr, interagir, lanterna e status. O manager substitui apenas
-  eventos de teclado e de botão no `InputMap`, preservando eixos analógicos,
-  mouse, `pause`, `zoom` e a navegação de menus (`ui_accept`/`ui_cancel`).
-- **Conflito de entrada** troca as entradas entre as duas ações remapeáveis, no
-  mesmo dispositivo, sem deixar uma ação sem tecla ou botão.
-- **Reduzir movimento** desliga bob, sway e roll da câmera e zera o shake
-  pendente; a velocidade e o gameplay não mudam.
-- **Legendas de narração** controlam apenas a visibilidade da transcrição de
-  entradas com `LoreEntry.audio`. A narração toca no bus `UI`; lore somente texto
-  continua sempre visível.
-- **Persistência** de escala, redução de movimento, legendas, teclas e botões no
-  mesmo `user://settings.cfg`, com “Restaurar padrões” incluindo os novos
-  ajustes.
+- **Text scale 100%–150%** applied by `scripts/ui/ui_scale.gd`, which
+  multiplies the base font size via theme override and stores the original
+  value in metadata to avoid accumulating on reapplication. The global font
+  fallback is also adjusted.
+- **Remapping keyboard keys and gamepad buttons** for forward, backward, left,
+  right, run, interact, flashlight, and status. The manager replaces only
+  keyboard and button events in `InputMap`, preserving analog axes,
+  mouse, `pause`, `zoom`, and menu navigation (`ui_accept`/`ui_cancel`).
+- **Input conflict** swaps the inputs between the two remappable actions, on
+  the same device, without leaving an action without a key or button.
+- **Reduce motion** turns off camera bob, sway, and roll and zeroes pending
+  shake; speed and gameplay do not change.
+- **Narration captions** control only the visibility of the transcript for
+  entries with `LoreEntry.audio`. Narration plays on the `UI` bus; text-only lore
+  remains always visible.
+- **Persistence** of scale, reduce motion, captions, keys, and buttons in the
+  same `user://settings.cfg`, with “Restore Defaults” including the new
+  settings.
 
-### Consequências
+### Consequences
 
-- O painel passa a ter abas Áudio, Controles e Acessibilidade; a aba Controles
-  mostra colunas separadas de teclado e gamepad e cada aba usa rolagem vertical
-  com `follow_focus`, então funciona em 720p mesmo com texto a 150%.
-- `SettingsManager` continua sem referenciar outros autoloads: a câmera consulta
-  `reduce_motion` por frame e o `LoreReader` reage ao sinal `changed`.
-- `tests/accessibility_smoke.gd` cobre limites, aplicação sem acúmulo,
-  persistência, remapeamento de teclado/gamepad com conflito e reset, índice
-  zero do botão A e legendas com narração.
+- The panel now has Audio, Controls, and Accessibility tabs; the Controls tab
+  shows separate keyboard and gamepad columns and each tab uses vertical scrolling
+  with `follow_focus`, so it works at 720p even with text at 150%.
+- `SettingsManager` still does not reference other autoloads: the camera queries
+  `reduce_motion` per frame and `LoreReader` reacts to the `changed` signal.
+- `tests/accessibility_smoke.gd` covers bounds, application without accumulation,
+  persistence, keyboard/gamepad remapping with conflict and reset, gamepad A
+  button zero index, and captions with narration.
 
 ## Related
 
-- ADR-0003 (fronteiras dos autoloads) — este ADR adiciona uma exceção
-  justificada e deve ser lido junto.
-- S1-08 (menu de opções e persistência).
-- S1-10 (acessibilidade base).
+- ADR-0003 (autoload boundaries) — this ADR adds a justified exception
+  and should be read together with it.
+- S1-08 (options menu and persistence).
+- S1-10 (base accessibility).

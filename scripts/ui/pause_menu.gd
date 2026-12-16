@@ -1,9 +1,9 @@
 extends Control
-## Sobreposição de pausa do menu.
+## Menu pause overlay.
 ##
-## Só aparece quando o GameManager está em PAUSED com motivo &"menu"; a pausa do
-## leitor de lore usa &"lore" e não deve abrir este menu. Processa com a árvore
-## pausada e publica intenções; não altera o estado global diretamente.
+## Only appears when GameManager is in PAUSED with reason &"menu"; the lore
+## reader pause uses &"lore" and must not open this menu. Processes with the tree
+## paused and publishes intents; does not change global state directly.
 
 
 @onready var resume_button: Button = get_node_or_null("%ResumeButton") as Button
@@ -13,7 +13,7 @@ extends Control
 @onready var options_menu: Control = get_node_or_null("OptionsMenu") as Control
 
 
-## Configura o processamento em pausa, começa oculto e liga botões e sinais.
+## Configures processing during pause, starts hidden, and wires buttons and signals.
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	visible = false
@@ -28,14 +28,14 @@ func _ready() -> void:
 	_on_game_state_changed(&"", GameManager.get_state())
 
 
-## Desconecta o sinal ao sair da árvore para não deixar conexão pendurada.
+## Disconnects the signal when leaving the tree to avoid a dangling connection.
 func _exit_tree() -> void:
 	if EventBus.game_state_changed.is_connected(_on_game_state_changed):
 		EventBus.game_state_changed.disconnect(_on_game_state_changed)
 
 
-## Retoma com ui_cancel/pause quando o menu está visível. Com as opções abertas,
-## o painel consome o cancel primeiro; este guarda evita despausar por engano.
+## Resumes with ui_cancel/pause when the menu is visible. With options open,
+## the panel consumes cancel first; this guard prevents accidentally unpausing.
 func _unhandled_input(event: InputEvent) -> void:
 	if not visible or options_menu.visible:
 		return
@@ -45,7 +45,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 
-## Mostra apenas na pausa de menu; pausas de lore ficam com o LoreReader.
+## Shows only during a menu pause; lore pauses stay with LoreReader.
 func _on_game_state_changed(_previous: StringName, current: StringName) -> void:
 	var should_show: bool = (
 		current == &"PAUSED"
@@ -60,31 +60,31 @@ func _on_game_state_changed(_previous: StringName, current: StringName) -> void:
 		options_menu.call("force_close")
 
 
-## Publica a intenção de retomada; quem despausa é o GameManager.
+## Publishes the resume intent; GameManager performs the unpause.
 func _on_resume_pressed() -> void:
 	EventBus.ui_sound_requested.emit(&"ui_confirm")
 	EventBus.resume_requested.emit()
 
 
-## Reinicia a sessão a partir da pausa.
+## Restarts the session from pause.
 func _on_restart_pressed() -> void:
 	EventBus.ui_sound_requested.emit(&"ui_confirm")
 	GameManager.start_new_game()
 
 
-## Abre as opções sobre a pausa; a árvore continua pausada.
+## Opens options over pause; the tree remains paused.
 func _on_options_pressed() -> void:
 	EventBus.ui_sound_requested.emit(&"ui_confirm")
 	options_menu.call("open")
 
 
-## Devolve o foco ao botão principal de retomada quando o painel fecha.
+## Returns focus to the main resume button when the panel closes.
 func _on_options_closed() -> void:
 	EventBus.ui_sound_requested.emit(&"ui_cancel")
 	resume_button.grab_focus()
 
 
-## Volta ao menu principal.
+## Returns to the main menu.
 func _on_menu_pressed() -> void:
 	EventBus.ui_sound_requested.emit(&"ui_cancel")
 	GameManager.go_to_menu()

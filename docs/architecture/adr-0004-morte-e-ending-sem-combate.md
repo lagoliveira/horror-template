@@ -1,7 +1,7 @@
-# ADR-0004: Morte e ending sem combate
+# ADR-0004: Death and ending without combat
 
 ## Status
-Aceito
+Accepted
 
 ## Date
 2026-11-26
@@ -10,48 +10,48 @@ Aceito
 
 ### Problem Statement
 
-O escopo define “morte inevitável, sem respawn e sem retry”, mas o README só lista os estados `GAME_OVER`/`ENDING` no `GameManager`. Não há gatilho, sequência, dono da UI nem relação com o sistema de lore/progressão. Também não está claro se `CharacterStats`/`StaminaData` existem para morte, dano ou apenas como resíduo.
+The scope defines “inevitable death, no respawn and no retry”, but the README only lists the `GAME_OVER`/`ENDING` states in `GameManager`. There is no trigger, sequence, UI owner, or relationship with the lore/progression system. It is also unclear whether `CharacterStats`/`StaminaData` exist for death, damage, or only as residue.
 
 ### Constraints
 
-- Sem combate, sem inimigos, sem hitboxes/hurtboxes.
-- Sem save, sem respawn, sem retry.
-- Horror atmosférico: a morte deve ser narrativa, não um “game over” seco.
-- Um protagonista, 3–4 setores, 20–30 min.
-- A única vitória possível é alcançar o ending (ex.: sobreviver ou cumprir o objetivo narrativo).
+- No combat, no enemies, no hitboxes/hurtboxes.
+- No save, no respawn, no retry.
+- Atmospheric horror: death must be narrative, not a dry “game over”.
+- One protagonist, 3–4 sectors, 20–30 min.
+- The only possible victory is reaching the ending (e.g., surviving or fulfilling the narrative objective).
 
 ### Requirements
 
-- Morte disparada por eventos narrativos/ambientais, não por barra de vida.
-- Um único ponto de entrada para game over.
-- Um único ponto de entrada para ending.
-- UI/sequência desacoplada do `GameManager`.
-- Nenhum sistema de dano, cura ou combate.
+- Death triggered by narrative/environmental events, not by a health bar.
+- A single entry point for game over.
+- A single entry point for ending.
+- UI/sequence decoupled from `GameManager`.
+- No damage, healing, or combat system.
 
 ## Decision
 
-### 1. Sem sistema de vida/dano
+### 1. No health/damage system
 
-- Não haverá `health`, `damage`, `hitbox`, `hurtbox` ou `respawn`.
-- `CharacterStats` e `StaminaData` **não** serão usados para morte. Foram
-  removidos no S1-14 por não terem consumidor no escopo; ver “Atualização” ao
-  final desta seção.
-- A morte é um evento de narrativa/ambiente.
+- There will be no `health`, `damage`, `hitbox`, `hurtbox`, or `respawn`.
+- `CharacterStats` and `StaminaData` **will not** be used for death. They were
+  removed in S1-14 because they had no consumer in scope; see “Update” at the
+  end of this section.
+- Death is a narrative/environment event.
 
-### 2. Gatilhos
+### 2. Triggers
 
-Tipos canônicos:
+Canonical types:
 
-| Tipo | Uso | Entrada |
+| Type | Usage | Entry |
 |---|---|---|
-| `DeathTrigger` (Area3D) | Volume que mata ao entrar | `GameManager.trigger_game_over(cause)` |
-| `DeathInteractable` | Interação que leva à morte | `GameManager.trigger_game_over(cause)` |
-| `NarrativeBeat` | Roteiro/timer que leva à morte | `GameManager.trigger_game_over(cause)` |
-| `EndingTrigger` | Condição de lore completa | `GameManager.trigger_ending(ending_id)` |
+| `DeathTrigger` (Area3D) | Volume that kills on entry | `GameManager.trigger_game_over(cause)` |
+| `DeathInteractable` | Interaction that leads to death | `GameManager.trigger_game_over(cause)` |
+| `NarrativeBeat` | Script/timer that leads to death | `GameManager.trigger_game_over(cause)` |
+| `EndingTrigger` | Complete lore condition | `GameManager.trigger_ending(ending_id)` |
 
-Todos passam pelo `GameManager`; nenhum script de cena muda o estado global diretamente.
+All go through `GameManager`; no scene script changes global state directly.
 
-> Implementação: `DeathTrigger` e `EndingTrigger` herdam de `PlayerTriggerArea`, que centraliza camada/máscara e o filtro `body is Player`; cada subclasse implementa apenas `_on_player_entered()`.
+> Implementation: `DeathTrigger` and `EndingTrigger` inherit from `PlayerTriggerArea`, which centralizes layer/mask and the `body is Player` filter; each subclass only implements `_on_player_entered()`.
 
 ```gdscript
 class_name DeathTrigger
@@ -64,7 +64,7 @@ func _on_body_entered(body: Node3D) -> void:
 		GameManager.trigger_game_over(cause)
 ```
 
-### 3. Estados e transições
+### 3. States and transitions
 
 ```
 BOOT → MENU → RUNNING → GAME_OVER
@@ -73,40 +73,40 @@ RUNNING ↔ PAUSED
 ```
 
 - `trigger_game_over(cause)`:
-  - só é válido em `RUNNING`;
-  - muda para `GAME_OVER`;
-  - desabilita o gameplay do player via `EventBus.game_state_changed` (o `CharacterBase` reage; ver ADR-0002, seção 6);
-  - emite `EventBus.player_died(cause)` e `EventBus.game_state_changed`;
-  - a UI/sequência de morte assume a partir daí.
+  - is only valid in `RUNNING`;
+  - changes to `GAME_OVER`;
+  - disables player gameplay via `EventBus.game_state_changed` (`CharacterBase` reacts; see ADR-0002, section 6);
+  - emits `EventBus.player_died(cause)` and `EventBus.game_state_changed`;
+  - the death UI/sequence takes over from there.
 - `trigger_ending(ending_id)`:
-  - só é válido em `RUNNING`;
-  - muda para `ENDING`;
-  - desabilita o gameplay pelo mesmo mecanismo;
-  - emite `EventBus.ending_requested(ending_id)` e `EventBus.game_state_changed`;
-  - a UI/sequência de ending assume.
+  - is only valid in `RUNNING`;
+  - changes to `ENDING`;
+  - disables gameplay through the same mechanism;
+  - emits `EventBus.ending_requested(ending_id)` and `EventBus.game_state_changed`;
+  - the ending UI/sequence takes over.
 
-### 4. Modos de input/UI
+### 4. Input/UI modes
 
-`GameManager` define o modo:
+`GameManager` defines the mode:
 
-| Estado | InputMode | Gameplay | UI |
+| State | InputMode | Gameplay | UI |
 |---|---|---|---|
-| `RUNNING` | `GAMEPLAY` | ativo | HUD |
-| `RUNNING` (leitor de lore) | `READING` | pausado | leitor de lore |
-| `PAUSED` | `MENU` | pausado | menu de pausa |
-| `GAME_OVER` | `CUTSCENE`/`UI` | desabilitado | tela de morte |
-| `ENDING` | `CUTSCENE`/`UI` | desabilitado | tela de ending |
+| `RUNNING` | `GAMEPLAY` | active | HUD |
+| `RUNNING` (lore reader) | `READING` | paused | lore reader |
+| `PAUSED` | `MENU` | paused | pause menu |
+| `GAME_OVER` | `CUTSCENE`/`UI` | disabled | death screen |
+| `ENDING` | `CUTSCENE`/`UI` | disabled | ending screen |
 
-> `READING` é um modo de input dentro de `RUNNING`, não um estado global; `GameManager` mantém `RUNNING` e pausa o gameplay.
+> `READING` is an input mode inside `RUNNING`, not a global state; `GameManager` stays in `RUNNING` and pauses gameplay.
 
-- Em `GAME_OVER`/`ENDING`, não há retry; as opções são “sair” e, se fizer sentido, “voltar ao menu”.
-- O `SoundManager` reage ao estado para trocar a trilha; não é chamado diretamente pelo gatilho.
+- In `GAME_OVER`/`ENDING`, there is no retry; the options are “exit” and, if it makes sense, “return to menu”.
+- `SoundManager` reacts to the state to switch the track; it is not called directly by the trigger.
 
-### 5. Sequências
+### 5. Sequences
 
-- A sequência de morte é uma cena/UI própria (`scenes/ui/death_screen.tscn` ou similar), com fade, áudio e texto.
-- A sequência de ending é uma cena/UI própria (`scenes/ui/ending_screen.tscn`), com o texto final e créditos.
-- `GameManager` não hardcoda texto, áudio ou animação; apenas orquestra estado e transição.
+- The death sequence is its own scene/UI (`scenes/ui/death_screen.tscn` or similar), with fade, audio, and text.
+- The ending sequence is its own scene/UI (`scenes/ui/ending_screen.tscn`), with the final text and credits.
+- `GameManager` does not hardcode text, audio, or animation; it only orchestrates state and transition.
 
 ### Architecture Diagram
 
@@ -140,94 +140,95 @@ signal game_state_changed(previous: StringName, current: StringName)
 
 ## Alternatives Considered
 
-### Alternative 1: Sistema de vida/dano
+### Alternative 1: Health/damage system
 
-- **Description**: barra de vida, dano ambiental, morte por HP zero.
-- **Pros**: familiar; fácil de comunicar.
-- **Cons**: adiciona combate/status que o escopo rejeita; desvia o foco atmosférico.
-- **Rejection Reason**: “sem combate” é um pilar; a morte deve ser narrativa.
+- **Description**: health bar, environmental damage, death at zero HP.
+- **Pros**: familiar; easy to communicate.
+- **Cons**: adds combat/status that the scope rejects; diverts focus from atmosphere.
+- **Rejection Reason**: “no combat” is a pillar; death must be narrative.
 
-### Alternative 2: Morte apenas por timer
+### Alternative 2: Death by timer only
 
-- **Description**: um timer global mata o player após N minutos.
-- **Pros**: simples; garante o final.
-- **Cons**: ignora pacing e escolhas do jogador; quebra a fantasia de exploração.
-- **Rejection Reason**: o gatilho narrativo/ambiental é mais adequado ao horror atmosférico.
+- **Description**: a global timer kills the player after N minutes.
+- **Pros**: simple; guarantees the ending.
+- **Cons**: ignores player pacing and choices; breaks the exploration fantasy.
+- **Rejection Reason**: narrative/environmental triggers are more suitable for atmospheric horror.
 
-### Alternative 3: Game over imediato, sem sequência
+### Alternative 3: Immediate game over, no sequence
 
-- **Description**: ao morrer, mostra um menu seco.
-- **Pros**: menos conteúdo.
-- **Cons**: quebra o tom; a morte é o clímax temático.
-- **Rejection Reason**: a sequência é parte da experiência, não um extra.
+- **Description**: on death, shows a dry menu.
+- **Pros**: less content.
+- **Cons**: breaks the tone; death is the thematic climax.
+- **Rejection Reason**: the sequence is part of the experience, not an extra.
 
 ### Alternative 4: Respawn/retry
 
-- **Description**: checkpoint e nova tentativa.
-- **Pros**: menos frustração.
-- **Cons**: contradiz “morte inevitável, sem respawn e sem retry”.
-- **Rejection Reason**: decisão de design explícita do escopo.
+- **Description**: checkpoint and another attempt.
+- **Pros**: less frustration.
+- **Cons**: contradicts “inevitable death, no respawn and no retry”.
+- **Rejection Reason**: explicit design decision of the scope.
 
 ## Consequences
 
 ### Positive
 
-- Sistema simples e alinhado ao escopo.
-- Um único ponto de entrada para morte/ending.
-- UI/sequências desacopladas do estado global.
-- `CharacterStats`/`StaminaData` deixam de ser ambíguos: foram removidos no
-  S1-14 por não terem consumidor no escopo.
+- Simple system aligned with scope.
+- A single entry point for death/ending.
+- UI/sequences decoupled from global state.
+- `CharacterStats`/`StaminaData` are no longer ambiguous: they were removed in
+  S1-14 because they had no consumer in scope.
 
 ### Negative
 
-- A morte depende de gatilhos bem posicionados; erro de level design pode impedir o final.
-- Sem HP, não há feedback de “quase morte”; a tensão vem de atmosfera/áudio.
-- A sequência de morte/ending é conteúdo adicional a produzir.
+- Death depends on well-placed triggers; level design error can prevent the ending.
+- No HP means no “near death” feedback; tension comes from atmosphere/audio.
+- The death/ending sequence is additional content to produce.
 
 ### Risks
 
-- **Risco**: gatilho não disparar e o jogador ficar preso.
-  - **Mitigação**: teste de integração por setor + debug command para forçar `trigger_game_over`.
-- **Risco**: `trigger_game_over` ser chamado duas vezes.
-  - **Mitigação**: guarda de estado (`if state != RUNNING: return`).
-- **Risco**: input do player continuar ativo durante a sequência.
-  - **Mitigação**: `GameManager` muda o `InputMode` e desabilita o `Player`/`InputComponent`; teste de integração.
+- **Risk**: trigger fails to fire and the player gets stuck.
+  - **Mitigation**: per-sector integration test + debug command to force `trigger_game_over`.
+- **Risk**: `trigger_game_over` called twice.
+  - **Mitigation**: state guard (`if state != RUNNING: return`).
+- **Risk**: player input remains active during the sequence.
+  - **Mitigation**: `GameManager` changes `InputMode` and disables `Player`/`InputComponent`; integration test.
 
 ## Performance Implications
 
-- **CPU**: desprezível; transições de estado esporádicas.
-- **Memory**: uma cena de UI por sequência; carregar sob demanda.
-- **Load Time**: a cena de morte/ending pode ser `preload` pequena ou carregada no boot.
-- **Network**: não aplicável.
+- **CPU**: negligible; sporadic state transitions.
+- **Memory**: one UI scene per sequence; load on demand.
+- **Load Time**: the death/ending scene can be a small `preload` or loaded at boot.
+- **Network**: not applicable.
 
 ## Migration Plan
 
-1. Definir IDs de causa (`&"environment"`, `&"void"`, `&"event"` etc.) e de ending.
-2. Criar `DeathTrigger`, `DeathInteractable` e `EndingTrigger`.
-3. Criar `scenes/ui/death_screen.tscn` e `ending_screen.tscn`.
-4. Implementar `GameManager.trigger_game_over`/`trigger_ending` com guarda de estado.
-5. Remover referências a health/damage, se existirem.
-6. ~~Decidir o destino de `CharacterStats`/`StaminaData`.~~ Resolvido no S1-14:
-   removidos junto com os campos `stats`/`stamina` de `CharacterDefinition`.
+1. Define cause IDs (`&"environment"`, `&"void"`, `&"event"`, etc.) and ending IDs.
+2. Create `DeathTrigger`, `DeathInteractable`, and `EndingTrigger`.
+3. Create `scenes/ui/death_screen.tscn` and `ending_screen.tscn`.
+4. Implement `GameManager.trigger_game_over`/`trigger_ending` with a state guard.
+5. Remove health/damage references, if any exist.
+6. ~~Decide the fate of `CharacterStats`/`StaminaData`.~~ Resolved in S1-14:
+   removed along with the `stats`/`stamina` fields of `CharacterDefinition`.
 
 ## Validation Criteria
 
-- Teste de integração: entrar em `DeathTrigger` muda `RUNNING → GAME_OVER` uma única vez.
-- Teste de integração: `EndingTrigger` muda `RUNNING → ENDING`.
-- Teste de integração: input do player não move o personagem em `GAME_OVER`/`ENDING`.
-- Playtest: a morte é compreensível, tem peso narrativo e não parece bug.
-- Revisão: nenhum sistema de HP/dano no código.
+- Integration test: entering `DeathTrigger` changes `RUNNING → GAME_OVER` only once.
+- Integration test: `EndingTrigger` changes `RUNNING → ENDING`.
+- Integration test: player input does not move the character in `GAME_OVER`/`ENDING`.
+- Playtest: death is understandable, has narrative weight, and does not feel like a bug.
+- Review: no HP/damage system in the code.
 
 ## Related Decisions
 
 - `docs/architecture/adr-0003-fronteiras-dos-autoloads.md`
 - `docs/architecture/adr-0005-fluxo-de-cenas-e-setores.md`
-- `README.md` — seções “Escopo da Demo” e “Autoloads”.
+- `README.md` — “Demo Scope” and “Autoloads” sections.
 
-## Atualização S1-14 (2026-12-09)
+## S1-14 Update (2026-12-09)
 
-`CharacterStats` e `StaminaData` foram removidos, junto com os campos `stats` e
-`stamina` de `CharacterDefinition`. Não havia consumidor no escopo (sem combate,
-HP, dano, corrida ou respiração) e o template não deve carregar contrato morto.
-Um jogo derivado que precise desses sistemas deve criar os próprios recursos e
-dar consumidor explícito antes de adicioná-los ao personagem.
+`CharacterStats` and `StaminaData` were removed, along with the `stats` and
+`stamina` fields of `CharacterDefinition`. There was no consumer in scope (no
+combat, HP, damage, running, or breathing) and the template should not carry
+dead contracts. A derived game that needs these systems should create its own
+resources and give them an explicit consumer before adding them to the
+character.

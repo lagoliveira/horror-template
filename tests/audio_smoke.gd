@@ -1,16 +1,17 @@
 extends SceneTree
-## Smoke test do áudio placeholder e do mix básico (S1-05).
+## Smoke test for placeholder audio and the basic mix (S1-05).
 ##
-## Executar com:
+## Run with:
 ##   godot --headless --path . --script res://tests/audio_smoke.gd
 ##
-## Cobre: streams de UI, SFX, música e ambiência registrados, loops de
-## menu/gameplay e ambiência ativos, buses Music/SFX/UI/Ambience existentes e não
-## mudos, roteamento dos players internos do SoundManager e stream de passos no
-## AudioComponent do Player. Sai com código 0 em sucesso e 1 na primeira falha.
+## Covers: registered UI, SFX, music, and ambience streams, active
+## menu/gameplay loops and ambience, Music/SFX/UI/Ambience buses existing and not
+## muted, routing of SoundManager's internal players, and the footstep stream in
+## the Player's AudioComponent. Exits with code 0 on success and 1 on the first
+## failure.
 ##
-## A audibilidade subjetiva e o balanço final do mix exigem escuta manual; este
-## teste garante a fiação e os limites técnicos do mix.
+## Subjective audibility and the final mix balance require manual listening; this
+## test guarantees the wiring and the technical limits of the mix.
 
 const EXPECTED_UI_SOUNDS: Array[StringName] = [
 	&"ui_confirm", &"ui_cancel", &"ui_pause", &"ui_resume",
@@ -41,13 +42,13 @@ func _initialize() -> void:
 	_sound_manager = root.get_node_or_null("SoundManager")
 	_event_bus = root.get_node_or_null("EventBus")
 
-	_check(_sound_manager != null, "SoundManager disponível")
-	_check(_event_bus != null, "EventBus disponível")
+	_check(_sound_manager != null, "SoundManager available")
+	_check(_event_bus != null, "EventBus available")
 	_run()
 
 
 func _run() -> void:
-	# Um frame garante que o _ready dos autoloads já carregou os placeholders.
+	# One frame ensures autoload _ready has already loaded the placeholders.
 	await process_frame
 
 	var ui_sounds: Dictionary = _sound_manager.get("ui_sounds")
@@ -63,8 +64,8 @@ func _run() -> void:
 	_check_game_listener()
 	_stop_audio()
 
-	# O mixer descarta os playbacks no próximo frame; sem isso, o encerramento
-	# imediato reporta streams/playbacks ainda em uso.
+	# The mixer discards playbacks on the next frame; without this, immediate
+	# shutdown reports streams/playbacks still in use.
 	await process_frame
 	await process_frame
 
@@ -72,12 +73,12 @@ func _run() -> void:
 		quit(1)
 		return
 
-	print("OK: áudio S1-05 validado")
+	print("OK: audio S1-05 validated")
 	quit(0)
 
 
-## Confere que todos os IDs esperados têm stream não nulo e com duração, e que
-## as trilhas de menu/gameplay e a ambiência estão em loop.
+## Checks that all expected IDs have a non-null stream with duration, and that
+## the menu/gameplay tracks and ambience are looping.
 func _check_streams(
 	ui_sounds: Dictionary,
 	music_tracks: Dictionary,
@@ -86,89 +87,89 @@ func _check_streams(
 ) -> void:
 	for sound_id in EXPECTED_UI_SOUNDS:
 		var stream: AudioStream = ui_sounds.get(sound_id)
-		_check(stream != null, "UI registrada: %s" % sound_id)
+		_check(stream != null, "UI registered: %s" % sound_id)
 		_check(
 			stream != null and stream.get_length() > 0.0,
-			"UI com duração: %s" % sound_id
+			"UI has duration: %s" % sound_id
 		)
 
 	for sound_id in EXPECTED_SFX_SOUNDS:
 		var stream: AudioStream = sfx_sounds.get(sound_id)
-		_check(stream != null, "SFX registrado: %s" % sound_id)
+		_check(stream != null, "SFX registered: %s" % sound_id)
 		_check(
 			stream != null and stream.get_length() > 0.0,
-			"SFX com duração: %s" % sound_id
+			"SFX has duration: %s" % sound_id
 		)
 
 	for context in EXPECTED_MUSIC_TRACKS:
 		var stream: AudioStream = music_tracks.get(context)
-		_check(stream != null, "trilha registrada: %s" % context)
+		_check(stream != null, "track registered: %s" % context)
 		_check(
 			stream != null and stream.get_length() > 0.0,
-			"trilha com duração: %s" % context
+			"track has duration: %s" % context
 		)
 
 	for context in LOOPING_TRACKS:
-		_check_looping(music_tracks.get(context), "trilha", context)
+		_check_looping(music_tracks.get(context), "track", context)
 
 	for ambience_id in EXPECTED_AMBIENCE_TRACKS:
 		var stream: AudioStream = ambience_tracks.get(ambience_id)
-		_check(stream != null, "ambiência registrada: %s" % ambience_id)
-		_check_looping(stream, "ambiência", ambience_id)
+		_check(stream != null, "ambience registered: %s" % ambience_id)
+		_check_looping(stream, "ambience", ambience_id)
 
 
-## Confere que a coleta deixou de usar o chime genérico e usa o som diegético
-## de papel/fita (item como evidência).
+## Checks that pickup no longer uses the generic chime and uses the diegetic
+## paper/tape sound (item as evidence).
 func _check_item_evidence(sfx_sounds: Dictionary) -> void:
 	var stream: AudioStream = sfx_sounds.get(&"item_pickup")
-	_check(stream != null, "coleta tem stream registrado")
+	_check(stream != null, "pickup has a registered stream")
 
 	_check(
 		stream != null and stream.resource_path.ends_with("sfx_item_evidence_01.wav"),
-		"coleta usa o som de evidência (papel/fita)"
+		"pickup uses the evidence sound (paper/tape)"
 	)
 
 
-## Confere que o stream é um WAV com loop habilitado.
+## Checks that the stream is a WAV with loop enabled.
 func _check_looping(stream: AudioStream, label: String, id: StringName) -> void:
-	_check(stream is AudioStreamWAV, "%s é WAV: %s" % [label, id])
+	_check(stream is AudioStreamWAV, "%s is WAV: %s" % [label, id])
 
 	if stream is AudioStreamWAV:
 		var wav := stream as AudioStreamWAV
 		_check(
 			wav.loop_mode != AudioStreamWAV.LOOP_DISABLED,
-			"%s em loop: %s" % [label, id]
+			"%s looping: %s" % [label, id]
 		)
 
 
-## Confere que os buses de jogo existem, não estão mudos, têm volume audível
-## dentro do mix básico e enviam para o Master.
+## Checks that game buses exist, are not muted, have audible volume within the
+## basic mix, and send to Master.
 func _check_buses() -> void:
 	var master := AudioServer.get_bus_index(&"Master")
-	_check(master == 0, "bus Master existe")
-	_check(not AudioServer.is_bus_mute(master), "bus Master não está mudo")
+	_check(master == 0, "Master bus exists")
+	_check(not AudioServer.is_bus_mute(master), "Master bus is not muted")
 
 	for bus_name in EXPECTED_BUSES:
 		var index := AudioServer.get_bus_index(bus_name)
-		_check(index >= 0, "bus existe: %s" % bus_name)
+		_check(index >= 0, "bus exists: %s" % bus_name)
 
 		if index < 0:
 			continue
 
-		_check(not AudioServer.is_bus_mute(index), "bus não está mudo: %s" % bus_name)
+		_check(not AudioServer.is_bus_mute(index), "bus is not muted: %s" % bus_name)
 		_check(
 			AudioServer.get_bus_send(index) == &"Master",
-			"bus envia ao Master: %s" % bus_name
+			"bus sends to Master: %s" % bus_name
 		)
 
 		var volume_db := AudioServer.get_bus_volume_db(index)
 		_check(
 			volume_db > -24.0 and volume_db <= 0.0,
-			"volume audível: %s (%.1f dB)" % [bus_name, volume_db]
+			"audible volume: %s (%.1f dB)" % [bus_name, volume_db]
 		)
 
 
-## Confere o roteamento dos players internos e a troca de contexto via EventBus.
+## Checks internal player routing and context switching via EventBus.
 func _check_routing(
 	ui_sounds: Dictionary,
 	music_tracks: Dictionary,
@@ -180,37 +181,37 @@ func _check_routing(
 
 	_check(
 		_sound_manager.process_mode == Node.PROCESS_MODE_ALWAYS,
-		"SoundManager processa durante a pausa"
+		"SoundManager processes during pause"
 	)
-	_check(music_player != null, "MusicPlayer criado")
-	_check(ui_player != null, "UIPlayer criado")
+	_check(music_player != null, "MusicPlayer created")
+	_check(ui_player != null, "UIPlayer created")
 
 	if music_player == null or ui_player == null:
 		return
 
-	_check(music_player.bus == &"Music", "MusicPlayer no bus Music")
-	_check(ui_player.bus == &"UI", "UIPlayer no bus UI")
+	_check(music_player.bus == &"Music", "MusicPlayer on Music bus")
+	_check(ui_player.bus == &"UI", "UIPlayer on UI bus")
 
 	_event_bus.emit_signal("ui_sound_requested", &"ui_confirm")
 	_check(
 		ui_player.stream == ui_sounds.get(&"ui_confirm"),
-		"UI roteia ui_confirm para o UIPlayer"
+		"UI routes ui_confirm to UIPlayer"
 	)
 
 	_event_bus.emit_signal("music_context_changed", &"menu")
 	_check(
 		music_player.stream == music_tracks.get(&"menu"),
-		"contexto menu roteia a trilha de menu"
+		"menu context routes the menu track"
 	)
 
 	_event_bus.emit_signal("music_context_changed", &"gameplay")
 	_check(
 		music_player.stream == music_tracks.get(&"gameplay"),
-		"contexto gameplay troca a trilha"
+		"gameplay context switches the track"
 	)
 
 	_event_bus.emit_signal("music_context_changed", &"contexto_inexistente")
-	_check(music_player.stream == null, "contexto desconhecido limpa a trilha")
+	_check(music_player.stream == null, "unknown context clears the track")
 
 	await _check_music_duck(music_player)
 	_check_sfx_pool(sfx_sounds)
@@ -218,7 +219,7 @@ func _check_routing(
 	_check_edge_cases(ui_sounds, sfx_sounds, ambience_tracks)
 
 
-## Confere o duck temporário da música usado pelo momento assinatura.
+## Checks temporary music ducking used by the signature moment.
 func _check_music_duck(music_player: AudioStreamPlayer) -> void:
 	_sound_manager.call("set_music_context", &"gameplay")
 	music_player.volume_db = 0.0
@@ -226,61 +227,61 @@ func _check_music_duck(music_player: AudioStreamPlayer) -> void:
 	await create_timer(0.25).timeout
 	_check(
 		music_player.volume_db <= -8.0,
-		"duck de música abaixa o volume"
+		"music duck lowers volume"
 	)
 	await create_timer(0.8).timeout
 	_check(
 		is_equal_approx(music_player.volume_db, 0.0),
-		"duck de música restaura o volume"
+		"music duck restores volume"
 	)
 
 
-## Confere que o pool de SFX existe no bus SFX e recebe os one-shots globais.
+## Checks that the SFX pool exists on the SFX bus and receives global one-shots.
 func _check_sfx_pool(sfx_sounds: Dictionary) -> void:
 	var sfx_player := _sound_manager.get_node_or_null("SfxPlayer1") as AudioStreamPlayer
 
-	_check(sfx_player != null, "SfxPlayer1 criado")
+	_check(sfx_player != null, "SfxPlayer1 created")
 
 	if sfx_player == null:
 		return
 
-	_check(sfx_player.bus == &"SFX", "SfxPlayer1 no bus SFX")
+	_check(sfx_player.bus == &"SFX", "SfxPlayer1 on SFX bus")
 	_sound_manager.call("play_sfx", &"item_pickup")
 	_check(
 		sfx_player.stream == sfx_sounds.get(&"item_pickup"),
-		"SFX roteia item_pickup para o pool"
+		"SFX routes item_pickup to the pool"
 	)
 
 
-## Confere o par de players de ambiência e a troca de loop com crossfade.
+## Checks the ambience player pair and loop switching with crossfade.
 func _check_ambience(ambience_tracks: Dictionary) -> void:
 	var player_a := _sound_manager.get_node_or_null("AmbiencePlayerA") as AudioStreamPlayer
 	var player_b := _sound_manager.get_node_or_null("AmbiencePlayerB") as AudioStreamPlayer
 
-	_check(player_a != null, "AmbiencePlayerA criado")
-	_check(player_b != null, "AmbiencePlayerB criado")
+	_check(player_a != null, "AmbiencePlayerA created")
+	_check(player_b != null, "AmbiencePlayerB created")
 
 	if player_a == null or player_b == null:
 		return
 
-	_check(player_a.bus == &"Ambience", "AmbiencePlayerA no bus Ambience")
-	_check(player_b.bus == &"Ambience", "AmbiencePlayerB no bus Ambience")
+	_check(player_a.bus == &"Ambience", "AmbiencePlayerA on Ambience bus")
+	_check(player_b.bus == &"Ambience", "AmbiencePlayerB on Ambience bus")
 
 	_sound_manager.call("set_ambience", &"sector_01")
 	_check(
 		player_a.stream == ambience_tracks.get(&"sector_01"),
-		"ambiência do setor 01 ocupa o primeiro player"
+		"sector 01 ambience occupies the first player"
 	)
 
 	_sound_manager.call("set_ambience", &"sector_02")
 	_check(
 		player_b.stream == ambience_tracks.get(&"sector_02"),
-		"ambiência do setor 02 ocupa o segundo player"
+		"sector 02 ambience occupies the second player"
 	)
 
 
-## Casos de borda: IDs desconhecidos são ignorados sem alterar o estado atual e
-## repetir a ambiência ativa não reinicia o loop.
+## Edge cases: unknown IDs are ignored without altering current state, and
+## repeating the active ambience does not restart the loop.
 func _check_edge_cases(
 	ui_sounds: Dictionary,
 	sfx_sounds: Dictionary,
@@ -294,38 +295,38 @@ func _check_edge_cases(
 		_event_bus.emit_signal("ui_sound_requested", &"ui_inexistente")
 		_check(
 			ui_player.stream == ui_sounds.get(&"ui_confirm"),
-			"UI desconhecida não troca o stream"
+			"unknown UI does not switch the stream"
 		)
 
 	if sfx_player != null:
 		_sound_manager.call("play_sfx", &"sfx_inexistente")
 		_check(
 			sfx_player.stream == sfx_sounds.get(&"item_pickup"),
-			"SFX desconhecido não troca o stream"
+			"unknown SFX does not switch the stream"
 		)
 
-	# Repetir o ID ativo não deve reiniciar nem recarregar o loop.
+	# Repeating the active ID must not restart or reload the loop.
 	_sound_manager.call("set_ambience", &"sector_02")
 	if ambience_b != null:
 		_check(
 			ambience_b.stream == ambience_tracks.get(&"sector_02"),
-			"repetir ambiência ativa preserva o stream"
+			"repeating active ambience preserves the stream"
 		)
 		_check(
 			is_equal_approx(ambience_b.volume_db, 0.0),
-			"repetir ambiência ativa preserva o volume"
+			"repeating active ambience preserves the volume"
 		)
 
-	# ID desconhecido desliga a camada de ambiência sem erro.
+	# Unknown ID turns off the ambience layer without error.
 	_sound_manager.call("set_ambience", &"setor_inexistente")
-	_check(_sound_manager.get("_ambience_active") == -1, "ambiência desconhecida desliga a camada")
+	_check(_sound_manager.get("_ambience_active") == -1, "unknown ambience turns off the layer")
 
 
-## Confere o stream de passos exportado pelo AudioComponent e o bus do player 3D
-## na cena do Player, sem depender de inicializar o personagem inteiro.
+## Checks the footstep stream exported by AudioComponent and the 3D player's bus
+## in the Player scene, without depending on initializing the whole character.
 func _check_player_scene() -> void:
 	var packed := load("res://scenes/player/player.tscn") as PackedScene
-	_check(packed != null, "player.tscn carrega")
+	_check(packed != null, "player.tscn loads")
 
 	if packed == null:
 		return
@@ -334,31 +335,32 @@ func _check_player_scene() -> void:
 	var audio_component := player.get_node_or_null("Components/AudioComponent")
 	var footstep_player := player.get_node_or_null("Components/FootstepPlayer") as AudioStreamPlayer3D
 
-	_check(audio_component != null, "AudioComponent existe")
-	_check(footstep_player != null, "FootstepPlayer existe")
+	_check(audio_component != null, "AudioComponent exists")
+	_check(footstep_player != null, "FootstepPlayer exists")
 
 	if audio_component != null:
 		var footstep_stream: AudioStream = audio_component.get("footstep_stream")
-		_check(footstep_stream != null, "AudioComponent tem stream de passos")
+		_check(footstep_stream != null, "AudioComponent has footstep stream")
 
 		audio_component.call("on_initialized")
 		_check(
 			footstep_player != null and footstep_player.stream == footstep_stream,
-			"AudioComponent injeta o stream no FootstepPlayer"
+			"AudioComponent injects the stream into FootstepPlayer"
 		)
 
 	if footstep_player != null:
-		_check(footstep_player.bus == &"SFX", "FootstepPlayer no bus SFX")
+		_check(footstep_player.bus == &"SFX", "FootstepPlayer on SFX bus")
 
 	player.free()
 
 
-## Confere que o listener 3D do jogo é a câmera do Player, e não um
-## AudioListener3D fixo no mapa. Um listener fixo faria todo som posicional ser
-## ouvido a partir da origem, sem seguir o jogador nem girar com a câmera.
+## Checks that the game's 3D listener is the Player camera, and not a fixed
+## AudioListener3D in the map. A fixed listener would make all positional sound
+## be heard from the origin, neither following the player nor rotating with the
+## camera.
 func _check_game_listener() -> void:
 	var packed := load("res://scenes/main/game.tscn") as PackedScene
-	_check(packed != null, "game.tscn carrega")
+	_check(packed != null, "game.tscn loads")
 
 	if packed == null:
 		return
@@ -366,16 +368,16 @@ func _check_game_listener() -> void:
 	var game := packed.instantiate()
 	_check(
 		_find_audio_listener(game) == null,
-		"game.tscn não sobrepõe o listener 3D com AudioListener3D fixo"
+		"game.tscn does not override the 3D listener with a fixed AudioListener3D"
 	)
 
 	var camera := game.get_node_or_null("Player/CameraRig/Camera3D") as Camera3D
-	_check(camera != null, "game.tscn tem a câmera do Player")
-	_check(camera != null and camera.current, "câmera do Player é o listener 3D")
+	_check(camera != null, "game.tscn has the Player camera")
+	_check(camera != null and camera.current, "Player camera is the 3D listener")
 	game.free()
 
 
-## Procura um AudioListener3D em qualquer ponto da árvore instanciada.
+## Looks for an AudioListener3D anywhere in the instantiated tree.
 func _find_audio_listener(node: Node) -> AudioListener3D:
 	if node is AudioListener3D:
 		return node as AudioListener3D
@@ -389,8 +391,8 @@ func _find_audio_listener(node: Node) -> AudioListener3D:
 	return null
 
 
-## Para o playback antes de sair para não deixar playbacks/streams vivos no
-## desligamento do SceneTree.
+## Stops playback before exiting so no playbacks/streams are left alive when
+## the SceneTree shuts down.
 func _stop_audio() -> void:
 	_sound_manager.call("stop_music")
 	_sound_manager.call("set_ambience", &"")
@@ -402,7 +404,7 @@ func _stop_audio() -> void:
 		ui_player.stream = null
 
 
-## Registra o resultado; falhas usam push_error para aparecerem no log do runner.
+## Records the result; failures use push_error to appear in the runner log.
 func _check(condition: bool, message: String) -> void:
 	if condition:
 		print("OK: ", message)

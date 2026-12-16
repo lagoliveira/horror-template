@@ -1,7 +1,7 @@
-# ADR-0006: Itens e lore
+# ADR-0006: Items and lore
 
 ## Status
-Aceito
+Accepted
 
 ## Date
 2026-11-26
@@ -10,29 +10,29 @@ Aceito
 
 ### Problem Statement
 
-O README tinha quatro donos para o mesmo domínio: `ItemManager` (“efeito dos itens + corpus de lore”), `ItemComponent` (“itens na mão”), `scripts/items/`, `scripts/lore/` e o leitor de lore em `scenes/ui/`. Não havia `ItemDefinition` nem `LoreEntry`, e a progressão narrativa — lore que desbloqueia outro lore e libera endings — não tinha modelo de dados.
+The README had four owners for the same domain: `ItemManager` (“item effects + lore corpus”), `ItemComponent` (“items in hand”), `scripts/items/`, `scripts/lore/`, and the lore reader in `scenes/ui/`. There was no `ItemDefinition` or `LoreEntry`, and narrative progression — lore that unlocks other lore and unlocks endings — had no data model.
 
 ### Constraints
 
-- Sem combate, sem inventário de combate, sem crafting.
-- Um protagonista, 3–4 setores, 20–30 min.
-- Itens são narrativos/utilitários (lanterna, óleo, chaves, artefatos).
-- Lore é textual e pode ter áudio.
-- Sem save; progresso é de sessão.
-- Localização futura provável (textos de lore).
+- No combat, no combat inventory, no crafting.
+- One protagonist, 3–4 sectors, 20–30 min.
+- Items are narrative/utility (flashlight, oil, keys, artifacts).
+- Lore is textual and can have audio.
+- No save; progress is per session.
+- Future localization likely (lore texts).
 
 ### Requirements
 
-- Dados de item/lore separados de lógica e UI.
-- `ItemManager` sem responsabilidade de UI.
-- `ItemComponent` sem responsabilidade de inventário.
-- Leitor de lore lê dados, não arquivos diretamente.
-- Progressão de lore e endings explícita.
-- IDs estáveis para itens e lore.
+- Item/lore data separated from logic and UI.
+- `ItemManager` without UI responsibility.
+- `ItemComponent` without inventory responsibility.
+- Lore reader reads data, not files directly.
+- Explicit lore progression and endings.
+- Stable IDs for items and lore.
 
 ## Decision
 
-### 1. Recursos de dados
+### 1. Data resources
 
 ```gdscript
 class_name ItemDefinition
@@ -59,61 +59,61 @@ extends Resource
 @export var audio: AudioStream
 ```
 
-- IDs são `StringName` em snake_case (`&"oil_flask"`, `&"lore_01"`).
-- `LoreEntry` pode existir sem item (lore ambiental), mas todo item pode referenciar lore.
-- `subject_id` agrupa entradas do mesmo personagem, vítima ou evento.
-- `required_lore_ids` define os lore que precisam estar desbloqueados para a entrada ser considerada completa.
-- `ending_id` marca a entrada como gatilho de ending; vazio significa "nenhum ending".
-- Não existe recurso separado de progressão: sujeito, pré-requisitos e ending são campos do próprio `LoreEntry`.
+- IDs are `StringName` in snake_case (`&"oil_flask"`, `&"lore_01"`).
+- `LoreEntry` can exist without an item (environmental lore), but every item can reference lore.
+- `subject_id` groups entries for the same character, victim, or event.
+- `required_lore_ids` defines the lore that must be unlocked for the entry to be considered complete.
+- `ending_id` marks the entry as an ending trigger; empty means "no ending".
+- There is no separate progression resource: subject, prerequisites, and ending are fields of `LoreEntry` itself.
 
 ### 2. Ownership
 
-| Camada | Dono | Responsabilidade |
+| Layer | Owner | Responsibility |
 |---|---|---|
-| Dados | `ItemDefinition`, `LoreEntry` | Conteúdo, IDs, referências |
-| Serviço | `ItemManager` (autoload) | Registro, coleta, lookup e desbloqueio de lore |
-| Apresentação no player | `ItemComponent` | Item na mão, animação, som |
-| Mundo | `PickupItem` | Interação de coleta no cenário |
-| UI | `LoreReader` | Renderizar `LoreEntry` |
-| Progressão | `GameManager` | Avaliar lore completo e solicitar o ending |
+| Data | `ItemDefinition`, `LoreEntry` | Content, IDs, references |
+| Service | `ItemManager` (autoload) | Registry, collection, lookup, and lore unlocking |
+| Presentation in player | `ItemComponent` | Held item, animation, sound |
+| World | `PickupItem` | Collection interaction in the scene |
+| UI | `LoreReader` | Render `LoreEntry` |
+| Progression | `GameManager` | Evaluate complete lore and request the ending |
 
-- `ItemManager` **não** abre UI, não toca áudio de UI e não altera cena.
-- `ItemComponent` **não** decide coleta; apenas apresenta o item equipado.
-- `LoreReader` **não** lê arquivos; recebe `LoreEntry` do `ItemManager`.
-- `GameManager` **não** guarda o corpus nem duplica o conjunto de lore desbloqueado; apenas consulta o `ItemManager`.
+- `ItemManager` **does not** open UI, does not touch UI audio, and does not change the scene.
+- `ItemComponent` **does not** decide collection; it only presents the equipped item.
+- `LoreReader` **does not** read files; it receives `LoreEntry` from `ItemManager`.
+- `GameManager` **does not** store the corpus or duplicate the unlocked lore set; it only queries `ItemManager`.
 
-### 3. Fluxo de coleta
+### 3. Collection flow
 
 ```
 PickupItem (Area3D/Interactable)
-  ├── valida item_id
+  ├── validates item_id
   ├── ItemManager.collect(item_id)
-  │     ├── marca como coletado
-  │     ├── emite EventBus.item_collected(item_id)
-  │     └── desbloqueia LoreEntry associado (EventBus.lore_unlocked)
-  ├── ItemComponent.equip(item) (se for item de mão)
-  └── queue_free() da cena do item
+  │     ├── marks as collected
+  │     ├── emits EventBus.item_collected(item_id)
+  │     └── unlocks associated LoreEntry (EventBus.lore_unlocked)
+  ├── ItemComponent.equip(item) (if it is a hand item)
+  └── queue_free() of the item scene
 ```
 
-- Coleta é idempotente: segundo `collect()` retorna `false` e não duplica sinais.
-- Itens de mão são apresentados pelo `ItemComponent`; itens de inventário narrativo só registram estado.
-- Não há grid de inventário no escopo.
+- Collection is idempotent: a second `collect()` returns `false` and does not duplicate signals.
+- Hand items are presented by `ItemComponent`; narrative inventory items only record state.
+- There is no inventory grid in the scope.
 
-### 4. Leitor de lore
+### 4. Lore reader
 
-- `LoreReader` é uma cena de UI (`scenes/ui/lore_reader.tscn`).
-- Recebe `LoreEntry` via `ItemManager.get_lore_entry(id)` ou sinal `EventBus.lore_unlocked`.
-- Abre em `InputMode.READING`; pausa o gameplay (via `GameManager`) e restaura ao fechar.
-- Não acessa `res://` diretamente; todo texto vem do recurso.
+- `LoreReader` is a UI scene (`scenes/ui/lore_reader.tscn`).
+- Receives `LoreEntry` via `ItemManager.get_lore_entry(id)` or the `EventBus.lore_unlocked` signal.
+- Opens in `InputMode.READING`; pauses gameplay (via `GameManager`) and restores it on close.
+- Does not access `res://` directly; all text comes from the resource.
 
-### 5. Progressão de lore e ending
+### 5. Lore progression and ending
 
-- `ItemManager` é a única fonte do conjunto de lore desbloqueado da sessão.
-- `ItemManager.is_lore_complete(lore_id)` retorna true quando a entrada está desbloqueada e todos os `required_lore_ids` também estão.
-- `ItemManager.get_ready_ending_ids()` retorna os `ending_id` de entradas desbloqueadas e completas, sem duplicatas.
-- `GameManager` escuta `EventBus.lore_unlocked` e, a cada desbloqueio, consulta `get_ready_ending_ids()`; se houver ending pronto, chama `trigger_ending(ending_id)` (ADR-0004).
-- A avaliação é idempotente: `unlock_lore()` só emite na primeira vez e `trigger_ending()` só age em `RUNNING`.
-- O ending não é hardcoded no `ItemManager`; a decisão de transição de estado continua no `GameManager`.
+- `ItemManager` is the single source of the session's unlocked lore set.
+- `ItemManager.is_lore_complete(lore_id)` returns true when the entry is unlocked and all `required_lore_ids` are also unlocked.
+- `ItemManager.get_ready_ending_ids()` returns the `ending_id` of unlocked and complete entries, without duplicates.
+- `GameManager` listens for `EventBus.lore_unlocked` and, on each unlock, queries `get_ready_ending_ids()`; if an ending is ready, it calls `trigger_ending(ending_id)` (ADR-0004).
+- Evaluation is idempotent: `unlock_lore()` only emits the first time and `trigger_ending()` only acts in `RUNNING`.
+- The ending is not hardcoded in `ItemManager`; the state transition decision remains in `GameManager`.
 
 ```
 LoreEntry (required_lore_ids, ending_id)
@@ -124,13 +124,13 @@ LoreEntry (required_lore_ids, ending_id)
               └→ GameManager.trigger_ending(ending_id)
 ```
 
-### 6. Pastas
+### 6. Folders
 
-- `scripts/items/` — `ItemDefinition`, `PickupItem`, efeitos.
-- `scripts/lore/` — `LoreEntry` e scripts auxiliares de lore, se necessário.
-- `scenes/items/` — cenas de item no mundo.
-- `scenes/ui/` — `LoreReader`, HUD, telas.
-- `resources/items/`, `resources/lore/` — `.tres` de conteúdo.
+- `scripts/items/` — `ItemDefinition`, `PickupItem`, effects.
+- `scripts/lore/` — `LoreEntry` and lore helper scripts, if needed.
+- `scenes/items/` — item scenes in the world.
+- `scenes/ui/` — `LoreReader`, HUD, screens.
+- `resources/items/`, `resources/lore/` — content `.tres` files.
 
 ### Architecture Diagram
 
@@ -141,7 +141,7 @@ PickupItem → ItemManager.collect(id)
                  └→ LoreReader (UI)
 
 ItemDefinition → LoreEntry[]
-                      ├→ required_lore_ids (pré-requisitos)
+                      ├→ required_lore_ids (prerequisites)
                       └→ ending_id
                             └→ GameManager._on_lore_unlocked
                                   ├→ ItemManager.is_lore_complete(id)
@@ -174,109 +174,109 @@ func unequip() -> void
 ```gdscript
 # GameManager
 func trigger_ending(ending_id: StringName) -> void
-# privado: _on_lore_unlocked(lore_id) avalia get_ready_ending_ids()
+# private: _on_lore_unlocked(lore_id) evaluates get_ready_ending_ids()
 ```
 
 ## Alternatives Considered
 
-### Alternative 1: `ItemManager` dono de itens, lore e leitor
+### Alternative 1: `ItemManager` owns items, lore, and reader
 
-- **Description**: um único autoload guarda tudo e também abre o leitor.
-- **Pros**: um ponto de acesso.
-- **Cons**: mistura dados, serviço, progressão e UI; difícil testar e localizar.
-- **Rejection Reason**: viola SRP e duplica responsabilidades do `GameManager`.
+- **Description**: a single autoload stores everything and also opens the reader.
+- **Pros**: one access point.
+- **Cons**: mixes data, service, progression, and UI; hard to test and localize.
+- **Rejection Reason**: violates SRP and duplicates `GameManager` responsibilities.
 
-### Alternative 2: Itens apenas como cenas
+### Alternative 2: Items only as scenes
 
-- **Description**: cada item é uma cena com script e textos embutidos.
-- **Pros**: simples para poucos itens.
-- **Cons**: dados duplicados, difícil localizar/validar IDs, ruim para localização.
-- **Rejection Reason**: `ItemDefinition`/`LoreEntry` são data-driven e testáveis.
+- **Description**: each item is a scene with a script and embedded texts.
+- **Pros**: simple for a few items.
+- **Cons**: duplicated data, hard to localize/validate IDs, poor for localization.
+- **Rejection Reason**: `ItemDefinition`/`LoreEntry` are data-driven and testable.
 
-### Alternative 3: `LoreManager` autoload separado
+### Alternative 3: Separate `LoreManager` autoload
 
-- **Description**: um quinto autoload só para lore.
-- **Pros**: fronteira clara.
-- **Cons**: mais um singleton; o escopo não justifica.
-- **Rejection Reason**: `ItemManager` + recursos + `GameManager` cobrem o caso.
+- **Description**: a fifth autoload just for lore.
+- **Pros**: clear boundary.
+- **Cons**: one more singleton; the scope does not justify it.
+- **Rejection Reason**: `ItemManager` + resources + `GameManager` cover the case.
 
-### Alternative 4: Recurso separado para agrupar progressão
+### Alternative 4: Separate resource to group progression
 
-- **Description**: manter um recurso além de `LoreEntry` para agrupar pré-requisitos e ending.
-- **Pros**: separa texto de regra de progressão.
-- **Cons**: duplica IDs e referências; exige sincronizar dois arquivos para cada entrada; não agrega no escopo do template.
-- **Rejection Reason**: os campos úteis couberam em `LoreEntry`, mantendo um único recurso por entrada.
+- **Description**: keep a resource in addition to `LoreEntry` to group prerequisites and ending.
+- **Pros**: separates text from progression rule.
+- **Cons**: duplicates IDs and references; requires synchronizing two files for each entry; adds no value in the template scope.
+- **Rejection Reason**: the useful fields fit in `LoreEntry`, keeping a single resource per entry.
 
-### Alternative 5: Inventário com grid
+### Alternative 5: Grid inventory
 
-- **Description**: inventário visual com slots, peso e combinação.
-- **Pros**: mais “jogo”.
-- **Cons**: fora do escopo; desvia do horror atmosférico e adiciona UI/estado.
-- **Rejection Reason**: itens são narrativos/utilitários; não há combate nem crafting.
+- **Description**: visual inventory with slots, weight, and combining.
+- **Pros**: more “game”.
+- **Cons**: out of scope; diverts from atmospheric horror and adds UI/state.
+- **Rejection Reason**: items are narrative/utility; there is no combat or crafting.
 
 ## Consequences
 
 ### Positive
 
-- Dados, serviço, apresentação e progressão separados.
-- IDs estáveis e testáveis.
-- Lore localizável e reutilizável.
-- Pré-requisitos e gatilho de ending declarados no próprio dado de lore.
-- Um único recurso por entrada, sem sincronização entre lore e progressão.
+- Data, service, presentation, and progression separated.
+- Stable, testable IDs.
+- Lore is localizable and reusable.
+- Prerequisites and ending trigger declared in the lore data itself.
+- A single resource per entry, with no synchronization between lore and progression.
 
 ### Negative
 
-- `GameManager` precisa consultar o `ItemManager` a cada desbloqueio de lore.
-- Referências entre `required_lore_ids` exigem validação de dados.
-- `ItemManager` acumula itens e lookup de lore; fronteira aceitável, mas deve ser vigiada.
+- `GameManager` needs to query `ItemManager` on each lore unlock.
+- References between `required_lore_ids` require data validation.
+- `ItemManager` accumulates items and lore lookup; acceptable boundary, but should be watched.
 
 ### Risks
 
-- **Risco**: ID duplicado ou referência de lore quebrada.
-  - **Mitigação**: validação no boot (IDs únicos, `lore_entries` existentes, `required_lore_ids` existentes).
-- **Risco**: coleta duplicar sinais.
-  - **Mitigação**: `collect()` e `unlock_lore()` idempotentes com teste.
-- **Risco**: leitor de lore abrir sem pausar o gameplay.
-  - **Mitigação**: `GameManager` muda `InputMode`; teste de integração.
-- **Risco**: ending disparar antes de todos os pré-requisitos.
-  - **Mitigação**: `is_lore_complete()` + `get_ready_ending_ids()` e teste de progressão.
+- **Risk**: duplicate ID or broken lore reference.
+  - **Mitigation**: boot validation (unique IDs, existing `lore_entries`, existing `required_lore_ids`).
+- **Risk**: collection duplicates signals.
+  - **Mitigation**: idempotent `collect()` and `unlock_lore()` with tests.
+- **Risk**: lore reader opens without pausing gameplay.
+  - **Mitigation**: `GameManager` changes `InputMode`; integration test.
+- **Risk**: ending fires before all prerequisites.
+  - **Mitigation**: `is_lore_complete()` + `get_ready_ending_ids()` and progression test.
 
 ## Performance Implications
 
-- **CPU**: desprezível; lookups por ID e varredura de lore desbloqueado em eventos esporádicos.
-- **Memory**: recursos de lore podem ser muitos; carregar sob demanda por setor, não todos no boot.
-- **Load Time**: `preload` de definições pequenas; `load_threaded_request` para lore pesado, se necessário.
-- **Network**: não aplicável.
+- **CPU**: negligible; ID lookups and scanning unlocked lore on sporadic events.
+- **Memory**: lore resources can be numerous; load on demand per sector, not all at boot.
+- **Load Time**: `preload` small definitions; `load_threaded_request` for heavy lore, if needed.
+- **Network**: not applicable.
 
 ## Migration Plan
 
-1. Criar `ItemDefinition` e `LoreEntry`.
-2. Criar `resources/items/` e `resources/lore/` com os primeiros `.tres`.
-3. Implementar `ItemManager` com registro, coleta idempotente, desbloqueio e completude de lore.
-4. Implementar `PickupItem` e `ItemComponent.equip/unequip`.
-5. Implementar `LoreReader` e o modo `READING`.
-6. Implementar a avaliação de ending no `GameManager` via `get_ready_ending_ids()`.
-7. Remover a ideia de “corpus de lore dentro do ItemManager” do README (já corrigida).
+1. Create `ItemDefinition` and `LoreEntry`.
+2. Create `resources/items/` and `resources/lore/` with the first `.tres` files.
+3. Implement `ItemManager` with registry, idempotent collection, lore unlocking and completeness.
+4. Implement `PickupItem` and `ItemComponent.equip/unequip`.
+5. Implement `LoreReader` and `READING` mode.
+6. Implement ending evaluation in `GameManager` via `get_ready_ending_ids()`.
+7. Remove the idea of “lore corpus inside `ItemManager`” from the README (already fixed).
 
 ## Validation Criteria
 
-- Teste de dados: IDs únicos; referências de `required_lore_ids` existem.
-- Teste unitário: `collect()` e `unlock_lore()` são idempotentes e emitem sinal uma vez.
-- Teste unitário: `is_lore_complete()` respeita a ordem dos pré-requisitos.
-- Teste de integração: pickup → lore reader → lore completo → ending.
-- Teste de UI: leitor de lore pausa/retoma o gameplay corretamente.
-- Playtest: progressão de lore é compreensível sem HUD excessivo.
+- Data test: unique IDs; `required_lore_ids` references exist.
+- Unit test: `collect()` and `unlock_lore()` are idempotent and emit the signal once.
+- Unit test: `is_lore_complete()` respects prerequisite order.
+- Integration test: pickup → lore reader → complete lore → ending.
+- UI test: lore reader pauses/resumes gameplay correctly.
+- Playtest: lore progression is understandable without excessive HUD.
 
 ## Related Decisions
 
 - `docs/architecture/adr-0003-fronteiras-dos-autoloads.md`
 - `docs/architecture/adr-0004-morte-e-ending-sem-combate.md`
 - `docs/architecture/adr-0005-fluxo-de-cenas-e-setores.md`
-- `README.md` — seções “Autoloads” e “Sistema de Recursos”.
+- `README.md` — “Autoloads” and “Resource System” sections.
 
-## Atualização S1-14 (2026-12-09)
+## S1-14 Update (2026-12-09)
 
-O campo `ItemDefinition.effects` foi removido: era um array reservado sem
-consumidor, e um jogo derivado pode criar o próprio sistema de efeitos com um
-recurso dedicado quando houver regra de gameplay. `ItemDefinition` ficou apenas
-descritivo (id, nome, descrição, ícone, cena visual e lore).
+The `ItemDefinition.effects` field was removed: it was a reserved array with no
+consumer, and a derived game can create its own effect system with a dedicated
+resource when there is a gameplay rule. `ItemDefinition` became descriptive
+only (id, name, description, icon, visual scene, and lore).

@@ -1,28 +1,29 @@
 class_name InputComponent
 extends Component
-## Único leitor de Input/InputEvent do personagem (ADR-0002).
+## Single Input/InputEvent reader for the character (ADR-0002).
 ##
-## Acumula mouse em _unhandled_input, amostra as ações em collect_physics() e
-## publica um InputState no CharacterContext. Nenhum outro componente ou estado
-## chama Input.* para gameplay. Publica intenções, não aplica estado de gameplay.
+## Accumulates mouse motion in _unhandled_input, samples actions in
+## collect_physics(), and publishes an InputState in CharacterContext. No other
+## component or state calls Input.* for gameplay. Publishes intents; does not
+## apply gameplay state.
 
 
-@export_group("Ações de Movimento")
-## Ações canônicas do InputMap para o eixo de movimento. O perfil de input é
-## resolvido no project.godot, não aqui.
+@export_group("Movement Actions")
+## Canonical InputMap actions for the movement axis. The input profile is
+## resolved in project.godot, not here.
 @export var move_left_action: StringName = &"move_left"
 @export var move_right_action: StringName = &"move_right"
 @export var move_forward_action: StringName = &"move_forward"
 @export var move_backward_action: StringName = &"move_backward"
 
-@export_group("Ações de Look")
-## Ações de analógico para o look (o mouse é tratado por InputEventMouseMotion).
+@export_group("Look Actions")
+## Analog actions for look (the mouse is handled by InputEventMouseMotion).
 @export var look_left_action: StringName = &"look_left"
 @export var look_right_action: StringName = &"look_right"
 @export var look_up_action: StringName = &"look_up"
 @export var look_down_action: StringName = &"look_down"
 
-@export_group("Ações")
+@export_group("Actions")
 @export var run_action: StringName = &"run"
 @export var interact_action: StringName = &"interact"
 @export var status_action: StringName = &"check_status"
@@ -31,16 +32,16 @@ extends Component
 @export var zoom_action: StringName = &"zoom"
 
 @export_group("Look")
-## Velocidade do analógico convertida para "pixels" de look por segundo.
+## Analog speed converted to "pixels" of look per second.
 @export_range(1.0, 3000.0, 1.0) var gamepad_look_speed: float = 600.0
 
 @export_group("Mouse")
-## Captura o mouse ao habilitar o gameplay (ignorado em headless).
+## Captures the mouse when gameplay is enabled (ignored in headless).
 @export var capture_mouse: bool = true
 
 
-## Espelha _gameplay_enabled do CharacterBase. Quando false, publica InputState
-## zerado, mantendo a leitura de eventos apenas para a UI.
+## Mirrors CharacterBase._gameplay_enabled. When false, publishes a zeroed
+## InputState while still reading events only for the UI.
 var gameplay_enabled: bool = true
 
 var _mouse_captured: bool = false
@@ -50,8 +51,8 @@ func component_id() -> StringName:
 	return &"Input"
 
 
-## Acumula o movimento relativo do mouse em look_delta quando o gameplay está
-## ativo e o mouse está capturado. Eventos de mouse não são ações do InputMap.
+## Accumulates relative mouse motion into look_delta when gameplay is active and
+## the mouse is captured. Mouse events are not InputMap actions.
 func _unhandled_input(event: InputEvent) -> void:
 	if not is_initialized or not gameplay_enabled:
 		return
@@ -66,9 +67,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 
 
-## Amostra todas as ações e grava no InputState do contexto. Chamado no início
-## do pipeline de física. Com gameplay desabilitado, reseta o estado em vez de
-## ler ações, garantindo que menu/pausa não movam o personagem.
+## Samples all actions and writes them to the context's InputState. Called at the
+## start of the physics pipeline. With gameplay disabled, resets the state
+## instead of reading actions, ensuring menu/pause do not move the character.
 func collect_physics() -> void:
 	if not is_initialized:
 		return
@@ -104,8 +105,8 @@ func collect_physics() -> void:
 	state.zoom_held = Input.is_action_pressed(zoom_action)
 
 
-## Habilita/desabilita o gameplay e ajusta a captura do mouse. Ao desabilitar,
-## reseta o InputState para não deixar intenções residuais.
+## Enables/disables gameplay and adjusts mouse capture. When disabling, resets
+## the InputState so no residual intents remain.
 func set_gameplay_enabled(enabled: bool) -> void:
 	gameplay_enabled = enabled
 
@@ -118,17 +119,17 @@ func set_gameplay_enabled(enabled: bool) -> void:
 		_release_mouse()
 
 
-## Retorna true quando o gameplay está habilitado para o componente.
+## Returns true when gameplay is enabled for the component.
 func is_gameplay_enabled() -> bool:
 	return gameplay_enabled
 
 
-## Retorna true quando o mouse está capturado por este componente.
+## Returns true when the mouse is captured by this component.
 func is_mouse_captured() -> bool:
 	return _mouse_captured
 
 
-## Captura o mouse se solicitado; nunca captura em headless (sem DisplayServer).
+## Captures the mouse if requested; never captures in headless (no DisplayServer).
 func _capture_mouse_if_requested() -> void:
 	if not capture_mouse:
 		return
@@ -140,8 +141,8 @@ func _capture_mouse_if_requested() -> void:
 	_mouse_captured = true
 
 
-## Libera o mouse apenas se ele foi capturado por este componente, evitando
-## mexer no modo de mouse controlado por outra tela.
+## Releases the mouse only if it was captured by this component, avoiding
+## interfering with a mouse mode controlled by another screen.
 func _release_mouse() -> void:
 	if not _mouse_captured:
 		return
@@ -152,6 +153,6 @@ func _release_mouse() -> void:
 	_mouse_captured = false
 
 
-## Garante que o mouse seja liberado ao sair da árvore (cena recarregada).
+## Ensures the mouse is released when leaving the tree (reloaded scene).
 func _exit_tree() -> void:
 	_release_mouse()

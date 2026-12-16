@@ -1,11 +1,12 @@
 class_name CharacterBase
 extends CharacterBody3D
-## Composition root do personagem (ADR-0001 e ADR-0002).
+## Character composition root (ADR-0001 and ADR-0002).
 ##
-## É o único dono do pipeline: inicializa contexto/componentes/HSM, executa o
-## gameplay em _physics_process e o look da câmera em _process. Não lê input
-## diretamente, não chama move_and_slide() e não implementa _update() de estado.
-## Componentes e estados apenas executam/decidem; a ordem aqui é determinística.
+## It is the sole owner of the pipeline: initializes context/components/HSM,
+## runs gameplay in _physics_process and camera look in _process. It does not
+## read input directly, does not call move_and_slide(), and does not implement
+## state _update(). Components and states only execute/decide; the order here is
+## deterministic.
 
 
 const STATE_RUNNING: StringName = &"RUNNING"
@@ -21,7 +22,7 @@ const EVENT_TO_MOVE: StringName = &"to_move"
 const EVENT_TO_IDLE: StringName = &"to_idle"
 
 
-## Definição data-driven do personagem; obrigatória e validada na inicialização.
+## Data-driven character definition; required and validated on initialization.
 @export var character_definition: CharacterDefinition
 
 @onready var component_container: ComponentContainer = (
@@ -32,11 +33,11 @@ const EVENT_TO_IDLE: StringName = &"to_idle"
 	get_node_or_null("CharacterStateMachine") as CharacterStateMachine
 )
 
-## Contexto compartilhado, criado em _initialize() e injetado nos componentes.
+## Shared context, created in _initialize() and injected into components.
 var character_context: CharacterContext
 var is_initialized: bool = false
 
-# true somente quando o estado global é RUNNING; ver _on_game_state_changed.
+# true only when the global state is RUNNING; see _on_game_state_changed.
 var _gameplay_enabled: bool = false
 
 
@@ -45,13 +46,13 @@ func _ready() -> void:
 		return
 
 	EventBus.game_state_changed.connect(_on_game_state_changed)
-	# Sincroniza com o estado atual: se o player nascer antes do GameManager,
-	# o gameplay começa desabilitado até o próximo sinal.
+	# Synchronizes with the current state: if the player is born before the
+	# GameManager, gameplay starts disabled until the next signal.
 	_on_game_state_changed(&"", GameManager.get_state())
 
 
 func _exit_tree() -> void:
-	# Desconecta para não deixar conexão pendurada em cena recarregada.
+	# Disconnects to avoid leaving a dangling connection in a reloaded scene.
 	if EventBus.game_state_changed.is_connected(_on_game_state_changed):
 		EventBus.game_state_changed.disconnect(_on_game_state_changed)
 
@@ -67,8 +68,8 @@ func _process(delta: float) -> void:
 	if not is_initialized:
 		return
 
-	# O look roda fora da física para suavidade visual; update_look consome e
-	# zera context.input_state.look_delta.
+	# Look runs outside physics for visual smoothness; update_look consumes and
+	# clears context.input_state.look_delta.
 	var camera := get_component(COMPONENT_CAMERA) as CameraComponent
 
 	if camera != null:
@@ -79,28 +80,29 @@ func _process(delta: float) -> void:
 			component._process_component(delta)
 
 
-## Inicializa o personagem de forma idempotente. Valida os filhos e a definição,
-## aplica camadas, cria o contexto, inicializa componentes e HSM e dispara o hook
-## _on_character_initialized(). Retorna false (com erro) se algo essencial falta,
-## deixando o personagem inerte em vez de parcialmente configurado.
+## Initializes the character idempotently. Validates children and the definition,
+## applies layers, creates the context, initializes components and the HSM, and
+## fires the _on_character_initialized() hook. Returns false (with an error) if
+## something essential is missing, leaving the character inert instead of
+## partially configured.
 func _initialize() -> bool:
 	if is_initialized:
 		return true
 
 	if component_container == null:
-		push_error("CharacterBase precisa de um filho 'Components' com ComponentContainer.")
+		push_error("CharacterBase needs a child 'Components' with a ComponentContainer.")
 		return false
 
 	if character_state_machine == null:
-		push_error("CharacterBase precisa de um filho 'CharacterStateMachine'.")
+		push_error("CharacterBase needs a child 'CharacterStateMachine'.")
 		return false
 
 	if character_definition == null:
-		push_error("CharacterBase precisa de uma CharacterDefinition.")
+		push_error("CharacterBase needs a CharacterDefinition.")
 		return false
 
 	if not character_definition.is_valid():
-		push_error("CharacterDefinition atribuída ao CharacterBase é inválida.")
+		push_error("CharacterDefinition assigned to CharacterBase is invalid.")
 		return false
 
 	_apply_definition_config()
@@ -108,11 +110,11 @@ func _initialize() -> bool:
 	character_context = CharacterContext.new()
 
 	if not character_context.initialize(self, character_definition):
-		push_error("Não foi possível inicializar o CharacterContext.")
+		push_error("Could not initialize CharacterContext.")
 		return false
 
 	if not component_container.initialize(self, character_context):
-		push_error("Não foi possível inicializar o ComponentContainer.")
+		push_error("Could not initialize ComponentContainer.")
 		return false
 
 	character_context.set_component_container(component_container)
@@ -124,8 +126,8 @@ func _initialize() -> bool:
 	return true
 
 
-## Resolve as camadas de física pelos nomes semânticos da definição, usando a
-## tabela canônica de PhysicsLayers. Nunca usa números de camada soltos.
+## Resolves the physics layers from the definition's semantic names, using the
+## canonical PhysicsLayers table. Never uses raw layer numbers.
 func _apply_definition_config() -> void:
 	var layer_name: StringName = StringName(
 		character_definition.physics_layers.get("layer", &"player")
@@ -136,15 +138,15 @@ func _apply_definition_config() -> void:
 	set_collision_mask(PhysicsLayers.mask_for(mask_names))
 
 
-## Configura a HSM em modo MANUAL: registra as transições Idle <-> Move, injeta o
-## contexto e ativa o HSM. A ordem importa: setup/transições antes de initialize,
-## e set_active(true) por último para o estado inicial entrar.
+## Configures the HSM in MANUAL mode: registers Idle <-> Move transitions,
+## injects the context, and activates the HSM. Order matters: setup/transitions
+## before initialize, and set_active(true) last so the initial state enters.
 func _setup_state_machine() -> void:
 	var idle_state := character_state_machine.get_node_or_null("IdleState") as LimboState
 	var move_state := character_state_machine.get_node_or_null("MoveState") as LimboState
 
 	if idle_state == null or move_state == null:
-		push_error("CharacterStateMachine precisa dos estados IdleState e MoveState.")
+		push_error("CharacterStateMachine needs the IdleState and MoveState states.")
 		return
 
 	character_state_machine.setup(character_context)
@@ -154,9 +156,9 @@ func _setup_state_machine() -> void:
 	character_state_machine.set_active(true)
 
 
-## Executa a ordem canônica do gameplay (ADR-0002): 1) input, 2) HSM, 3) único
-## move_and_slide(), 4) interação, 5) áudio, 6) luz, 7) intenções globais e 8)
-## hooks dos componentes. Qualquer componente ausente é ignorado (opcional).
+## Runs the canonical gameplay order (ADR-0002): 1) input, 2) HSM, 3) the single
+## move_and_slide(), 4) interaction, 5) audio, 6) light, 7) global intents, and 8)
+## component hooks. Any missing component is ignored (optional).
 func _run_gameplay_pipeline(delta: float) -> void:
 	var input := get_component(COMPONENT_INPUT) as InputComponent
 
@@ -193,9 +195,8 @@ func _run_gameplay_pipeline(delta: float) -> void:
 			component._physics_process_component(delta)
 
 
-## Converte intenções one-shot do InputState em sinais globais (pausa/status) e
-## limpa os one-shots ao final, garantindo que cada pressionamento seja
-## consumido exatamente uma vez.
+## Converts InputState one-shot intents into global signals (pause/status) and
+## clears the one-shots at the end, ensuring each press is consumed exactly once.
 func _handle_global_intents() -> void:
 	if character_context == null:
 		return
@@ -211,9 +212,9 @@ func _handle_global_intents() -> void:
 	state.clear_one_shot()
 
 
-## Reage à mudança de estado global (ADR-0002, seção 6). Mantém _gameplay_enabled
-## e propaga ao InputComponent. Na transição de habilitado para desabilitado,
-## zera a velocidade horizontal do corpo uma única vez via MovementComponent.stop().
+## Reacts to the global state change (ADR-0002, section 6). Maintains
+## _gameplay_enabled and propagates to InputComponent. On the enabled-to-disabled
+## transition, zeroes the body's horizontal velocity once via MovementComponent.stop().
 func _on_game_state_changed(_previous: StringName, current: StringName) -> void:
 	var enabled := current == STATE_RUNNING
 	var was_enabled := _gameplay_enabled
@@ -232,8 +233,8 @@ func _on_game_state_changed(_previous: StringName, current: StringName) -> void:
 			movement.stop()
 
 
-## Atalho para obter um componente pelo ID. Retorna null durante a
-## inicialização ou quando o componente opcional não existe.
+## Shortcut to get a component by ID. Returns null during initialization or when
+## the optional component does not exist.
 func get_component(component_id: StringName) -> Node:
 	if component_container == null:
 		return null
@@ -241,12 +242,12 @@ func get_component(component_id: StringName) -> Node:
 	return component_container.get_component(component_id)
 
 
-## Retorna true quando o gameplay está habilitado (estado global RUNNING).
+## Returns true when gameplay is enabled (global state RUNNING).
 func is_gameplay_enabled() -> bool:
 	return _gameplay_enabled
 
 
-## Hook para subclasses reagirem ao fim da inicialização. O padrão é no-op;
-## Player sobrescreve para emitir EventBus.player_spawned.
+## Hook for subclasses to react to the end of initialization. The default is a
+## no-op; Player overrides it to emit EventBus.player_spawned.
 func _on_character_initialized() -> void:
 	pass

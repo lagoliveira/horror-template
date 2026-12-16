@@ -21,7 +21,7 @@ Template de projeto para **horror atmosférico em primeira pessoa** no **Godot 4
 - **Fluxo de UI completo**: menu, HUD, pausa, leitor de lore, game over e endings.
 - **Setores** com `LevelManager`, carregamento assíncrono e spawns.
 - **Acessibilidade**: escala de texto 100–150%, remapeamento de teclado/gamepad, redução de movimento, legendas de lore, legendas de sons não verbais e vibração opcional.
-- **Localização**: `pt_BR` (fonte/fallback), `en` e `es` em `translations/strings.csv`, com troca em runtime.
+- **Localização**: `en` (fonte/fallback), `pt_BR` e `es` em `translations/strings.csv`, com troca em runtime.
 - **Demo de dois setores**: 2 itens, 2 entradas de lore, gate, morte e ending.
 - **Suíte headless** e gate `tools/validate.sh` (falha em qualquer `ERROR`/`WARNING`).
 - **Pipeline de export Linux/X11** com staging limpo que remove ferramentas de dev.

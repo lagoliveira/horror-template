@@ -1,7 +1,7 @@
-# ADR-0009: Arquitetura de localização
+# ADR-0009: Localization architecture
 
 ## Status
-Aceito
+Accepted
 
 ## Date
 2026-12-11
@@ -10,194 +10,194 @@ Aceito
 
 ### Problem Statement
 
-O template v1.0 foi publicado com a interface e o conteúdo de demonstração
-escritos diretamente em português do Brasil. Não existia catálogo de strings,
-locale alternativo, configuração de `TranslationServer` nem caminho documentado
-para um time derivado traduzir o jogo. Isso bloqueava a distribuição do template
-para equipes fora do Brasil e deixava o pipeline de i18n como dívida técnica.
+The v1.0 template was published with the interface and demo content
+written directly in Brazilian Portuguese. There was no string catalog,
+alternative locale, `TranslationServer` configuration, or documented path
+for a derived team to translate the game. This blocked distribution of the
+template to teams outside Brazil and left the i18n pipeline as technical debt.
 
 ### Constraints
 
-- Godot 4.7.2, sem dependência externa nem plugin de tradução.
-- `pt_BR` continua sendo o idioma-fonte e o fallback para não mudar o
-  comportamento padrão do template.
-- O gate `tools/validate.sh` não pode emitir `ERROR`/`WARNING`.
-- O locale do ambiente headless pode ser `en_US`; os testes precisam fixar o
-  idioma para serem determinísticos.
-- O export Linux precisa carregar as traduções sem o editor.
-- A localização não pode alterar gameplay, orçamento de 60 FPS nem o pipeline de
-  export além do necessário.
+- Godot 4.7.2, no external dependency or translation plugin.
+- `pt_BR` remained the source language and fallback so as not to change the
+  template's default behavior.
+- The `tools/validate.sh` gate must not emit `ERROR`/`WARNING`.
+- The headless environment locale may be `en_US`; tests need to pin the
+  language to be deterministic.
+- The Linux export needs to load translations without the editor.
+- Localization cannot change gameplay, the 60 FPS budget, or the export pipeline
+  beyond what is necessary.
 
 ### Requirements
 
-- Inglês, português do Brasil e espanhol na mesma release.
-- Chaves estáveis para UI, prompts, placas 3D, itens, lore, setores e labels de
-  gamepad.
-- Fallback previsível para qualquer locale do sistema.
-- Troca de idioma em runtime, com persistência em `user://settings.cfg`.
-- Cobertura automatizada de chaves e paridade de marcadores de formatação.
-- Pipeline documentado para adicionar novos idiomas e novas strings.
+- English, Brazilian Portuguese, and Spanish in the same release.
+- Stable keys for UI, prompts, 3D signs, items, lore, sectors, and gamepad
+  labels.
+- Predictable fallback for any system locale.
+- Runtime language switching, with persistence in `user://settings.cfg`.
+- Automated coverage of keys and format marker parity.
+- Documented pipeline for adding new languages and new strings.
 
 ## Decision
 
-### 1. Formato: CSV no repositório, binário importado versionado
+### 1. Format: CSV in the repository, versioned imported binary
 
-`translations/strings.csv` é a fonte da verdade. A primeira coluna é `keys` e as
-demais são os locales:
+`translations/strings.csv` is the source of truth. The first column is `keys` and
+the others are locales:
 
 ```csv
-keys,pt_BR,en,es
-MENU_NEW_GAME,Novo Jogo,New Game,Nuevo Juego
+keys,en,pt_BR,es
+MENU_NEW_GAME,New Game,Novo Jogo,Nuevo Juego
 ```
 
-O importador `csv_translation` do Godot gera
-`translations/strings.<locale>.translation` e `strings.csv.import`. Os binários
-`.translation` **são versionados**: o job de export não abre o editor e precisa
-deles prontos no checkout. O `.import` também é versionado para manter o UID e
-as opções de import estáveis.
+Godot's `csv_translation` importer generates
+`translations/strings.<locale>.translation` and `strings.csv.import`. The
+`.translation` binaries **are versioned**: the export job does not open the editor
+and needs them ready in the checkout. The `.import` is also versioned to keep
+the UID and import options stable.
 
-Vantagens do CSV:
+Advantages of CSV:
 
-- Uma única planilha revisável por tradutores, sem ferramenta proprietária.
-- `keys` em ASCII, estáveis e independentes do texto exibido.
-- Fácil de validar em script (cobertura, colunas vazias, marcadores).
+- A single spreadsheet reviewable by translators, with no proprietary tool.
+- `keys` in ASCII, stable and independent of displayed text.
+- Easy to validate by script (coverage, empty columns, markers).
 
-### 2. Idioma-fonte e fallback
+### 2. Source language and fallback
 
-- Idioma-fonte: `pt_BR`.
-- `internationalization/locale/fallback="pt_BR"` em `project.godot`.
-- Locales carregados: `pt_BR`, `en`, `es`.
-- Qualquer locale não suportado resolve para `pt_BR` no `TranslationServer`.
+- Source language: `en`.
+- `locale/fallback="en"` under `[internationalization]` in `project.godot`.
+- Loaded locales: `en`, `pt_BR`, `es`.
+- Any unsupported locale resolves to `en` in `TranslationServer`.
 
-`SettingsManager` traduz o locale do sistema para a variante suportada mais
-próxima (`pt* → pt_BR`, `es* → es`, `en* → en`; demais → `pt_BR`).
+`SettingsManager` maps the system locale to the closest supported variant
+(`pt* → pt_BR`, `es* → es`, `en* → en`; others → `en`).
 
-### 3. Chaves em cenas e conteúdo; `tr()` na saída
+### 3. Keys in scenes and content; `tr()` on output
 
-- Cenas (`.tscn`) guardam a **chave** em `text` e `interaction_prompt`, não o
-  texto traduzido. O `Label`/`Button`/`Label3D` do Godot resolve a chave
-  automaticamente no desenho (`auto_translate_mode` herdado, padrão `ALWAYS`).
-- Recursos player-facing (`ItemDefinition.display_name/description`,
+- Scenes (`.tscn`) store the **key** in `text` and `interaction_prompt`, not the
+  translated text. Godot's `Label`/`Button`/`Label3D` resolve the key
+  automatically when drawing (`auto_translate_mode` inherited, default `ALWAYS`).
+- Player-facing resources (`ItemDefinition.display_name/description`,
   `LoreEntry.title/body`, `SectorData.display_name`,
-  `CharacterDefinition.display_name/description`) também guardam chaves.
-- Scripts que montam texto em runtime chamam `tr()` explicitamente
-  (HUD, leitor de lore, telas de morte/ending, opções e labels de gamepad).
+  `CharacterDefinition.display_name/description`) also store keys.
+- Scripts that assemble text at runtime call `tr()` explicitly
+  (HUD, lore reader, death/ending screens, options, and gamepad labels).
 
-Regra prática: **o dado guarda a chave; quem exibe traduz**. Assim o mesmo
-recurso pode ser traduzido sem duplicar `.tres` por idioma.
+Practical rule: **the data stores the key; whoever displays it translates**.
+Thus the same resource can be translated without duplicating `.tres` per language.
 
-### 4. Troca de idioma em runtime
+### 4. Runtime language switching
 
-`SettingsManager` ganha:
+`SettingsManager` gains:
 
-- `language` (código do locale; vazio = automático).
-- `DEFAULT_LANGUAGE := "pt_BR"` e `SUPPORTED_LANGUAGES := ["pt_BR", "en", "es"]`.
-- `set_language(code)` — valida, aplica no `TranslationServer`, emite `changed`.
+- `language` (locale code; empty = automatic).
+- `DEFAULT_LANGUAGE := "en"` and `SUPPORTED_LANGUAGES := ["en", "pt_BR", "es"]`.
+- `set_language(code)` — validates, applies in `TranslationServer`, emits `changed`.
 - `get_supported_languages()`.
-- Persistência em `[ui] language` de `user://settings.cfg`.
-- Reset de preferências volta para `pt_BR`.
+- Persistence in `[ui] language` of `user://settings.cfg`.
+- Preference reset returns to `en`.
 
-O seletor **Idioma** fica no topo da aba **Acessibilidade** de
-`options_menu.tscn` com as opções
-“Automático (sistema)”, “Português (Brasil)”, “English” e “Español”. Ao trocar:
+The **Language** selector is at the top of the **Accessibility** tab of
+`options_menu.tscn` with the options
+“Automatic (system)”, “English”, “Português (Brasil)”, and “Español”. On change:
 
-1. `SettingsManager.set_language()` aplica o locale e emite `changed`.
-2. O painel reconstrói abas, seletor e linhas criadas por código (`tr()`).
-3. HUD e leitor de lore escutam `changed` e reaplicam textos dinâmicos.
-4. Labels estáticos de cena são redesenhados pelo próprio Godot.
+1. `SettingsManager.set_language()` applies the locale and emits `changed`.
+2. The panel rebuilds tabs, selector, and code-created rows (`tr()`).
+3. HUD and lore reader listen to `changed` and reapply dynamic texts.
+4. Static scene labels are redrawn by Godot itself.
 
-### 5. Cobertura de conteúdo
+### 5. Content coverage
 
-A planilha cobre:
+The spreadsheet covers:
 
-- Menus, pausa, game over, ending e opções.
-- HUD, prompts de interação, painel de status e dicas de controle.
-- Placas 3D (`SAÍDA`, `NÃO PISE`).
-- Itens, lore, nomes e descrições de setores e personagem padrão.
-- Rótulos de ações e botões de gamepad.
+- Menus, pause, game over, ending, and options.
+- HUD, interaction prompts, status panel, and control hints.
+- 3D signs (`EXIT`, `DO NOT STEP`).
+- Items, lore, names and descriptions of default sectors and character.
+- Action labels and gamepad buttons.
 
-Nomes próprios de arquivos, IDs (`item_a`, `sector_01`) e chaves permanecem em
-ASCII e **não** são traduzidos.
+Proper file names, IDs (`item_a`, `sector_01`), and keys remain in
+ASCII and are **not** translated.
 
-### 6. Validação
+### 6. Validation
 
-`tests/localization_smoke.gd` (adicionado ao gate) verifica:
+`tests/localization_smoke.gd` (added to the gate) verifies:
 
-- As três traduções carregam e batem com o CSV versionado.
-- Toda chave tem texto não vazio nos três idiomas.
-- Marcadores de formatação (`%s`, `%d`, `%.1f`) são idênticos entre locales.
-- `TranslationServer` troca de locale e cai no fallback `pt_BR`.
-- Todo `text`/`interaction_prompt` de `.tscn` é uma chave existente.
-- Todo campo player-facing de `.tres` é uma chave existente.
-- Uma cena real resolve a chave via `atr()`.
+- The three translations load and match the versioned CSV.
+- Every key has non-empty text in all three languages.
+- Formatting markers (`%s`, `%d`, `%.1f`) are identical across locales.
+- `TranslationServer` switches locale and falls back to `en`.
+- Every `text`/`interaction_prompt` in `.tscn` is an existing key.
+- Every player-facing field in `.tres` is an existing key.
+- A real scene resolves the key via `atr()`.
 
-Os testes existentes fixam/restauram o locale para não depender da máquina.
+The existing tests pin/restore the locale so they do not depend on the machine.
 
 ## Alternatives
 
-### Alternative 1: Uma cena/recurso por idioma
+### Alternative 1: One scene/resource per language
 
-- **Pros:** zero `tr()` em runtime.
-- **Cons:** duplica cenas, recursos e lógica; qualquer ajuste de layout precisa
-  ser repetido por idioma.
-- **Rejection Reason:** inviável de manter e contrário ao modelo de dados único.
+- **Pros:** zero `tr()` at runtime.
+- **Cons:** duplicates scenes, resources, and logic; any layout adjustment must
+  be repeated per language.
+- **Rejection Reason:** unmaintainable and contrary to a single data model.
 
-### Alternative 2: Dicionário GDScript por idioma
+### Alternative 2: GDScript dictionary per language
 
-- **Pros:** simples de começar, sem importador.
-- **Cons:** não integra com `TranslationServer`, não tem fallback automático,
-  não funciona com `atr()` de controles e exige código próprio de troca.
-- **Rejection Reason:** reinventa o sistema nativo do Godot.
+- **Pros:** simple to start, no importer.
+- **Cons:** does not integrate with `TranslationServer`, has no automatic fallback,
+  does not work with control `atr()`, and requires custom switching code.
+- **Rejection Reason:** reinvents Godot's native system.
 
 ### Alternative 3: `.po`/gettext
 
-- **Pros:** formato maduro para tradutores e ferramentas de CAT.
-- **Cons:** mais arquivos, fluxo de import menos direto para um template pequeno;
-  o CSV já cobre o escopo e é nativamente importado.
-- **Rejection Reason:** custo de processo maior sem ganho proporcional no v1.0.
+- **Pros:** mature format for translators and CAT tools.
+- **Cons:** more files, less direct import flow for a small template;
+  CSV already covers the scope and is natively imported.
+- **Rejection Reason:** higher process cost with no proportional gain in v1.0.
 
-### Alternative 4: Detectar o idioma do sistema como padrão
+### Alternative 4: Detect the system language as default
 
-- **Pros:** experiência localizada sem configuração.
-- **Cons:** tornaria testes e comportamento padrão dependentes da máquina; o
-  template deixaria de abrir em português por padrão.
-- **Rejection Reason:** `pt_BR` fixo preserva o comportamento do v1.0; o modo
-  automático fica explícito no seletor.
+- **Pros:** localized experience without configuration.
+- **Cons:** would make tests and default behavior machine-dependent; the
+  template would no longer open in Portuguese by default.
+- **Rejection Reason:** fixed `pt_BR` preserved the v1.0 behavior; automatic mode
+  is explicit in the selector.
 
 ## Consequences
 
 ### Positive
 
-- Template distribuível para times em inglês, português e espanhol.
-- Chaves estáveis permitem revisão de texto sem tocar em cenas/recursos.
-- Fallback determinístico e troca de idioma em runtime.
-- Cobertura automatizada evita chave órfã, tradução vazia e `%s` divergente.
-- Pipeline CSV cabe no export sem ferramenta extra.
+- Template distributable to English, Portuguese, and Spanish teams.
+- Stable keys allow text review without touching scenes/resources.
+- Deterministic fallback and runtime language switching.
+- Automated coverage prevents orphan keys, empty translations, and diverging `%s`.
+- CSV pipeline fits in the export without extra tooling.
 
 ### Negative / Trade-offs
 
-- Cenas e recursos ficam menos legíveis (`MENU_NEW_GAME` em vez do texto final).
-- Os binários `.translation` precisam ser regerados e versionados quando o CSV
-  muda; esquecer o reimport gera divergência detectada pelo teste.
-- Textos em `pt_BR` no CSV são a fonte; mudanças de copy exigem editar a planilha.
-- Tradução de qualidade ainda depende de revisão humana; o teste garante
-  cobertura, não fluência.
+- Scenes and resources are less readable (`MENU_NEW_GAME` instead of final text).
+- The `.translation` binaries need to be regenerated and versioned when the CSV
+  changes; forgetting to reimport creates a divergence detected by the test.
+- Texts in `en` in the CSV are the source; copy changes require editing the spreadsheet.
+- Quality translation still depends on human review; the test guarantees
+  coverage, not fluency.
 
 ### Follow-ups
 
-- Novos idiomas entram como nova coluna no CSV, novo `.translation` versionado e
-  novo item no seletor + `SUPPORTED_LANGUAGES`.
-- Novas strings devem nascer como chave no CSV e ser referenciadas por cena,
-  recurso ou `tr()`.
-- O guia `docs/guides/localizacao.md` documenta o fluxo de edição e reimport.
-- Textos com plural/gênero complexos podem exigir revisão do formato no futuro;
-  o v1.0 cobre apenas interpolação simples.
+- New languages enter as a new CSV column, a new versioned `.translation`, and
+  a new selector item + `SUPPORTED_LANGUAGES`.
+- New strings should start as a key in the CSV and be referenced by a scene,
+  resource, or `tr()`.
+- The guide `docs/guides/localizacao.md` documents the editing and reimport flow.
+- Texts with complex plural/gender may require format review in the future;
+  v1.0 covers only simple interpolation.
 
 ## Relations
 
-- **ADR-0003:** `SettingsManager` é o dono das preferências; o idioma é mais uma
-  preferência persistida, não um novo autoload.
-- **ADR-0007 / ADR-0008:** o seletor entra no painel de opções reutilizado no
-  menu e na pausa; a troca de idioma emite `changed` como as demais preferências.
-- **ADR-0006:** itens e lore guardam chaves nos mesmos campos player-facing.
-- **S1-11:** implementação desta decisão; `tests/localization_smoke.gd` no gate.
+- **ADR-0003:** `SettingsManager` owns preferences; language is one more
+  persisted preference, not a new autoload.
+- **ADR-0007 / ADR-0008:** the selector goes into the options panel reused in
+  the menu and pause; language switching emits `changed` like the other preferences.
+- **ADR-0006:** items and lore store keys in the same player-facing fields.
+- **S1-11:** implementation of this decision; `tests/localization_smoke.gd` in the gate.

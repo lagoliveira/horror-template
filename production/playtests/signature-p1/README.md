@@ -1,246 +1,250 @@
-# Playtest perceptivo — momento assinatura P1
+# Perceptual playtest — signature moment P1
 
-> **Status:** kit pronto para sessão; nenhum dado humano coletado ainda.
-> **Data:** 2026-12-13
-> **Dono:** QA Lead + Áudio
-> **Build de referência:** `6cce34d` ou o binário exportado por
+> **Status:** kit ready for sessions; no human data collected yet. The kit remains
+> available, but human validation is now done by itch.io developers/players in a
+> closed validation build, not as a mandatory internal 5–8 player gate. Small-speaker/TV
+> listening was confirmed by the owner on 2026-12-14.
+> **Date:** 2026-12-13
+> **Owner:** QA Lead + Audio
+> **Reference build:** `6cce34d` or the binary exported by
 > `tools/export_release.sh`.
-> **Objetivo:** validar com 5–8 jogadores que o momento assinatura é percebido
-> **de costas**, que o jogador **vira antes do ending** e que entende **por que**
-> o ending apareceu — sem popup de objetivo e sem jumpscare.
-> **Relatório técnico que embasa este kit:**
+> **Objective:** validate with 5–8 players that the signature moment is perceived
+> **from behind**, that the player **turns before the ending**, and that they understand **why**
+> the ending appeared — with no objective popup and no jumpscare.
+> **Technical report behind this kit:**
 > `production/reports/listening-signature-p1.md`.
 
 ---
 
-## 1. Perguntas de validação
+## 1. Validation Questions
 
-1. Em **3,2 s**, o jogador percebe que o lugar mudou?
-2. Ele percebe **antes de 1,5 s**, com a porta atrás de si?
-3. Ele **vira** para a porta/luz antes do ending?
-4. Ele entende a cadeia: **2 itens → lugar responde → ending**?
-5. O evento parece **pressão/porta**, ou parece **jumpscare**?
-6. Cada canal basta sozinho? **Só áudio** (olhos fechados) e **só vídeo** (mudo)
-   ainda entregam a mudança?
-7. Em **alto-falante de notebook/TV**, a pressão sub continua audível?
+1. In **3.2 s**, does the player notice that the place changed?
+2. Do they notice **before 1.5 s**, with the door behind them?
+3. Do they **turn** toward the door/light before the ending?
+4. Do they understand the chain: **2 items → place responds → ending**?
+5. Does the event feel like **pressure/door**, or does it feel like a **jumpscare**?
+6. Is each channel sufficient on its own? Do **audio only** (eyes closed) and **video only** (muted)
+   still convey the change?
+7. On a **laptop/TV speaker**, is the lower pressure layer still audible?
 
 ---
 
-## 2. Desenho
+## 2. Design
 
-- **Dentro do participante**, 3 passadas: **C = ambos**, **A = só áudio**,
-  **B = só vídeo**.
-- A passada **C é sempre a primeira** e sem aviso sobre som/imagem: é a única
-  medida limpa de primeira exposição.
-- A e B vêm depois, em ordem balanceada:
+- **Within-participant**, 3 passes: **C = both**, **A = audio only**,
+  **B = video only**.
+- Pass **C is always first** and without warning about sound/image: it is the only
+  clean measure of first exposure.
+- A and B come afterward, in balanced order:
   - P01, P03, P05, P07: **C → A → B**
   - P02, P04, P06, P08: **C → B → A**
-- Cada passada exige **sessão nova** (o momento dispara uma vez por sessão).
-- Amostra: **5–8 participantes**; meta ideal **8** (4 por ordem). Se só houver
-  5, registrar e usar contagens (4/5), não percentuais.
-- Participantes **novos no build**; quem já jogou entra como “familiar” e é
-  analisado à parte.
-- **Não** recrutar a própria equipe de desenvolvimento.
+- Each pass requires a **new session** (the moment fires once per session).
+- Sample: **5–8 participants**; ideal target **8** (4 per order). If there are only
+  5, record and use counts (4/5), not percentages.
+- Participants **new to the build**; anyone who has already played enters as “familiar” and is
+  analyzed separately.
+- **Do not** recruit the development team itself.
 
-**Limitação assumida:** A e B são medidas de **suficiência de canal**, não de
-surpresa. O participante já viu o momento em C. Isso é aceitável para o graybox
-e deve constar no relatório final.
-
----
-
-## 3. Materiais
-
-- [ ] Build exportado do commit (Linux) com o momento assinatura.
-- [ ] Headphones fechados (para A e C) e alto-falante de notebook/TV (para a
-      passada de dispositivo, se houver tempo).
-- [ ] Cronômetro de celular com 0,1 s **ou** OBS a 60 fps gravando a tela.
-- [ ] Folha de sessão impressa (`ficha-sessao.md`) e caneta.
-- [ ] Relógio/planilha para consolidar (`planilha.csv`).
-- [ ] Termo de consentimento curto (seção 9).
-- [ ] Água/pausa entre participantes.
-
-**Configuração inicial do jogo:**
-
-- [ ] Nova sessão, dificuldade padrão, save limpo.
-- [ ] Opções → **Master 100%**, música/SFX/ambiência 100%, legendas **off**,
-      redução de movimento **off**, escala de texto **100%**.
-- [ ] Mouse sensibilidade padrão; confirmar que o mouse está capturado.
-- [ ] Confirmar 60 FPS e que o setor 01 carregou.
-- [ ] Anotar o commit do build na folha.
-
-> Para “só vídeo”, usar **Options → Master 0%** (não o mute do sistema), e
-> restaurar 100% depois. Para “só áudio”, **cobrir o monitor** ou pedir olhos
-> fechados no instante crítico — nunca desligar o vídeo do jogo.
+**Assumed limitation:** A and B are measures of **channel sufficiency**, not of
+surprise. The participant has already seen the moment in C. This is acceptable for the graybox
+and must be stated in the final report.
 
 ---
 
-## 4. Rota e momento crítico
+## 3. Materials
 
-Rota fixa (igual para todas as passadas):
+- [ ] Exported build from the commit (Linux) with the signature moment.
+- [ ] Closed-back headphones (for A and C) and a laptop/TV speaker (for the
+      device pass, if there is time).
+- [ ] Phone stopwatch accurate to 0.1 s **or** OBS at 60 fps recording the screen.
+- [ ] Printed session sheet (`ficha-sessao.md`) and a pen.
+- [ ] Clock/spreadsheet for consolidation (`planilha.csv`).
+- [ ] Short consent form (section 9).
+- [ ] Water/break between participants.
 
-1. Menu → **Novo Jogo**.
-2. Ir ao item **A** (oeste, `−5, 1, 0`), interagir, ler o Registro I e fechar.
-3. Ir ao item **B** (sul, `6, 1, 4`) e **parar de frente para ele**.
-4. Antes de interagir, o facilitador pergunta: “o que você está vendo e ouvindo
-   agora?” (10 s, sem induzir).
-5. Interagir com B e ler o Registro II até o fim. A última linha é
-   “O corredor atrás de mim ficou escuro.”
-6. **Fechar o leitor.** Este é o **t = 0**.
-7. Não mexer no mouse e não falar por 3,2 s. Observar.
-8. O ending aparece. Deixar ler. Só então fazer as perguntas.
+**Initial game setup:**
 
-**Importante:** a reação começa ao fechar o lore, não ao coletar. O cronômetro
-começa no clique de fechar.
+- [ ] New session, default difficulty, clean save.
+- [ ] Options → **Master 100%**, music/SFX/ambience 100%, subtitles **off**,
+      reduce motion **off**, text scale **100%**.
+- [ ] Default mouse sensitivity; confirm the mouse is captured.
+- [ ] Confirm 60 FPS and that sector 01 has loaded.
+- [ ] Note the build commit on the sheet.
 
----
-
-## 5. Condições
-
-### C — Ambos (primeira exposição)
-
-- Instrução: “Explore e leia os dois registros. Vou observar e depois fazer
-  algumas perguntas.”
-- **Não** mencionar som, porta, luz ou ending.
-- Headphones no volume confortável; sala silenciosa.
-- É a medida principal de percepção, giro e compreensão.
-
-### A — Só áudio
-
-- Instrução: “Nesta passada, quando você fechar o segundo registro, eu vou
-  cobrir a tela. Continue ouvindo e não abra os olhos até eu avisar.”
-- Cobrir a tela **no clique de fechar** e descobrir **após** o ending aparecer.
-- O participante não deve falar durante os 3,2 s; o facilitador anota o primeiro
-  comportamento (sobressalto, virar a cabeça, “hm?”, tirar o headphone).
-- **Não** perguntar “ouviu o som?” antes do tempo.
-
-### B — Só vídeo
-
-- Opções → Master **0%**; confirmar silêncio com um teste de UI.
-- Instrução: “Nesta passada o jogo está mudo. Jogue normalmente.”
-- Observar se ele nota a porta abrindo e/ou a luz falhando **antes** do ending.
-- Restaurar Master 100% ao final.
-
-### D — Dispositivo (opcional, se houver tempo)
-
-- Repetir C em **alto-falante de notebook/TV**, sem headphones.
-- Objetivo: ver se a camada de pressão sub some e se a porta/segunda batida
-  ainda carregam o evento.
-- Se a sessão estiver longa, fazer só com 2–3 participantes e registrar como
-  qualitativo.
+> For “video only”, use **Options → Master 0%** (not the system mute), and
+> restore 100% afterward. For “audio only”, **cover the monitor** or ask for eyes
+> closed at the critical instant — never turn off the game video.
 
 ---
 
-## 6. Métricas e codificação
+## 4. Route and Critical Moment
 
-| Métrica | Definição | Como medir |
+Fixed route (same for all passes):
+
+1. Menu → **New Game**.
+2. Go to item **A** (west, `−5, 1, 0`), interact, read Log I, and close it.
+3. Go to item **B** (south, `6, 1, 4`) and **stop facing it**.
+4. Before interacting, the facilitator asks: “what are you seeing and hearing
+   right now?” (10 s, without leading).
+5. Interact with B and read Log II to the end. The last line is
+   “The corridor behind me went dark.”
+6. **Close the reader.** This is **t = 0**.
+7. Do not move the mouse and do not speak for 3.2 s. Observe.
+8. The ending appears. Let them read. Only then ask the questions.
+
+**Important:** the reaction starts when the lore closes, not when collected. The stopwatch
+starts on the close click.
+
+---
+
+## 5. Conditions
+
+### C — Both (first exposure)
+
+- Instruction: “Explore and read the two logs. I'll watch and then ask
+  a few questions.”
+- **Do not** mention sound, door, light, or ending.
+- Headphones at comfortable volume; quiet room.
+- This is the main measure of perception, turning, and comprehension.
+
+### A — Audio Only
+
+- Instruction: “In this pass, when you close the second log, I will
+  cover the screen. Keep listening and do not open your eyes until I tell you.”
+- Cover the screen **on the close click** and uncover **after** the ending appears.
+- The participant should not speak during the 3.2 s; the facilitator notes the first
+  behavior (startle, head turn, “hm?”, taking off the headphones).
+- **Do not** ask “did you hear the sound?” before the time is up.
+
+### B — Video Only
+
+- Options → Master **0%**; confirm silence with a UI test.
+- Instruction: “In this pass the game is muted. Play normally.”
+- Observe whether they notice the door opening and/or the light failing **before**
+  the ending.
+- Restore Master 100% at the end.
+
+### D — Device (optional, if there is time)
+
+- Repeat C on a **laptop/TV speaker**, without headphones.
+- Objective: see whether the lower pressure layer disappears and whether the door/second knock
+  still carry the event.
+- If the session runs long, do it with only 2–3 participants and record it as
+  qualitative.
+
+---
+
+## 6. Metrics and Coding
+
+| Metric | Definition | How to measure |
 |---|---|---|
-| `t_percepcao` | Primeiro sinal de que algo aconteceu (verbal, sobressalto, virar a cabeça) | Cronômetro/OBS; 0 = fechar o lore; sem reação = 3,2 s (censura) |
-| `t_giro` | Primeiro instante em que a câmera gira ≥30° na direção da porta | OBS/frame; sem giro = 3,2 s |
-| `fonte` | “De onde veio?” | Código: porta/corredor, atrás, esquerda, direita, “em todo lugar”, “não ouvi” |
-| `batidas` | “Quantos eventos você ouviu?” | 1, 2, incerto |
-| `compreensao` | “Por que o ending apareceu?” | 0 = não sabe; 1 = parcial (“peguei itens”); 2 = cadeia completa (2 itens → lugar mudou → ending) |
-| `susto` | “Isso pareceu um susto/jumpscare?” | 1 (nada) a 5 (muito) |
-| `clareza` | “A mudança foi clara?” | 1 (nada) a 5 (muito) |
-| `presenca` | “Você sentiu o lugar mudar?” | 1 (nada) a 5 (muito) |
-| `acessibilidade` | Configurações usadas | Texto livre |
-| `dispositivo` | Fone, notebook, TV, soundbar | Código |
+| `t_perception_s` | First sign that something happened (verbal, startle, head turn) | Stopwatch/OBS; 0 = lore close; no reaction = 3.2 s (censoring) |
+| `t_turn_s` | First instant the camera turns ≥30° toward the door | OBS/frame; no turn = 3.2 s |
+| `source` | “Where did it come from?” | Code: door/corridor, behind, left, right, “everywhere”, “didn't hear” |
+| `perceived_beats` | “How many events did you hear?” | 1, 2, uncertain |
+| `comprehension_0_2` | “Why did the ending appear?” | 0 = doesn't know; 1 = partial (“I collected items”); 2 = full chain (2 items → place changed → ending) |
+| `scare_1_5` | “Did that feel like a scare/jumpscare?” | 1 (not at all) to 5 (very much) |
+| `clarity_1_5` | “Was the change clear?” | 1 (not at all) to 5 (very much) |
+| `presence_1_5` | “Did you feel the place change?” | 1 (not at all) to 5 (very much) |
+| `notes` | Settings used | Free text |
+| `device` | Headphones, laptop, TV, soundbar | Code |
 
-**Regras de codificação:**
+**Coding rules:**
 
-- O primeiro sinal conta; não esperar o participante verbalizar.
-- Não perguntar “o que era o som?” durante a janela; só no debrief.
-- Se o participante rir/descrever “susto”, registrar mesmo que dê nota baixa.
-- Se o ending não aparecer, registrar como falha de fluxo e encerrar a passada.
+- The first sign counts; do not wait for the participant to verbalize it.
+- Do not ask “what was that sound?” during the window; only in the debrief.
+- If the participant laughs/describes it as a “scare”, record it even if they score it low.
+- If the ending does not appear, record it as a flow failure and end the pass.
 
 ---
 
-## 7. Critérios de aceite
+## 7. Acceptance Criteria
 
-| Critério | Alvo | Condição |
+| Criterion | Target | Condition |
 |---|---|---|
-| Percepção de costas antes de 1,5 s | ≥4/5 (ou ≥5/6, ≥7/8) | C |
-| Giro antes do ending | ≥4/5 | C |
-| Compreensão da cadeia | ≥4/5 com nota 2 | C |
-| Só áudio descreve mudança | ≥4/5 | A |
-| Susto | ≤1/5 com nota ≥4 | A e C |
-| Só vídeo nota porta **ou** luz | ≥4/5 antes do ending | B |
-| Ending só depois da reação | 100% ≥3,2 s | todas |
-| Sem travamento/erro | 100% | todas |
-| Dispositivo pequeno | ≥3/4 descrevem mudança | D (opcional) |
+| Perception from behind before 1.5 s | ≥4/5 (or ≥5/6, ≥7/8) | C |
+| Turn before the ending | ≥4/5 | C |
+| Chain comprehension | ≥4/5 with score 2 | C |
+| Audio only describes change | ≥4/5 | A |
+| Scare | ≤1/5 with score ≥4 | A and C |
+| Video only notices door **or** light | ≥4/5 before the ending | B |
+| Ending only after reaction | 100% ≥3.2 s | all |
+| No hang/error | 100% | all |
+| Small speaker | ≥3/4 describe change | D (optional) |
 
-Se um critério falhar, **não** ajustar o jogo durante a sessão. Anotar, concluir
-a coleta e decidir depois com o relatório técnico.
-
----
-
-## 8. Análise
-
-1. Consolidar em `planilha.csv` (uma linha por participante × condição).
-2. Para cada condição: contagem, mediana de `t_percepcao` e `t_giro`, e
-   distribuição de `compreensao`.
-3. Separar **C (primeira exposição)** de **A/B (repetição)**; não somar as três
-   como se fossem independentes.
-4. Comparar A vs B por ordem (A→B vs B→A) para detectar efeito de ordem.
-5. Ler as respostas livres e citar 2–3 falas literais no relatório.
-6. Cruzar com os achados técnicos: se a percepção falhar só em A, olhar sub;
-   se falhar só em B, olhar porta/luz; se falhar em C, olhar timing/mix.
+If a criterion fails, **do not** adjust the game during the session. Note it, finish
+the collection, and decide later with the technical report.
 
 ---
 
-## 9. Consentimento e dados
+## 8. Analysis
 
-- Participação voluntária; pode parar a qualquer momento.
-- IDs anônimos (`P01`…`P08`); **não** registrar nomes, rostos ou áudio de voz
-  sem consentimento específico.
-- Se gravar tela/vídeo, guardar em pasta local restrita, usar só para codificar
-  tempos e apagar após o relatório, salvo autorização em contrário.
-- Não publicar vídeos; o relatório usa apenas tempos agregados e falas anônimas.
-- Perguntar sobre sensibilidade a luz/oscilação e zumbido; se necessário, pular
-  a passada B ou reduzir o volume.
+1. Consolidate in `planilha.csv` (one row per participant × condition).
+2. For each condition: count, median of `t_perception_s` and `t_turn_s`, and
+   distribution of `comprehension_0_2`.
+3. Separate **C (first exposure)** from **A/B (repetition)**; do not sum the three
+   as if they were independent.
+4. Compare A vs B by order (A→B vs B→A) to detect order effects.
+5. Read the free-form answers and quote 2–3 verbatim statements in the report.
+6. Cross-check with the technical findings: if perception fails only in A, look at the low end;
+   if it fails only in B, look at door/light; if it fails in C, look at timing/mix.
 
 ---
 
-## 10. Cronograma
+## 9. Consent and Data
 
-| Bloco | Duração |
+- Voluntary participation; can stop at any time.
+- Anonymous IDs (`P01`…`P08`); **do not** record names, faces, or voice audio
+  without specific consent.
+- If recording screen/video, store it in a restricted local folder, use it only to code
+  times, and delete it after the report unless otherwise authorized.
+- Do not publish videos; the report uses only aggregate times and anonymous statements.
+- Ask about sensitivity to light/flicker and ringing; if necessary, skip
+  pass B or reduce the volume.
+
+---
+
+## 10. Schedule
+
+| Block | Duration |
 |---|---|
-| Consentimento + setup | 3 min |
-| Passada C (rota + ending + debrief curto) | 6 min |
-| Reset + passada A | 6 min |
-| Reset + passada B | 6 min |
-| Debrief final | 4 min |
-| **Total por participante** | **~25 min** |
-| 8 participantes | 2 blocos de ~2 h |
+| Consent + setup | 3 min |
+| Pass C (route + ending + short debrief) | 6 min |
+| Reset + pass A | 6 min |
+| Reset + pass B | 6 min |
+| Final debrief | 4 min |
+| **Total per participant** | **~25 min** |
+| 8 participants | 2 blocks of ~2 h |
 
-Deixar 5 min entre participantes para resetar o jogo e respirar.
-
----
-
-## 11. Limitações
-
-- Amostra pequena (5–8) e não probabilística; serve para decisão de graybox,
-  não para generalize.
-- C é a única primeira exposição; A/B medem canal, não surpresa.
-- O facilitador pode induzir reação; usar o roteiro literal.
-- Sem triagem auditiva; registrar se o participante usa aparelho/headphone.
-- O panning do Godot não codifica frente/trás; não prometer direção fina.
-- Placeholders CC0, não assets finais; conclusões sobre timbre são limitadas.
-- O bed de música varia com o ponto do loop; a percepção pode variar entre
-  sessões.
+Leave 5 min between participants to reset the game and take a breath.
 
 ---
 
-## 12. Arquivos
+## 11. Limitations
 
-| Arquivo | Uso |
+- Small (5–8) and non-probability sample; serves for graybox decisions,
+  not for generalization.
+- C is the only first exposure; A/B measure channel, not surprise.
+- The facilitator can induce a reaction; use the literal script.
+- No hearing screening; record whether the participant uses a hearing aid/headphones.
+- Godot panning does not encode front/back; do not promise fine direction.
+- CC0 placeholders, not final assets; conclusions about timbre are limited.
+- The music bed varies with the loop point; perception may vary between
+  sessions.
+
+---
+
+## 12. Files
+
+| File | Use |
 |---|---|
-| `README.md` | este protocolo |
-| `roteiro-facilitador.md` | falas literais e passo a passo |
-| `ficha-sessao.md` | folha imprimível por participante |
-| `planilha.csv` | consolidação dos dados |
-| `../../reports/listening-signature-p1.md` | evidência técnica e achados |
-| `../../reports/playtest-signature-moment.md` | playtest anterior (QA) |
+| `README.md` | this protocol |
+| `roteiro-facilitador.md` | literal lines and step by step |
+| `ficha-sessao.md` | printable sheet per participant |
+| `planilha.csv` | data consolidation |
+| `../../reports/listening-signature-p1.md` | technical evidence and findings |
+| `../../reports/playtest-signature-moment.md` | previous playtest (QA) |
 
-Depois da sessão, escrever
-`production/reports/playtest-signature-p1.md` com veredito **PASS/CONCERNS/FAIL**
-e as decisões de ajuste.
+After the session, write
+`production/reports/playtest-signature-p1.md` with a **PASS/CONCERNS/FAIL** verdict
+and the adjustment decisions.

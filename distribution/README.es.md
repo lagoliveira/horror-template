@@ -21,7 +21,7 @@ Plantilla de proyecto para **terror atmosférico en primera persona** en **Godot
 - **Flujo de UI completo**: menú, HUD, pausa, lector de lore, game over y endings.
 - **Sectores** con `LevelManager`, carga asíncrona y puntos de aparición.
 - **Accesibilidad**: escala de texto 100–150%, reasignación de teclado/mando, reducción de movimiento, subtítulos de lore, subtítulos de sonidos no verbales y vibración opcional.
-- **Localización**: `pt_BR` (fuente/fallback), `en` y `es` en `translations/strings.csv`, con cambio en runtime.
+- **Localización**: `en` (fuente/fallback), `pt_BR` y `es` en `translations/strings.csv`, con cambio en runtime.
 - **Demo de dos sectores**: 2 objetos, 2 entradas de lore, puerta, muerte y ending.
 - **Suite headless** y gate `tools/validate.sh` (falla con cualquier `ERROR`/`WARNING`).
 - **Pipeline de exportación Linux/X11** con staging limpio que elimina herramientas de desarrollo.

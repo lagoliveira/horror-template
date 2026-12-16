@@ -1,27 +1,27 @@
 extends SceneTree
-## Smoke test da localização (S1-11).
+## Smoke test for localization (S1-11).
 ##
-## Executar com:
+## Run with:
 ##   godot --headless --path . --script res://tests/localization_smoke.gd
 ##
-## Cobre: carga das três traduções (pt_BR, en, es), cobertura de todas as chaves,
-## paridade de marcadores de formatação, troca de locale em runtime, fallback para
-## pt_BR, aplicação de tr() nas cenas e uso de chaves em recursos player-facing.
-## Sai com código 0 em sucesso e 1 na primeira falha.
+## Covers: loading the three translations (pt_BR, en, es), coverage of all keys,
+## formatting placeholder parity, runtime locale switching, fallback to en,
+## application of tr() in scenes, and use of keys in player-facing resources.
+## Exits with code 0 on success and 1 on the first failure.
 ##
-## O locale original é restaurado no fim para não contaminar outros testes.
+## The original locale is restored at the end so it doesn't contaminate other tests.
 
 const CSV_PATH := "res://translations/strings.csv"
 const LOCALES: Array[String] = ["en", "pt_BR", "es"]
 const FALLBACK_LOCALE := "en"
 
-## Locale usado nas asserções de texto; en é o idioma-fonte.
+## Locale used in text assertions; en is the source language.
 const CHECK_LOCALE := "en"
 
-## Cenas cujos textos de UI devem apontar para chaves existentes.
+## Scenes whose UI texts must point to existing keys.
 const SCENE_DIRS: Array[String] = ["res://scenes/ui", "res://scenes/levels"]
 
-## Recursos com campos exibidos ao jogador (nome/descrição/título/corpo).
+## Resources with fields displayed to the player (name/description/title/body).
 const RESOURCE_FILES: Array[String] = [
 	"res://resources/items/item_a.tres",
 	"res://resources/items/item_b.tres",
@@ -36,7 +36,7 @@ const RESOURCE_FIELDS: Array[String] = ["display_name", "description", "title", 
 
 var _translations: Dictionary[String, Translation] = {}
 var _keys: Dictionary[String, bool] = {}
-## chave -> locale -> mensagem, lida diretamente do CSV (fonte da verdade).
+## key -> locale -> message, read directly from CSV (source of truth).
 var _messages: Dictionary[String, Dictionary] = {}
 var _original_locale := ""
 var _failed: bool = false
@@ -51,7 +51,7 @@ func _initialize() -> void:
 	for locale in LOCALES:
 		var path := "res://translations/strings.%s.translation" % locale
 		var translation := load(path) as Translation
-		_check(translation != null, "tradução %s carrega" % locale)
+		_check(translation != null, "translation %s loads" % locale)
 
 		if translation != null:
 			_translations[locale] = translation
@@ -71,12 +71,12 @@ func _initialize() -> void:
 	_finish()
 
 
-## Lê a planilha CSV (fonte da verdade) para chaves e textos por idioma.
+## Reads the CSV spreadsheet (source of truth) for keys and texts per language.
 func _load_csv() -> void:
 	var file := FileAccess.open(CSV_PATH, FileAccess.READ)
 
 	if file == null:
-		_check(false, "CSV de tradução acessível")
+		_check(false, "translation CSV accessible")
 		return
 
 	var header := file.get_csv_line()
@@ -90,7 +90,7 @@ func _load_csv() -> void:
 	for locale in LOCALES:
 		has_columns = has_columns and columns.has(locale)
 
-	_check(has_columns, "CSV tem colunas keys, en, pt_BR e es")
+	_check(has_columns, "CSV has keys, en, pt_BR, and es columns")
 
 	if not has_columns:
 		return
@@ -118,12 +118,12 @@ func _load_csv() -> void:
 
 		_messages[key] = per_locale
 
-	_check(row_count > 0, "CSV tem %d chaves" % row_count)
+	_check(row_count > 0, "CSV has %d keys" % row_count)
 
 
-## Confere que toda chave tem texto não vazio em todos os idiomas.
+## Checks that every key has non-empty text in all languages.
 func _test_coverage() -> void:
-	_check(not _keys.is_empty(), "tabela de tradução não está vazia")
+	_check(not _keys.is_empty(), "translation table is not empty")
 
 	for locale in LOCALES:
 		var translation: Translation = _translations[locale]
@@ -137,12 +137,12 @@ func _test_coverage() -> void:
 
 		_check(
 			missing.is_empty(),
-			"%s cobre %d chaves (faltando: %s)" % [
+			"%s covers %d keys (missing: %s)" % [
 				locale, _keys.size(), ", ".join(missing.slice(0, 5))
 			]
 		)
 
-		# O binário importado deve refletir o CSV versionado.
+		# The imported binary must reflect the versioned CSV.
 		var drifted: Array[String] = []
 
 		for key in _keys:
@@ -151,13 +151,13 @@ func _test_coverage() -> void:
 
 		_check(
 			drifted.is_empty(),
-			"%s carregado bate com o CSV (divergentes: %s)" % [
+			"%s loaded matches the CSV (divergent: %s)" % [
 				locale, ", ".join(drifted.slice(0, 5))
 			]
 		)
 
 
-## Garante que marcadores como %s e %d existem em todas as variações da chave.
+## Ensures placeholders like %s and %d exist in all variations of the key.
 func _test_placeholders() -> void:
 	var mismatched: Array[String] = []
 
@@ -172,13 +172,13 @@ func _test_placeholders() -> void:
 
 	_check(
 		mismatched.is_empty(),
-		"marcadores de formatação consistentes (divergentes: %s)" % [
+		"formatting placeholders consistent (divergent: %s)" % [
 			", ".join(mismatched.slice(0, 5))
 		]
 	)
 
 
-## Extrai e ordena os marcadores de formatação de uma string.
+## Extracts and sorts the formatting placeholders from a string.
 func _placeholders(message: String) -> Array[String]:
 	var found: Array[String] = []
 
@@ -189,7 +189,7 @@ func _placeholders(message: String) -> Array[String]:
 	return found
 
 
-## Troca o locale e confere tradução, fallback e restauração.
+## Switches the locale and checks translation, fallback, and restoration.
 func _test_locale_switch() -> void:
 	var cases := {
 		"pt_BR": "Novo Jogo",
@@ -201,19 +201,19 @@ func _test_locale_switch() -> void:
 		TranslationServer.set_locale(locale)
 		_check(
 			TranslationServer.translate("MENU_NEW_GAME") == cases[locale],
-			"locale %s traduz MENU_NEW_GAME" % locale
+			"locale %s translates MENU_NEW_GAME" % locale
 		)
 
 	TranslationServer.set_locale("fr")
 	_check(
 		TranslationServer.translate("MENU_NEW_GAME") == "New Game",
-		"locale não suportado cai no fallback en"
+		"unsupported locale falls back to en"
 	)
 
 	TranslationServer.set_locale(CHECK_LOCALE)
 
 
-## Lê os .tscn e confere que todo text/interaction_prompt é uma chave válida.
+## Reads the .tscn files and checks that every text/interaction_prompt is a valid key.
 func _test_scene_keys() -> void:
 	var unknown: Array[String] = []
 	var keyed := 0
@@ -223,7 +223,7 @@ func _test_scene_keys() -> void:
 			var file := FileAccess.open(path, FileAccess.READ)
 
 			if file == null:
-				unknown.append("%s (ilegível)" % path)
+				unknown.append("%s (unreadable)" % path)
 				continue
 
 			while not file.eof_reached():
@@ -239,14 +239,14 @@ func _test_scene_keys() -> void:
 					if not _keys.has(value):
 						unknown.append("%s: %s" % [path.get_file(), value])
 
-	_check(keyed > 0, "%d textos de cena apontam para chaves" % keyed)
+	_check(keyed > 0, "%d scene texts point to keys" % keyed)
 	_check(
 		unknown.is_empty(),
-		"cenas sem texto hardcoded (suspeitos: %s)" % ", ".join(unknown.slice(0, 5))
+		"scenes without hardcoded text (suspects: %s)" % ", ".join(unknown.slice(0, 5))
 	)
 
 
-## Lista recursivamente as cenas .tscn de um diretório.
+## Recursively lists the .tscn scenes in a directory.
 func _list_scenes(dir: String) -> Array[String]:
 	var found: Array[String] = []
 	var folder := DirAccess.open(dir)
@@ -264,7 +264,7 @@ func _list_scenes(dir: String) -> Array[String]:
 	return found
 
 
-## Confere que os campos player-facing dos .tres guardam chaves existentes.
+## Checks that player-facing fields of .tres files store existing keys.
 func _test_resource_keys() -> void:
 	var unknown: Array[String] = []
 
@@ -272,7 +272,7 @@ func _test_resource_keys() -> void:
 		var file := FileAccess.open(path, FileAccess.READ)
 
 		if file == null:
-			unknown.append("%s (ilegível)" % path)
+			unknown.append("%s (unreadable)" % path)
 			continue
 
 		while not file.eof_reached():
@@ -291,16 +291,16 @@ func _test_resource_keys() -> void:
 
 	_check(
 		unknown.is_empty(),
-		"recursos usam chaves traduzíveis (suspeitos: %s)" % [
+		"resources use translatable keys (suspects: %s)" % [
 			", ".join(unknown.slice(0, 5))
 		]
 	)
 
 
-## Instancia o menu principal e prova que o texto da cena resolve via atr().
+## Instantiates the main menu and proves the scene text resolves via atr().
 func _test_runtime_scene_text() -> void:
 	var packed := load("res://scenes/ui/main_menu.tscn") as PackedScene
-	_check(packed != null, "main_menu.tscn carrega para checagem de texto")
+	_check(packed != null, "main_menu.tscn loads for text check")
 
 	if packed == null:
 		return
@@ -309,12 +309,12 @@ func _test_runtime_scene_text() -> void:
 	root.add_child(menu)
 
 	var title := menu.get_node_or_null("Center/VBox/Title") as Label
-	_check(title != null, "menu principal tem título")
+	_check(title != null, "main menu has title")
 
 	if title != null:
 		_check(
 			title.atr(title.text) == "HORROR TEMPLATE",
-			"título da cena resolve a chave em en"
+			"scene title resolves the key in en"
 		)
 
 	menu.queue_free()
@@ -325,7 +325,7 @@ func _finish() -> void:
 		quit(1)
 		return
 
-	print("OK: localização S1-11 validada")
+	print("OK: localization S1-11 validated")
 	quit(0)
 
 
@@ -335,4 +335,4 @@ func _check(condition: bool, message: String) -> void:
 		return
 
 	_failed = true
-	push_error("FALHOU: " + message)
+	push_error("FAIL: " + message)
